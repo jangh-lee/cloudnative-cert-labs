@@ -1,0 +1,17 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: kca27-mutate
+policies:
+  - 15-cpol-cc.yaml
+resources:
+  - 11-pods.yaml
+variables: 16-values.yaml
+results:
+  - policy: kca27-cc
+    rule: add-cc
+    resources:
+      - kca27/app1
+    patchedResources: 17-app1-patched.yaml
+    kind: Pod
+    result: pass

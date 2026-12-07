@@ -1,11 +1,12 @@
 # KCA-01 실습 공통 설정·함수 (setup/verify/reset/teardown 에서 source)
 # bash 3.2(macOS)·Linux 호환
 LAB=kca01
+# 소유 표식 주제: 같은 번호의 이전 주제 클러스터(2026-11-28 회차 재편 전 kca<NN>)를 구분
+TOPIC=policy-rule-yaml
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_DIR="${KCA_LAB_HOME:-$HOME/.kca-lab}"
 # 상대 경로는 실행 위치 기준 절대 경로로 고정(이후 cd와 무관)
 case "$STATE_DIR" in /*) ;; *) STATE_DIR="$PWD/${STATE_DIR#./}" ;; esac
-KYVERNO_DEPLOYS="kyverno-admission-controller kyverno-background-controller kyverno-cleanup-controller kyverno-reports-controller"
 NODE_IMAGE='kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0'
 WANT_KIND=v0.33.0
 LABEL='lecture.kca/lab=kca01'
@@ -16,10 +17,8 @@ info() { echo "==> $*"; }
 
 # 기준: Kyverno v1.19.2 단일(레거시 ClusterPolicy 실행 최종 minor). v1.20 이상은 ClusterPolicy 미실행
 mode_init() {
-  # 버전 고정: 인자로 다른 버전을 받지 않음(v1.20 이상은 이 과정 ClusterPolicy 미실행)
-  [ -z "${1:-}" ] || die "버전 고정: Kyverno v1.19.2(chart 3.9.2)만 설치, 인자 '$1' 거부. v1.20 이상은 이 과정의 ClusterPolicy를 실행하지 않음"
-  CLUSTER=kca01; CHART=3.9.2; APP=v1.19.2; PROBE=01-cpol-require-team.yaml
-  CHART_REPO=https://kyverno.github.io/kyverno/
+  case "${1:-}" in ''|legacy) ;; *) die "인자 없음(기준 v1.19.2 단일): $1" ;; esac
+  MODE=legacy; CLUSTER=kca01; CHART=3.9.2; APP=v1.19.2; PROBE=03-cpol-require-app.yaml
   CTX="kind-$CLUSTER"
   KCFG="$STATE_DIR/$CLUSTER.kubeconfig"
   IDF="$STATE_DIR/$CLUSTER.id"
@@ -71,13 +70,14 @@ ensure_kubeconfig() {
   kind export kubeconfig --name "$CLUSTER" --kubeconfig "$KCFG" >/dev/null 2>&1 \
     || die "kubeconfig 생성 실패: kind export kubeconfig --name $CLUSTER"
 }
-# 소유 표식: kube-system/kca-lab-owner {lab, cluster, id} = 로컬 $IDF
+# 소유 표식: kube-system/kca-lab-owner {lab, topic, cluster, id} = 로컬 $IDF (topic 다르거나 없으면 다른 실습)
 owned() {
+  got=""
   [ -s "$IDF" ] || return 1
-  got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
-  [ "$got" = "$LAB/$CLUSTER/$(cat "$IDF")" ]
+  got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.topic}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
+  [ "$got" = "$LAB/$TOPIC/$CLUSTER/$(cat "$IDF")" ]
 }
-owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치. 이 실습이 만든 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
+owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치(기대 $LAB/$TOPIC/$CLUSTER, 현재 ${got:-확인 못 함}). 다른 주제·이전 번호 실습의 클러스터일 수 있음. 필요 없는 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
 require_owned_cluster() {
   require_docker
   cluster_exists || die "클러스터 $CLUSTER 없음. 먼저: ./setup.sh"
@@ -140,7 +140,6 @@ lab_reset() {
   k delete clusterpolicy -l "$LABEL" --ignore-not-found >/dev/null || { rfail "ClusterPolicy 삭제 실패"; return 1; }
   if [ -n "$n" ]; then
     k -n "$LAB" delete deployment -l "$LABEL" --ignore-not-found --cascade=foreground --wait=true >/dev/null || { rfail "Deployment 삭제 실패"; return 1; }
-    k -n "$LAB" delete pod -l "$LABEL" --ignore-not-found --wait=true >/dev/null || { rfail "Pod 삭제 실패"; return 1; }
     k delete namespace "$LAB" --wait=true >/dev/null || { rfail "Namespace 삭제 실패"; return 1; }
   fi
   k apply -f "$LAB_DIR/00-namespace.yaml" >/dev/null || { rfail "Namespace 생성 실패"; return 1; }

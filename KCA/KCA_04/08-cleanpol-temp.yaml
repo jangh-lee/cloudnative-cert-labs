@@ -1,0 +1,17 @@
+apiVersion: kyverno.io/v2
+kind: CleanupPolicy
+metadata:
+  name: kca04-cleanup-temp
+  namespace: kca04
+  labels:
+    lecture.kca/lab: kca04
+spec:
+  schedule: "*/1 * * * *"
+  match:
+    any:
+      - resources:
+          kinds:
+            - ConfigMap
+          selector:
+            matchLabels:
+              kca04-cleanup: "yes"

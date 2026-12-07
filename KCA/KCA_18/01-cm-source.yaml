@@ -1,0 +1,11 @@
+# clone 원본: 정책이 아니라 클러스터에 있는 리소스
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: base-settings
+  namespace: kca18-src
+  labels:
+    lecture.kca/lab: kca18
+data:
+  profile: safe
+  owner: platform

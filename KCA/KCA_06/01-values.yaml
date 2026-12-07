@@ -1,0 +1,5 @@
+# kyverno chart 3.9.2 values (기본값 위에 덮어쓸 값만)
+crds:
+  install: true
+  customLabels:
+    lecture.kca/lab: kca06

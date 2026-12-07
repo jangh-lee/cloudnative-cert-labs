@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug-old
+  namespace: kca12
+  labels:
+    lecture.kca/lab: kca12
+    tier: debug
+    team: ops
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27

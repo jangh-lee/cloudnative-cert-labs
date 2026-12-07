@@ -1,0 +1,22 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca17-default-team
+  labels:
+    lecture.kca/lab: kca17
+spec:
+  background: false
+  rules:
+    - name: default-team
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca17
+      mutate:
+        patchStrategicMerge:
+          metadata:
+            labels:
+              team: common

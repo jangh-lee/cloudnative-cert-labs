@@ -1,0 +1,24 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca14-app
+  labels:
+    lecture.kca/lab: kca14
+spec:
+  background: true
+  rules:
+    - name: need-app
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca14
+      validate:
+        failureAction: Audit
+        message: "app 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              app: "?*"

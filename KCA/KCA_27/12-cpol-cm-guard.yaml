@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca27-cm-guard
+spec:
+  background: false
+  rules:
+    - name: admin-only
+      match:
+        any:
+          - resources:
+              kinds:
+                - ConfigMap
+      exclude:
+        any:
+          - clusterRoles:
+              - cluster-admin
+      validate:
+        failureAction: Enforce
+        message: "only cluster-admin may change ConfigMaps"
+        deny: {}

@@ -1,0 +1,29 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca20-require-owner
+  labels:
+    lecture.kca/lab: kca20
+spec:
+  background: false
+  rules:
+    - name: require-owner
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca20
+      preconditions:
+        all:
+          - key: "{{ request.object.metadata.labels.tier }}"
+            operator: Equals
+            value: prod
+      validate:
+        failureAction: Enforce
+        message: "owner 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              owner: "?*"

@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca19-verify-web
+  labels:
+    lecture.kca/lab: kca19
+spec:
+  background: false
+  webhookConfiguration:
+    timeoutSeconds: 30
+  rules:
+    - name: verify-web
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca19
+      verifyImages:
+        - imageReferences:
+            - "kca19-registry:5000/kca19/web:*"
+            - "kca19-registry:5000/kca19/web@*"
+          failureAction: Enforce
+          attestors:
+            - entries:
+                - keys:
+                    publicKeys: k8s://kyverno/kca19-cosign

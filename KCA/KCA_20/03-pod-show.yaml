@@ -1,0 +1,14 @@
+# 11단계 deployer가 서버 dry-run으로 제출(CREATE)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: show
+  namespace: kca20
+  labels:
+    lecture.kca/lab: kca20
+    tier: dev
+    show: "yes"
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27

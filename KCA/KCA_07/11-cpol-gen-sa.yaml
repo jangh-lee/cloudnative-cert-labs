@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca07-gen-sa
+  labels:
+    lecture.kca/lab: kca07
+spec:
+  rules:
+    - name: gen-bot-sa
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+              selector:
+                matchLabels:
+                  lecture.kca/gen: sa
+      generate:
+        apiVersion: v1
+        kind: ServiceAccount
+        name: kca07-bot
+        namespace: "{{request.object.metadata.name}}"
+        synchronize: false
+        data:
+          metadata:
+            labels:
+              lecture.kca/lab: kca07

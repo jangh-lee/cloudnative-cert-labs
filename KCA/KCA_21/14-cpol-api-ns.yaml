@@ -1,0 +1,35 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca21-ctx
+  labels:
+    lecture.kca/lab: kca21
+spec:
+  background: false
+  rules:
+    - name: env-from-ns
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca21
+      context:
+        - name: nsEnv
+          apiCall:
+            urlPath: "/api/v1/namespaces/{{ request.namespace }}"
+            jmesPath: "metadata.labels.env || ''"
+        - name: cmCount
+          apiCall:
+            urlPath: "/api/v1/namespaces/{{ request.namespace }}/configmaps"
+            jmesPath: "items | length(@)"
+      validate:
+        failureAction: Enforce
+        message: "env={{ request.object.metadata.labels.env || '' }} ns={{ nsEnv }} configmaps={{ cmCount }}"
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.metadata.labels.env || '' }}"
+                operator: NotEquals
+                value: "{{ nsEnv }}"

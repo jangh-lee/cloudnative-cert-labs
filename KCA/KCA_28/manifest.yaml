@@ -1,0 +1,21 @@
+lesson: KCA_28
+verified: {level: L3, date: "2026-12-02", host: "macOS arm64", result: "L3 fail 0(클러스터 없음): setup·env.sh·guide_walk 11단계(CLI 수집본과 동일)·verify 풀이 104·답안 94·zip 안 81(과제 SKIP)·reset·teardown, 로그 qa/KCA_28_L3_*.log, 가이드 출력 = guide_walk 수집본. L1: bash -n 6개·zsh -n env.sh·YAML 2개+풀이·steps.json = verify·과제 명령·정답 상태 = 문항 원문·오답 7종 FAIL·음성 4종·STOP 3종·변조 2종 FAIL, UI 17/17, 슬라이드 장 매핑 2026-12-07(Codex 일치)"}
+clusters: []
+tools: {kyverno-cli: "v1.19.2 (release tarball, checksums.txt sha256, Git commit e63308f)"}
+charts: []
+images: []
+podSubmit: "없음(kyverno jp 로컬 파일만, 클러스터 미사용)"
+kubeconfig: "사용 안 함"
+files:
+  - {path: 10-pod.yaml, sha256: 7db9e62201c5d4be85ef7670b2229b7b0a5996d2386a0e41a6449b3135401aa6}
+  - {path: 11-request.yaml, sha256: 1c653927aba0d2dc81af94310e07ea515be1613cd1dd65c70d6b2a68a5dc6134}
+  - {path: 20-names.jp, sha256: 46d9ce1baea8b8d72c3f751384a3dad3217a9cabfed9e9c8e8757823242ede52}
+  - {path: README.md, sha256: 7d83547ef4554a1d972a8bacce2dca90a7f9123c3820ce23d3d2fb0d7c50c5e4}
+  - {path: env.sh, sha256: 6d6fd696c92e268bfe196afb8b676cd10d8b4c8a2107fb11ec8e8ec83a62cd5b}
+  - {path: guide.html, sha256: 9f8f7359a654bc01d4fda0e7a359540a47146f04e39bd0e728c265cbd4b213da}
+  - {path: lib.sh, sha256: f155bfcc183473af221b87257d9f6fe42139e5d0f1b80d8fcc4241a9b8a0d888}
+  - {path: reset.sh, sha256: 5f26d9f7d58e30fa9988dae1445f0f98ee8f184bf4fe704d93ce0e662bbb5496}
+  - {path: setup.sh, sha256: c5824d04feb958ab0cfcdf0e3aa28801ad80f5c4234e1970b7e5bcdaa0fec74f}
+  - {path: teardown.sh, sha256: 4c27edd6ac6959a4d785e29480e006391ed7af71668d0ef385fdd4d351f30b48}
+  - {path: verify.sh, sha256: 88129d193c9067976ef3eec4714d10cb4bf9f33b06fce8a5bda6c2b933a21b56}
+sources: [D227, D239, D240, D241, D242, D243, D244, D193, D198, D229, D233]

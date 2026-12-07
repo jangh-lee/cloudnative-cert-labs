@@ -1,6 +1,8 @@
 # KCA-02 실습 공통 설정·함수 (setup/verify/reset/teardown 에서 source)
 # bash 3.2(macOS)·Linux 호환
 LAB=kca02
+# 소유 표식 주제: 같은 번호의 이전 주제 클러스터(2026-11-28 회차 재편 전 kca<NN>)를 구분
+TOPIC=enforce-audit
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_DIR="${KCA_LAB_HOME:-$HOME/.kca-lab}"
 # 상대 경로는 실행 위치 기준 절대 경로로 고정(이후 cd와 무관)
@@ -16,7 +18,7 @@ info() { echo "==> $*"; }
 # 기준: Kyverno v1.19.2 단일(레거시 ClusterPolicy 실행 최종 minor). v1.20 이상은 ClusterPolicy 미실행
 mode_init() {
   case "${1:-}" in ''|legacy) ;; *) die "인자 없음(기준 v1.19.2 단일): $1" ;; esac
-  MODE=legacy; CLUSTER=kca02; CHART=3.9.2; APP=v1.19.2; PROBE=03-cpol-require-app.yaml
+  MODE=legacy; CLUSTER=kca02; CHART=3.9.2; APP=v1.19.2; PROBE=02-cpol-enforce.yaml
   CTX="kind-$CLUSTER"
   KCFG="$STATE_DIR/$CLUSTER.kubeconfig"
   IDF="$STATE_DIR/$CLUSTER.id"
@@ -68,13 +70,14 @@ ensure_kubeconfig() {
   kind export kubeconfig --name "$CLUSTER" --kubeconfig "$KCFG" >/dev/null 2>&1 \
     || die "kubeconfig 생성 실패: kind export kubeconfig --name $CLUSTER"
 }
-# 소유 표식: kube-system/kca-lab-owner {lab, cluster, id} = 로컬 $IDF
+# 소유 표식: kube-system/kca-lab-owner {lab, topic, cluster, id} = 로컬 $IDF (topic 다르거나 없으면 다른 실습)
 owned() {
+  got=""
   [ -s "$IDF" ] || return 1
-  got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
-  [ "$got" = "$LAB/$CLUSTER/$(cat "$IDF")" ]
+  got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.topic}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
+  [ "$got" = "$LAB/$TOPIC/$CLUSTER/$(cat "$IDF")" ]
 }
-owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치. 이 실습이 만든 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
+owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치(기대 $LAB/$TOPIC/$CLUSTER, 현재 ${got:-확인 못 함}). 다른 주제·이전 번호 실습의 클러스터일 수 있음. 필요 없는 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
 require_owned_cluster() {
   require_docker
   cluster_exists || die "클러스터 $CLUSTER 없음. 먼저: ./setup.sh"
@@ -99,26 +102,17 @@ ns_check() {
   v="$(k get namespace "$LAB" -o jsonpath='{.metadata.labels.lecture\.kca/lab}')" || { rfail "Namespace 라벨 조회 실패"; return 1; }
   [ "$v" = "$LAB" ] || { rfail "Namespace $LAB 에 실습 라벨 없음, 건드리지 않음"; return 1; }
 }
-# 실습 라벨 워크로드의 하위 객체(ownerReferences UID 연쇄)
-lab_uids() {
-  u="$(k -n "$LAB" get deployment -l "$LABEL" -o jsonpath='{range .items[*]}{.metadata.uid}{" "}{end}')" || { rfail "실습 워크로드 조회 실패"; return 1; }
-  r="$(k -n "$LAB" get replicaset -o jsonpath='{range .items[*]}{.metadata.uid}{"|"}{.metadata.ownerReferences[0].uid}{"\n"}{end}')" || { rfail "ReplicaSet 조회 실패"; return 1; }
-  for line in $r; do o="${line#*|}"; case " $u " in *" $o "*) [ -n "$o" ] && u="$u ${line%%|*}" ;; esac; done
-  echo "$u"
-}
-# 실습 외 리소스 탐지(삭제 전): 이 회차 라벨 값이 아닌 객체 중 기본 SA·root CA·이벤트·Kyverno 보고서·실습 워크로드 하위 객체 제외
+# 실습 외 리소스 탐지(삭제 전): 이 회차 라벨 값이 아닌 객체 중 기본 SA·root CA·이벤트·Kyverno 보고서 제외
 foreign_left() {
-  u="$(lab_uids)" || return 1; uids=" $u "
   res="$(k api-resources --verbs=list,delete --namespaced -o name 2>/dev/null)" || { rfail "api-resources 조회 실패"; return 1; }
   for r in $res; do
     case "$r" in events|events.events.k8s.io) continue ;; esac
     o="$(k -n "$LAB" get "$r" -l "$(foreign_sel "$r")" \
-         -o jsonpath='{range .items[*]}{.metadata.name}{"|"}{.metadata.ownerReferences[0].uid}{"\n"}{end}' 2>/dev/null)" \
+         -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}' 2>/dev/null)" \
       || { rfail "$r 조회 실패: $(k -n "$LAB" get "$r" -o name 2>&1 | grep -v '^Warning:' | head -2)"; return 1; }
-    while IFS='|' read -r n own; do
+    while read -r n; do
       [ -n "$n" ] || continue
       case "$r/$n" in serviceaccounts/default|configmaps/kube-root-ca.crt) continue ;; esac
-      if [ -n "$own" ]; then case "$uids" in *" $own "*) continue ;; esac; fi
       echo "$r/$n"
     done <<EOF_LIST
 $o
@@ -136,7 +130,7 @@ lab_reset() {
   fi
   k delete clusterpolicy -l "$LABEL" --ignore-not-found >/dev/null || { rfail "ClusterPolicy 삭제 실패"; return 1; }
   if [ -n "$n" ]; then
-    k -n "$LAB" delete deployment -l "$LABEL" --ignore-not-found --cascade=foreground --wait=true >/dev/null || { rfail "Deployment 삭제 실패"; return 1; }
+    k -n "$LAB" delete pod -l "$LABEL" --ignore-not-found --wait=true >/dev/null || { rfail "Pod 삭제 실패"; return 1; }
     k delete namespace "$LAB" --wait=true >/dev/null || { rfail "Namespace 삭제 실패"; return 1; }
   fi
   k apply -f "$LAB_DIR/00-namespace.yaml" >/dev/null || { rfail "Namespace 생성 실패"; return 1; }

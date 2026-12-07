@@ -1,0 +1,17 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: kca27-gen
+policies:
+  - 18-cpol-gen.yaml
+resources:
+  - 19-ns.yaml
+results:
+  - policy: kca27-ns-setup
+    rule: copy-cfg
+    resources:
+      - team-x
+    generatedResource: 21-gen-cm.yaml
+    cloneSourceResource: 20-src-cm.yaml
+    kind: Namespace
+    result: pass

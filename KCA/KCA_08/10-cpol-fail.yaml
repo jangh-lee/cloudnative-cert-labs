@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca08-require-team
+  labels:
+    lecture.kca/lab: kca08
+spec:
+  rules:
+    - name: require-team
+      match:
+        any:
+          - resources:
+              kinds: ["ConfigMap"]
+              namespaces: ["kca08"]
+      validate:
+        failureAction: Enforce
+        message: "kca08 ConfigMap에는 team 라벨이 필요하다."
+        pattern:
+          metadata:
+            labels:
+              team: "?*"

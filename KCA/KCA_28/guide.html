@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 28 실습 · Kyverno CLI jp</title>
+<script>try{var t=localStorage.getItem("kca28-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 28 실습 · Kyverno CLI jp</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> Kyverno CLI v1.19.2 설치</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 이 터미널에 CLI 연결</a></li></ol></li><li class="sec"><span>실습 A · 입력과 출력</span><ol><li><a href="#step-5" data-page="step-5" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 입력 파일 · 식 하나</a></li><li><a href="#step-6" data-page="step-6" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> 표준 입력 안내 줄</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> 쿼리 파일 -q · 여러 식</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> -c 한 줄 JSON</a></li></ol></li><li class="sec"><span>실습 B · 오류 읽기</span><ol><li><a href="#step-9" data-page="step-9" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> 식 하나가 실패하면 멈춤</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> 없는 키: 오류와 null</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> 정책 식을 CLI로</a></li></ol></li><li class="sec"><span>실습 C · function · parse</span><ol><li><a href="#step-12" data-page="step-12" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> jp function</a></li><li><a href="#step-13" data-page="step-13" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> jp parse: 구문만 확인</a></li><li><a href="#step-14" data-page="step-14" data-k="legacy-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> 투영 안 [0] · 파이프 뒤 [0]</a></li><li><a href="#step-15" data-page="step-15" data-k="C-결과"><span class="mk" aria-hidden="true"></span><span class="nn">결과</span> 결과 비교</a></li><li><a href="#step-16" data-page="step-16" data-k="C-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D3-028</a></li><li><a href="#step-17" data-page="step-17" data-k="C-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-18" data-page="step-18" data-k="E-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>정책에 넣을 JMESPath 식을 <code>kyverno jp query</code>로 파일 하나에 먼저 시험하고, <code>jp function</code>·<code>jp parse</code>로 함수·구문 확인</td></tr>
+<tr><td>범위</td><td>전 단계·과제 클러스터 없음, 로컬 파일만</td></tr>
+<tr><td>버전</td><td>Kyverno CLI v1.19.2 릴리스 바이너리 고정 · <b>v1.20 이상 설치 금지</b></td></tr>
+<tr><td>필요 도구</td><td>curl·tar·shasum · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>설치 약 2분(26·27강에서 설치했으면 생략), 0~9단계 약 20분</td></tr>
+<tr><td>격리</td><td>CLI는 <code>~/.kca-lab/bin/kyverno</code>(시스템 kyverno 그대로), 만든 파일은 실습 폴더 <code>out/</code>(과제 검증은 <code>mktemp -d</code> 임시 폴더, 끝나면 삭제), <code>~/.kube/config</code>·현재 context 변경 없음</td></tr>
+<tr><td>검증</td><td>2026-12-02 전 단계·과제를 아래 명령·출력 그대로 실행 확인(Kyverno CLI v1.19.2, 클러스터 없음)</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소 릴리스의 KCA_28_lab.zip을 받아 풀면 실습 폴더 KCA_28이 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_28_lab.zip
+shasum -a 256 KCA_28_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_28_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_28_lab.zip
+cd KCA_28 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_28_lab.zip
+   creating: KCA_28/
+  inflating: KCA_28/10-pod.yaml
+  ...
+10-pod.yaml
+11-request.yaml
+20-names.jp
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 아래 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_28 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_28&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+10-pod.yaml
+11-request.yaml
+20-names.jp
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="Kyverno CLI v1.19.2 설치"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> Kyverno CLI v1.19.2 설치 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">26·27강에서 설치했다면 버전만 확인하고, 없으면 릴리스 tarball을 checksums.txt의 sha256과 대조해 맞을 때만 ~/.kca-lab/bin/kyverno로 둔다(v1.20 이상 설치 금지).</p><div class="grp"><div class="cn">릴리스 tarball·checksums.txt 받기 → sha256 확인 성공 시에만 설치 (시스템 kyverno 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/aarch64/arm64/&#x27;); F=kyverno-cli_v1.19.2_${OS}_${ARCH}.tar.gz; U=https://github.com/kyverno/kyverno/releases/download/v1.19.2
+mkdir -p ~/.kca-lab/bin &amp;&amp; (D=&quot;$(mktemp -d)&quot; &amp;&amp; cd &quot;$D&quot; &amp;&amp; { curl -fsSLO &quot;$U/$F&quot; &amp;&amp; curl -fsSLO &quot;$U/checksums.txt&quot; &amp;&amp; grep &quot;  $F\$&quot; checksums.txt | shasum -a 256 -c &amp;&amp; tar -xzf &quot;$F&quot; kyverno &amp;&amp; chmod +x kyverno &amp;&amp; mv kyverno ~/.kca-lab/bin/kyverno; }; r=$?; cd / &amp;&amp; rm -rf &quot;${D:?}&quot;; exit $r)</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno-cli_v1.19.2_darwin_arm64.tar.gz: OK</pre></div><div class="grp"><div class="cn">설치한 바이너리 버전</div><div class="cmd"><pre><code>~/.kca-lab/bin/kyverno version</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Version: 1.19.2
+Time: 2026-10-20T22:13:49Z
+Git commit ID: e63308f1e16c05cd009ac4864be6ec25c66b49be</pre></div><p class="stuck">막힐 때: FAILED면 파일을 쓰지 않음. ARCH는 arm64·x86_64, Windows는 범위 밖</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="이 터미널에 CLI 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 이 터미널에 CLI 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kyverno를 실습용 v1.19.2로 바꾸고 실습 폴더로 이동한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno=1.19.2 (~/.kca-lab/bin/kyverno)  클러스터 없음(이 실습은 로컬 파일만 사용)</pre></div><p class="stuck">막힐 때: 1.19.2 필요가 나오면 설치 단계부터</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="legacy-0" data-title="입력 파일 · 식 하나"><p class="crumb">실습 A · 입력과 출력</p><header><h2 tabindex="-1"><span class="no">0</span> 입력 파일 · 식 하나 </h2><span class="sl">슬라이드 S10·S11</span></header><p class="eff">jp query는 -i 파일을 식의 루트로 읽어 결과 앞에 # &lt;식&gt; 머리 줄을 붙이고, 문자열 결과의 JSON 따옴표는 -u로 뺀다.</p><div class="grp has-y"><div class="gl"><div class="cn">결과는 JSON 값</div><div class="cmd"><pre><code>kyverno jp query -i 10-pod.yaml &#x27;metadata.name&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># metadata.name
+&quot;shop-checkout-7f9c&quot;
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="10-pod.yaml" data-sha="7db9e62201c5d4be85ef7670b2229b7b0a5996d2386a0e41a6449b3135401aa6"><summary>YAML 보기 · 10-pod.yaml</summary><div class="cmd ycode"><pre><code><span class="hl hl-key" data-n="← 식의 루트 = 이 객체"><span class="yk">apiVersion</span>:<span class="ys"> v1</span></span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← metadata.name">  <span class="yk">name</span>:<span class="ys"> shop-checkout-7f9c</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca28</span>
+  <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← labels 파일 순서 tier → app">    <span class="yk">tier</span>:<span class="ys"> backend</span></span>
+    <span class="yk">app</span>:<span class="ys"> shop</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+<span class="hl hl-key" data-n="← containers[0]">    - <span class="yk">name</span>:<span class="ys"> api</span></span>
+      <span class="yk">image</span>:<span class="ys"> python:3.12</span>
+      <span class="yk">ports</span>:
+        - <span class="yk">containerPort</span>:<span class="ys"> 8000</span>
+    - <span class="yk">name</span>:<span class="ys"> proxy</span>
+      <span class="yk">image</span>:<span class="ys"> envoyproxy/envoy:v1.31</span>
+      <span class="yk">ports</span>:
+        - <span class="yk">containerPort</span>:<span class="ys"> 9901</span>
+<span class="hl hl-key" data-n="← 포트 3개(8000·9901·15000)">        - <span class="yk">containerPort</span>:<span class="ys"> 15000</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">-u: 문자열 결과 따옴표 없이</div><div class="cmd"><pre><code>kyverno jp query -u -i 10-pod.yaml &#x27;metadata.name&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># metadata.name
+shop-checkout-7f9c
+rc=0</pre></div><p class="stuck">막힐 때: Unknown key가 나오면 10-pod.yaml 첫 줄이 apiVersion인지 확인(식의 루트 = 파일 최상위)</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-1" data-title="표준 입력 안내 줄"><p class="crumb">실습 A · 입력과 출력</p><header><h2 tabindex="-1"><span class="no">1</span> 표준 입력 안내 줄 <span class="bd bd-after">적용 후</span><span class="bdt">-i 파일</span></h2><span class="sl">슬라이드 S13</span></header><p class="eff">표준 입력으로 받을 때 나오는 안내 두 줄은 표준 출력으로 나가 2&gt;/dev/null로도 지워지지 않으므로, 결과를 파일·다음 명령으로 넘길 때는 -i로 입력을 준다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>표준 입력 문서<br><code>안내 2줄 + 머리 줄 + kca28</code></td><td>-i 파일<br><code>머리 줄 + kca28</code></td></tr></table><div class="grp"><div class="cn">문서를 표준 입력으로 (표준 오류는 버림)</div><div class="cmd"><pre><code>cat 10-pod.yaml | kyverno jp query -u &#x27;metadata.namespace&#x27; 2&gt;/dev/null; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Reading from terminal input.
+Enter input object and hit Ctrl+D.
+# metadata.namespace
+kca28
+rc=0</pre></div><div class="grp"><div class="cn">문서를 -i 파일로</div><div class="cmd"><pre><code>kyverno jp query -u -i 10-pod.yaml &#x27;metadata.namespace&#x27; 2&gt;/dev/null; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out"># metadata.namespace
+kca28
+rc=0</pre></div><div class="grp"><div class="cn">식을 표준 입력으로</div><div class="cmd"><pre><code>echo &#x27;metadata.labels.tier&#x27; | kyverno jp query -u -i 10-pod.yaml 2&gt;/dev/null; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Reading from terminal input.
+Enter a jmespath expression and hit Ctrl+D.
+# metadata.labels.tier
+
+backend
+rc=0</pre></div><p class="stuck">막힐 때: 결과 파일 첫 줄이 Reading from terminal input.이면 -i &lt;파일&gt;(문서)·-q &lt;파일&gt;(식)로 바꾸기</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-2" data-title="쿼리 파일 -q · 여러 식"><p class="crumb">실습 A · 입력과 출력</p><header><h2 tabindex="-1"><span class="no">2</span> 쿼리 파일 -q · 여러 식 <span class="bd bd-after">적용 후</span><span class="bdt">줄바꿈 없음</span></h2><span class="sl">슬라이드 S15</span></header><p class="eff">인자로 준 식이 먼저, -q 파일의 식이 나중에 평가되고, 쿼리 파일 끝 줄바꿈까지 식으로 읽혀 머리 줄 뒤에 빈 줄이 생긴다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>20-names.jp (끝 줄바꿈)<br><code>머리 줄 뒤 빈 줄</code></td><td>out/names.jp (줄바꿈 없음)<br><code>빈 줄 없음</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">인자 식 + 쿼리 파일 (끝 줄바꿈 있음)</div><div class="cmd"><pre><code>kyverno jp query -i 10-pod.yaml -q 20-names.jp &#x27;metadata.name&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out"># metadata.name
+&quot;shop-checkout-7f9c&quot;
+# spec.containers[].name
+
+[
+  &quot;api&quot;,
+  &quot;proxy&quot;
+]
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="20-names.jp" data-sha="46d9ce1baea8b8d72c3f751384a3dad3217a9cabfed9e9c8e8757823242ede52"><summary>쿼리 파일 보기 · 20-names.jp</summary><div class="cmd ycode"><pre><code><span class="hl hl-key" data-n="← 식 하나, 파일 끝 줄바꿈 포함">spec.containers[].name</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">끝 줄바꿈 없는 쿼리 파일</div><div class="cmd"><pre><code>mkdir -p out &amp;&amp; printf &#x27;%s&#x27; &#x27;spec.containers[].name&#x27; &gt; out/names.jp &amp;&amp; kyverno jp query -i 10-pod.yaml -q out/names.jp; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out"># spec.containers[].name
+[
+  &quot;api&quot;,
+  &quot;proxy&quot;
+]
+rc=0</pre></div><p class="stuck">막힐 때: 결과 순서가 다르면 인자 식이 -q 파일보다 먼저인지 확인</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-3" data-title="-c 한 줄 JSON"><p class="crumb">실습 A · 입력과 출력</p><header><h2 tabindex="-1"><span class="no">3</span> -c 한 줄 JSON <span class="bd bd-after">적용 후</span><span class="bdt">-c</span></h2><span class="sl">슬라이드 S17</span></header><p class="eff">-c는 결과를 공백 없는 JSON 한 줄로 내고, 객체 키는 파일 순서(tier, app)와 상관없이 이름순(app, tier)으로 나온다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>기본<br><code>여러 줄 들여쓰기</code></td><td>-c<br><code>{&quot;app&quot;:&quot;shop&quot;,&quot;tier&quot;:&quot;backend&quot;} 한 줄</code></td></tr></table><div class="grp"><div class="cn">기본: 들여쓴 JSON</div><div class="cmd"><pre><code>kyverno jp query -i 10-pod.yaml &#x27;metadata.labels&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out"># metadata.labels
+{
+  &quot;app&quot;: &quot;shop&quot;,
+  &quot;tier&quot;: &quot;backend&quot;
+}
+rc=0</pre></div><div class="grp"><div class="cn">-c · 식 두 개</div><div class="cmd"><pre><code>kyverno jp query -c -i 10-pod.yaml &#x27;metadata.labels&#x27; &#x27;spec.containers[].ports[].containerPort&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out"># metadata.labels
+{&quot;app&quot;:&quot;shop&quot;,&quot;tier&quot;:&quot;backend&quot;}
+# spec.containers[].ports[].containerPort
+[8000,9901,15000]
+rc=0</pre></div><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-4" data-title="식 하나가 실패하면 멈춤"><p class="crumb">실습 B · 오류 읽기</p><header><h2 tabindex="-1"><span class="no">4</span> 식 하나가 실패하면 멈춤 <span class="bd bd-after">적용 후</span><span class="bdt">backtick</span></h2><span class="sl">슬라이드 S19</span></header><p class="eff">식을 여러 개 주면 차례로 평가하다 오류가 난 식에서 멈춰 뒤 식은 결과가 없고 종료 코드는 1이며, JMESPath 숫자 리터럴은 backtick으로 감싼다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>truncate(…, 4)<br><code>1번 결과 · SyntaxError · rc=1</code></td><td>truncate(…, `4`)<br><code>3개 모두 · rc=0</code></td></tr></table><div class="grp"><div class="cn">숫자 인자 4</div><div class="cmd"><pre><code>kyverno jp query -i 10-pod.yaml &#x27;metadata.name&#x27; &#x27;truncate(metadata.name, 4)&#x27; &#x27;spec.containers[].name&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out"># metadata.name
+&quot;shop-checkout-7f9c&quot;
+Error: failed to compile JMESPath: truncate(metadata.name, 4), error: SyntaxError: Invalid token: tNumber
+rc=1</pre></div><div class="grp"><div class="cn">backtick 숫자 `4`</div><div class="cmd"><pre><code>kyverno jp query -i 10-pod.yaml &#x27;metadata.name&#x27; &#x27;truncate(metadata.name, `4`)&#x27; &#x27;spec.containers[].name&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out"># metadata.name
+&quot;shop-checkout-7f9c&quot;
+# truncate(metadata.name, `4`)
+&quot;shop&quot;
+# spec.containers[].name
+[
+  &quot;api&quot;,
+  &quot;proxy&quot;
+]
+rc=0</pre></div><p class="stuck">막힐 때: Invalid token: tNumber면 숫자를 `4`처럼 backtick으로</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-5" data-title="없는 키: 오류와 null"><p class="crumb">실습 B · 오류 읽기</p><header><h2 tabindex="-1"><span class="no">5</span> 없는 키: 오류와 null </h2><span class="sl">슬라이드 S21</span></header><p class="eff">v1.19.2 CLI는 식 전체가 경로 하나일 때 없는 키를 Unknown key 오류로 내고, 객체 안·함수 인자 안의 같은 경로는 null로 평가한다.</p><table class="ba"><tr><th>식 전체가 경로</th><th>객체 안</th></tr><tr><td>metadata.annotations<br><code>Unknown key · rc=1</code></td><td>{owner: metadata.annotations.owner, …}<br><code>&quot;owner&quot;:null · rc=0</code></td></tr></table><div class="grp"><div class="cn">식 전체가 경로</div><div class="cmd"><pre><code>kyverno jp query -i 10-pod.yaml &#x27;metadata.annotations&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error: error evaluating JMESPath expression: Unknown key &quot;annotations&quot; in path
+rc=1</pre></div><div class="grp"><div class="cn">객체(multi-select hash) 안</div><div class="cmd"><pre><code>kyverno jp query -c -i 10-pod.yaml &#x27;{owner: metadata.annotations.owner, tier: metadata.labels.tier}&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># {owner: metadata.annotations.owner, tier: metadata.labels.tier}
+{&quot;owner&quot;:null,&quot;tier&quot;:&quot;backend&quot;}
+rc=0</pre></div><div class="grp"><div class="cn">함수 인자 안 · 기본값</div><div class="cmd"><pre><code>kyverno jp query -u -i 10-pod.yaml &#x27;not_null(metadata.annotations.owner, `&quot;none&quot;`)&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># not_null(metadata.annotations.owner, `&quot;none&quot;`)
+none
+rc=0</pre></div><p class="stuck">막힐 때: Unknown key면 입력에 그 키가 있는지 확인, 없을 수 있는 키는 not_null(…, 기본값)</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="legacy-6" data-title="정책 식을 CLI로"><p class="crumb">실습 B · 오류 읽기</p><header><h2 tabindex="-1"><span class="no">6</span> 정책 식을 CLI로 <span class="bd bd-after">적용 후</span><span class="bdt">11-request.yaml</span></h2><span class="sl">슬라이드 S23·S24</span></header><p class="eff">정책의 {{ }}는 변수 치환 표시라 CLI 식에 넣으면 구문 오류이고, request.object로 시작하는 식은 입력도 request: object: 아래에 Pod가 있어야 평가된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>10-pod.yaml<br><code>null → truncate 타입 오류 · rc=1</code></td><td>11-request.yaml<br><code>shop-che · rc=0</code></td></tr></table><div class="grp"><div class="cn">정책 값 그대로 · {{ }}만 뺌 (Pod 입력)</div><div class="cmd"><pre><code>kyverno jp query -u -i 10-pod.yaml &#x27;{{ request.object.metadata.name | truncate(@, `8`) }}&#x27;; echo &quot;rc=$?&quot;
+kyverno jp query -u -i 10-pod.yaml &#x27;request.object.metadata.name | truncate(@, `8`)&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error: failed to compile JMESPath: {{ request.object.metadata.name | truncate(@, `8`) }}, error: SyntaxError: Expected tQuotedIdentifier or tUnquotedIdentifier
+rc=1
+Error: error evaluating JMESPath expression: Invalid type for: &lt;nil&gt;, expected: []jmespath.JpType{&quot;string&quot;}
+rc=1</pre></div><div class="grp has-y"><div class="gl"><div class="cn">request.object 아래에 Pod를 넣은 입력</div><div class="cmd"><pre><code>kyverno jp query -u -i 11-request.yaml &#x27;request.object.metadata.name | truncate(@, `8`)&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out"># request.object.metadata.name | truncate(@, `8`)
+shop-che
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="11-request.yaml" data-sha="1c653927aba0d2dc81af94310e07ea515be1613cd1dd65c70d6b2a68a5dc6134"><summary>YAML 보기 · 11-request.yaml</summary><div class="cmd ycode"><pre><code><span class="hl hl-good" data-n="← 정책 식과 같은 루트"><span class="yk">request</span>:</span>
+  <span class="yk">operation</span>:<span class="ys"> CREATE</span>
+<span class="hl hl-good" data-n="← request.object = Pod">  <span class="yk">object</span>:</span>
+    <span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+    <span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← request.object.metadata.name">      <span class="yk">name</span>:<span class="ys"> shop-checkout-7f9c</span></span>
+      <span class="yk">namespace</span>:<span class="ys"> kca28</span>
+      <span class="yk">labels</span>:
+        <span class="yk">tier</span>:<span class="ys"> backend</span>
+        <span class="yk">app</span>:<span class="ys"> shop</span>
+    <span class="yk">spec</span>:
+      <span class="yk">containers</span>:
+        - <span class="yk">name</span>:<span class="ys"> api</span>
+          <span class="yk">image</span>:<span class="ys"> python:3.12</span>
+          <span class="yk">ports</span>:
+            - <span class="yk">containerPort</span>:<span class="ys"> 8000</span>
+        - <span class="yk">name</span>:<span class="ys"> proxy</span>
+          <span class="yk">image</span>:<span class="ys"> envoyproxy/envoy:v1.31</span>
+          <span class="yk">ports</span>:
+            - <span class="yk">containerPort</span>:<span class="ys"> 9901</span>
+            - <span class="yk">containerPort</span>:<span class="ys"> 15000</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: Invalid type for: &lt;nil&gt;이면 입력 파일 최상위 키와 식의 첫 키 비교</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="legacy-7" data-title="jp function"><p class="crumb">실습 C · function · parse</p><header><h2 tabindex="-1"><span class="no">7</span> jp function </h2><span class="sl">슬라이드 S26</span></header><p class="eff">jp function은 Kyverno가 더한 함수 51개만 이름·서명·설명으로 보여 주고, length 같은 표준 함수나 없는 이름은 빈 출력에 종료 코드 0이다.</p><div class="grp"><div class="cn">Kyverno 함수 개수</div><div class="cmd"><pre><code>kyverno jp function | grep -c &#x27;^Name:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">51</pre></div><div class="grp"><div class="cn">이름 두 개 (출력은 이름순)</div><div class="cmd"><pre><code>kyverno jp function truncate image_normalize; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Name: image_normalize
+  Signature: image_normalize(string) string
+  Note:      normalizes an image reference
+
+Name: truncate
+  Signature: truncate(string, number) string
+  Note:      length argument must be enclosed in backticks; ex. &quot;{{request.object.metadata.name | truncate(@, `9`)}}&quot;
+
+rc=0</pre></div><div class="grp"><div class="cn">표준 JMESPath 함수 이름</div><div class="cmd"><pre><code>kyverno jp function length; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">rc=0</pre></div><div class="grp"><div class="cn">함수 써 보기</div><div class="cmd"><pre><code>kyverno jp query -c -i 10-pod.yaml &#x27;spec.containers[].image_normalize(image)&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># spec.containers[].image_normalize(image)
+[&quot;docker.io/python:3.12&quot;,&quot;docker.io/envoyproxy/envoy:v1.31&quot;]
+rc=0</pre></div><p class="stuck">막힐 때: 빈 출력이면 이름 철자 확인(표준 JMESPath 함수는 목록에 없음)</p><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="legacy-8" data-title="jp parse: 구문만 확인"><p class="crumb">실습 C · function · parse</p><header><h2 tabindex="-1"><span class="no">8</span> jp parse: 구문만 확인 </h2><span class="sl">슬라이드 S28·S29</span></header><p class="eff">jp parse는 식의 구문만 AST로 보여 주므로 없는 함수 이름도 통과하고, 함수가 있는지는 query 실행 때 unknown function 오류로 드러난다.</p><table class="ba"><tr><th>jp parse</th><th>jp query</th></tr><tr><td>to_title(metadata.name)<br><code>AST · rc=0</code></td><td>to_title(metadata.name)<br><code>unknown function: to_title · rc=1</code></td></tr></table><div class="grp"><div class="cn">parse: 없는 함수 이름</div><div class="cmd"><pre><code>kyverno jp parse &#x27;to_title(metadata.name)&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># to_title(metadata.name)
+ASTFunctionExpression {
+  value: &quot;to_title&quot;
+  children: {
+    ASTSubexpression {
+      children: {
+        ASTField {
+          value: &quot;metadata&quot;
+        }
+        ASTField {
+          value: &quot;name&quot;
+        }
+    }
+}
+
+rc=0</pre></div><div class="grp"><div class="cn">query: 같은 식 실행</div><div class="cmd"><pre><code>kyverno jp query -i 10-pod.yaml &#x27;to_title(metadata.name)&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error: error evaluating JMESPath expression: unknown function: to_title
+rc=1</pre></div><div class="grp"><div class="cn">-f: 식 파일 읽기</div><div class="cmd"><pre><code>kyverno jp parse -f 20-names.jp; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># spec.containers[].name
+
+ASTProjection {
+  children: {
+    ASTFlatten {
+      children: {
+        ASTSubexpression {
+          children: {
+            ASTField {
+              value: &quot;spec&quot;
+            }
+            ASTField {
+              value: &quot;containers&quot;
+            }
+        }
+    }
+    ASTField {
+      value: &quot;name&quot;
+    }
+}
+
+rc=0</pre></div><div class="grp"><div class="cn">구문 오류 위치</div><div class="cmd"><pre><code>kyverno jp parse &quot;spec.containers[?name == &#x27;api&#x27;.image&quot;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Error: SyntaxError: Expected tRbracket, received: tEOF
+spec.containers[?name == &#x27;api&#x27;.image
+                                    ^
+rc=1</pre></div><p class="stuck">막힐 때: ^ 표시 앞에서 대괄호·괄호·따옴표 짝 확인</p><label class="chk"><input type="checkbox" data-k="legacy-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="legacy-9" data-title="투영 안 [0] · 파이프 뒤 [0]"><p class="crumb">실습 C · function · parse</p><header><h2 tabindex="-1"><span class="no">9</span> 투영 안 [0] · 파이프 뒤 [0] </h2><span class="sl">슬라이드 S31</span></header><p class="eff">[0]을 투영 안에 쓰면 컨테이너마다 문자열 name에 [0]을 적용해 빈 배열이 되고, 파이프 뒤에 쓰면 이름 목록의 첫 항목이 된다.</p><table class="ba"><tr><th>투영 안 [0]</th><th>파이프 뒤 [0]</th></tr><tr><td>spec.containers[].name[0]<br><code>[]</code></td><td>spec.containers[].name | [0]<br><code>&quot;api&quot;</code></td></tr></table><div class="grp"><div class="cn">결과 비교</div><div class="cmd"><pre><code>kyverno jp query -c -i 10-pod.yaml &#x27;spec.containers[].name[0]&#x27; &#x27;spec.containers[].name | [0]&#x27;; echo &quot;rc=$?&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># spec.containers[].name[0]
+[]
+# spec.containers[].name | [0]
+&quot;api&quot;
+rc=0</pre></div><div class="grp"><div class="cn">AST 최상위 노드</div><div class="cmd"><pre><code>kyverno jp parse &#x27;spec.containers[].name[0]&#x27; &#x27;spec.containers[].name | [0]&#x27; | grep -E &#x27;^(# |AST)&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># spec.containers[].name[0]
+ASTProjection {
+# spec.containers[].name | [0]
+ASTPipe {</pre></div><p class="stuck">막힐 때: AST 첫 노드가 ASTProjection이면 [0]이 투영 안에 있음</p><label class="chk"><input type="checkbox" data-k="legacy-9"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="C-결과" data-title="결과 비교"><p class="crumb">실습 C · function · parse</p><header><h2 tabindex="-1"><span class="no">결과</span> 결과 비교 </h2><span class="sl">슬라이드 S32</span></header><p class="eff">단계마다 결과·종료 코드와 도움말·문서와 다른 동작 3가지를 한 표로 모은다.</p><table>
+<tr><th>단계</th><th>명령</th><th>결과</th><th>종료 코드</th></tr>
+<tr><td>0</td><td><code>query -i</code> / <code>-u</code></td><td><code># &lt;식&gt;</code> 머리 줄 + <code>"…"</code> / 따옴표 없음</td><td>0</td></tr>
+<tr><td>1</td><td>표준 입력 문서 / <code>-i</code></td><td>안내 2줄이 표준 출력 / 없음</td><td>0</td></tr>
+<tr><td>2</td><td><code>-q</code> 파일 + 인자 식</td><td>인자 식 먼저, 파일 끝 줄바꿈 → 빈 줄</td><td>0</td></tr>
+<tr><td>3</td><td><code>-c</code></td><td>한 줄 JSON, 키 이름순</td><td>0</td></tr>
+<tr><td>4</td><td>식 3개 중 2번 오류</td><td>1번 결과 뒤 멈춤</td><td>1</td></tr>
+<tr><td>5</td><td>없는 키: 경로만 / 객체·함수 안</td><td><code>Unknown key</code> / <code>null</code></td><td>1 / 0</td></tr>
+<tr><td>6</td><td><code>{{ }}</code> / Pod 입력 / request 입력</td><td>구문 오류 / 타입 오류 / <code>shop-che</code></td><td>1 / 1 / 0</td></tr>
+<tr><td>7</td><td><code>jp function</code></td><td>Kyverno 함수 51개, 표준 함수는 빈 출력</td><td>0</td></tr>
+<tr><td>8</td><td><code>jp parse</code> / <code>query</code> 없는 함수</td><td>AST / <code>unknown function</code></td><td>0 / 1</td></tr>
+<tr><td>9</td><td><code>name[0]</code> / <code>| [0]</code></td><td><code>[]</code> / <code>"api"</code></td><td>0</td></tr>
+</table>
+<table>
+<tr><th>도움말·문서</th><th>v1.19.2 실행</th><th>단계</th></tr>
+<tr><td>예시에 안내 두 줄 표시, 출력 위치 언급 없음</td><td>안내 줄은 표준 출력</td><td>1</td></tr>
+<tr><td>없는 키 동작 언급 없음(표준 JMESPath는 null)</td><td>식 전체가 경로면 <code>Unknown key</code> 오류, 객체·함수 안은 null</td><td>5</td></tr>
+<tr><td><code>parse -f</code>: Read input from a JSON or YAML file</td><td>식 파일을 읽음</td><td>8</td></tr>
+</table><label class="chk"><input type="checkbox" data-k="C-결과"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="C-과제" data-title="실습 과제 KCA-D3-028"><p class="crumb">실습 C · function · parse</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D3-028 </h2><span class="sl">슬라이드 S33·S34</span></header><p class="eff">answer/kca28-query.jp에 JMESPath 식 하나를 써서 Pod 파일 세 개에 대해 키 세 개짜리 객체(nondocker·ports·short)를 낸다.</p><table class="req"><tr><th>파일</th><td><code>answer/kca28-query.jp (mkdir -p answer), 식 하나, {{ }} 없이</code></td></tr><tr><th>입력</th><td><code>a.yaml · b.yaml · c.yaml (검증 명령이 임시 폴더에 만듦)</code></td></tr><tr><th>nondocker</th><td><code>initContainers 다음 containers 순서, image_normalize 결과가 docker.io/로 시작하지 않는 이름</code></td></tr><tr><th>ports</th><td><code>containers의 containerPort 개수(initContainers 제외), 없으면 0</code></td></tr><tr><th>short</th><td><code>Pod 이름 앞 9글자</code></td></tr><tr><th>확인</th><td><code>kyverno jp query -c -i &lt;입력&gt; -q &lt;답안&gt; 마지막 줄</code></td></tr></table><div class="grp"><div class="cn">검증 1: a.yaml</div><div class="cmd"><pre><code>d=&quot;$(mktemp -d)&quot;; f=&quot;${KCA_Q028_FILE:-answer/kca28-query.jp}&quot;
+cat &gt; &quot;$d/a.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-frontend-0001
+  namespace: kca28
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27
+      ports:
+        - containerPort: 8080
+    - name: side
+      image: ghcr.io/kca/side:2.0
+Y
+out=&quot;$(kyverno jp query -c -i &quot;$d/a.yaml&quot; -q &quot;$f&quot;)&quot;; rc=$?; printf &#x27;a=%s\n&#x27; &quot;$(printf &#x27;%s\n&#x27; &quot;$out&quot; | tail -n 1)&quot;; echo &quot;rc=${rc}&quot;; rm -rf &quot;${d:?}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">a={&quot;nondocker&quot;:[&quot;side&quot;],&quot;ports&quot;:1,&quot;short&quot;:&quot;web-front&quot;}
+rc=0</pre></div><div class="grp"><div class="cn">검증 2: b.yaml · c.yaml</div><div class="cmd"><pre><code>d=&quot;$(mktemp -d)&quot;; f=&quot;${KCA_Q028_FILE:-answer/kca28-query.jp}&quot;
+cat &gt; &quot;$d/b.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db
+  namespace: kca28
+spec:
+  initContainers:
+    - name: init
+      image: quay.io/kca/init:1
+      ports:
+        - containerPort: 9000
+  containers:
+    - name: api
+      image: registry.k8s.io/pause:3.10
+      ports:
+        - containerPort: 8443
+    - name: cache
+      image: redis:7
+      ports:
+        - containerPort: 6379
+        - containerPort: 6380
+Y
+cat &gt; &quot;$d/c.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-runner-42
+  namespace: kca28
+spec:
+  containers:
+    - name: job
+      image: docker.io/library/busybox:1.36
+    - name: tool
+      image: localhost:5000/kca/tool:1
+Y
+for x in b c; do out=&quot;$(kyverno jp query -c -i &quot;$d/$x.yaml&quot; -q &quot;$f&quot;)&quot;; rc=$?; printf &#x27;%s=%s\n&#x27; &quot;$x&quot; &quot;$(printf &#x27;%s\n&#x27; &quot;$out&quot; | tail -n 1)&quot;; echo &quot;rc=${rc}&quot;; done; rm -rf &quot;${d:?}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">b={&quot;nondocker&quot;:[&quot;init&quot;,&quot;api&quot;],&quot;ports&quot;:3,&quot;short&quot;:&quot;db&quot;}
+c={&quot;nondocker&quot;:[&quot;tool&quot;],&quot;ports&quot;:0,&quot;short&quot;:&quot;batch-run&quot;}
+rc=0
+rc=0</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+과제 답안: answer/kca28-query.jp (.../KCA_28/answer/kca28-query.jp)
+...
+RESULT pass=94 fail=0
+로컬 out/는 남겨 둠. 초기화: ./reset.sh</pre></div><p class="stuck">막힐 때: a의 nondocker에 app이 있으면 image_normalize, b가 ["api","init"]이면 순서, b의 ports가 2면 ports[] 평탄화 확인</p><label class="chk"><input type="checkbox" data-k="C-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="C-판정" data-title="자동 판정(선택)"><p class="crumb">실습 C · function · parse</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 S34</span></header><p class="eff">0~9단계를 자동 실행해 fail=0이면 정상이다(답안이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 과제 답안 없음(answer/kca28-query.jp 또는 KCA_Q028_FILE), KCA-D3-028 판정 생략
+
+RESULT pass=81 fail=0
+로컬 out/는 남겨 둠. 초기화: ./reset.sh</pre></div><label class="chk"><input type="checkbox" data-k="C-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-18" data-k="E-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S45</span></header><p class="eff">reset·teardown은 실습 폴더 out/만 지운다(클러스터 없음, answer/·~/.kca-lab/bin/kyverno는 그대로).</p><div class="grp"><div class="cn">만든 파일 정리</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: 로컬 out/ 삭제</pre></div><div class="grp"><div class="cn">실습 끝</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">정리 완료: 로컬 out/ 삭제 (클러스터 없음)</pre></div><label class="chk"><input type="checkbox" data-k="E-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>만든 파일은 <code>./reset.sh</code>로 지웁니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><p><span class="sl">슬라이드 S35</span></p><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td><code>kyverno: command not found</code></td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code></td></tr>
+<tr><td>env.sh: <code>1.19.2 필요</code></td><td>PATH의 다른 버전(Homebrew 등)</td><td>설치 단계로 <code>~/.kca-lab/bin/kyverno</code> v1.19.2 받기, 또는 <code>KCA_KYVERNO=&lt;v1.19.2 경로&gt;</code></td></tr>
+<tr><td>명령이 끝나지 않음</td><td>식만 주면 입력 문서, <code>-i</code>만 주면 식을 표준 입력에서 대기(둘 다 없으면 오류)</td><td>Ctrl+C 후 <code>-i &lt;파일&gt;</code>와 식을 함께 지정</td></tr>
+<tr><td>결과 파일 첫 줄 <code>Reading from terminal input.</code></td><td>표준 입력 안내 줄은 표준 출력</td><td><code>-i</code>(문서)·<code>-q</code>(식) 파일로</td></tr>
+<tr><td><code>Unknown key "..." in path</code></td><td>식 전체가 경로, 입력에 그 키 없음</td><td>입력 최상위 키 확인, <code>not_null(…, 기본값)</code></td></tr>
+<tr><td><code>Invalid type for: &lt;nil&gt;</code></td><td>함수 인자가 null(없는 경로)</td><td><code>request.object</code> 식이면 입력을 <code>request: object:</code>로 감싸기</td></tr>
+<tr><td><code>Expected tQuotedIdentifier</code></td><td>식에 <code>{{ }}</code></td><td>CLI에는 괄호 안 식만</td></tr>
+<tr><td><code>Invalid token: tNumber</code></td><td>backtick 없는 숫자</td><td><code>`8`</code></td></tr>
+<tr><td><code>unknown function</code></td><td>없는 함수 이름(parse는 통과)</td><td><code>kyverno jp function</code>으로 이름 확인</td></tr>
+<tr><td>2단계 결과가 가이드와 다름</td><td>이전 실행의 <code>out/</code>가 남음</td><td><code>./reset.sh</code> 후 다시</td></tr>
+</table><p class="note">출력은 터미널 순서(표준 출력 다음 Error 줄, 마지막 rc)로 보여 줍니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca28-guide-v1", TOTAL=18;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

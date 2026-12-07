@@ -1,0 +1,24 @@
+lesson: KCA_00
+verified: {level: L3, date: "2026-11-28", host: "macOS arm64, Docker 29.5.2 (Colima 4CPU/6GiB)", result: "2026-11-28 회차 재편(이전 01) 후 L3: setup→재실행→verify pass=45 fail=0→guide_walk→topic 음성 시험(표식 topic 없음·다른 주제 시 setup·reset·teardown·env 중단, 복구 후 reset 성공)→reset 2회→teardown 2회, 격리 전후 동일, UI 17/17, 다크·라이트 위반 0"}
+clusters:
+  - {tool: kind, name: kca00, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
+images:
+  - registry.k8s.io/pause:3.10  # 10·11단계 Pod
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+files:
+  - {path: 00-namespace.yaml, sha256: 98031ed1d0b3bb612c6820ad5921331d5d882ebe4d5a39e5ebbb4ff3c240da4c}
+  - {path: 01-cpol-require-team.yaml, sha256: f1333ae9c728519209e18a101ac208caadd6d2ec086e9667131216568e9bbcb8}
+  - {path: 02-pod-no-team.yaml, sha256: ad1f20d6bc6bd2cde24471dd50656fbec06d4b185112c44687f4b118c1d46a4b}
+  - {path: 03-pod-team.yaml, sha256: 988792c553528658a0b814e3b6fee72f61f72e70bd631d3a2db682c62b7d53b3}
+  - {path: README.md, sha256: e0ed79d435b3bf5ab56e00918a4efe19aaff9ffa638c4ea95971734239bb4a0e}
+  - {path: env.sh, sha256: ae2cddbf3753f87cbaec774cd84c42764a46289cec28c38b6c4575a2cb38ce07}
+  - {path: guide.html, sha256: 593ab1577195c7ca13e9b2ed2187f7982ef866da4b0937414044bd0eb119f9b7}
+  - {path: lib.sh, sha256: 709f7eea9d3073b7b02c857f32125f2cf701d1f41659ada8b947d20187ac7d78}
+  - {path: reset.sh, sha256: 5ea5a3b42f5989cd58007a77cb7a5e2aba15fd241ac290415a58f53b6b05038b}
+  - {path: setup.sh, sha256: 8d0151d77d208ae400807a35868c349512589fa7d89cc2f5a9e98154161dbfd5}
+  - {path: teardown.sh, sha256: c5832fe52b3db0f81040b6859336582b24ceac5fae20a4bf7006d1d20a108430}
+  - {path: verify.sh, sha256: e2b8b7efd7909143a12be89088591e1c7aedc80e8fbd8dd8aa52a0ad7368c93a}
+sources: [D50, D55, D47, D53, D54, D51, D52, D30, D28, D29]

@@ -1,0 +1,8 @@
+features:
+  policyExceptions:
+    enabled: true
+    namespace: kca07-exceptions
+admissionController:
+  container:
+    extraArgs:
+      webhookTimeout: 15

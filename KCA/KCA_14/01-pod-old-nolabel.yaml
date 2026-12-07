@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: old-nolabel
+  namespace: kca14
+  annotations:
+    lecture.kca/lab: kca14
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27

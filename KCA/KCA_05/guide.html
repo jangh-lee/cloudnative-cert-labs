@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 05 실습 · OCI Images</title>
+<script>try{var t=localStorage.getItem("kca05-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 05 실습 · OCI Images</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 · 이미지 참조 · tag · digest</span><ol><li><a href="#step-6" data-page="step-6" data-k="lab-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 컨트롤러 이미지 참조 (04강 8단계)</a></li><li><a href="#step-7" data-page="step-7" data-k="lab-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> 참조를 registry · repository · tag로 나누기</a></li><li><a href="#step-8" data-page="step-8" data-k="lab-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> 실행 중 컨테이너의 digest</a></li><li><a href="#step-9" data-page="step-9" data-k="lab-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> kind 내부 레지스트리 확인</a></li><li><a href="#step-10" data-page="step-10" data-k="lab-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> 이미지 push · 레지스트리 digest</a></li><li><a href="#step-11" data-page="step-11" data-k="lab-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> tag로 Pod 실행</a></li><li><a href="#step-12" data-page="step-12" data-k="lab-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> 같은 tag를 다른 이미지로 옮기기</a></li><li><a href="#step-13" data-page="step-13" data-k="lab-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> digest로 Pod 실행</a></li><li><a href="#step-14" data-page="step-14" data-k="lab-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> 같은 tag로 새 Pod · 내용 비교</a></li><li><a href="#step-15" data-page="step-15" data-k="lab-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D1-046</a></li><li><a href="#step-16" data-page="step-16" data-k="lab-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-17" data-page="step-17" data-k="lab-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>04강 컨트롤러 이미지 참조를 registry/repository:tag로 나누고, 내부 레지스트리에서 같은 tag를 옮겨 tag와 digest 차이를 Pod 실행 결과로 확인</td></tr>
+<tr><td>범위</td><td>이미지 참조 구조, tag·digest, imageID, kind 내부 레지스트리(<code>registry:2.8.3</code>, 19강 재사용 방식), 단계 0~8 + 과제, 클러스터 <code>kca05</code>. images 변수 19강, imageRegistry 컨텍스트 21강</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) · registry 2.8.3(digest 고정)</td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>), helm 3.14+, curl · macOS 또는 Linux, 호스트 포트 5001</td></tr>
+<tr><td>시간</td><td>준비 약 3분, 실습 약 10분</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup·실습은 node·registry·nginx 이미지 다운로드, push는 내부 레지스트리만(외부 레지스트리·토큰 미사용)</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 레지스트리 컨테이너 <code>kca05-registry</code>(소유 라벨), 호스트 Docker에는 <code>localhost:5001/kca05/*</code> 태그만 추가(teardown이 삭제), 기존 클러스터·<code>~/.kube/config</code> 변경 없음</td></tr>
+<tr><td>커리큘럼</td><td>KCA_Curriculum.pdf fff366a0 (2024-11-28)</td></tr>
+<tr><td>검증</td><td>2026-11-29 L3(macOS arm64): 준비·0~8단계·과제(제공 풀이) 명령·출력 실행 확인, 자료 받기 출력은 예시, kubectl 설치 출력은 2026-11-28 KCA_00 L3</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2></header><p class="eff">공개 저장소 릴리스의 KCA_05_lab.zip을 받아 풀면 실습 폴더 KCA_05이 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_05_lab.zip
+shasum -a 256 KCA_05_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_05_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_05_lab.zip
+cd KCA_05 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_05_lab.zip
+   creating: KCA_05/
+  inflating: KCA_05/00-namespace.yaml
+  ...
+00-namespace.yaml
+01-pod-tag.yaml
+02-pod-tag-again.yaml
+03-registry-hosting.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 다음 단계 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_05 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_05&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-pod-tag.yaml
+02-pod-tag-again.yaml
+03-registry-hosting.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.FIvRo9: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2></header><p class="eff">setup.sh가 kind 클러스터 kca05, 내부 레지스트리 kca05-registry(localhost:5001), Kyverno v1.19.2(chart 3.9.2)를 준비한다.</p><div class="grp"><div class="cn">클러스터·Kyverno 설치</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca05
+==&gt; 로컬 레지스트리 kca05-registry (127.0.0.1:5001)
+    kca05-registry → kind 네트워크, 노드 /etc/containerd/certs.d/localhost:5001/hosts.toml
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace kca05
+준비 완료: kca05 (Kyverno v1.19.2)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca05.kubeconfig  context=kind-kca05  kubectl=v1.35.8  dir=.../KCA_05</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="lab-0" data-title="컨트롤러 이미지 참조 (04강 8단계)"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">0</span> 컨트롤러 이미지 참조 (04강 8단계) </h2><span class="sl">슬라이드 S12</span></header><p class="eff">Deployment에 적힌 이미지 참조는 registry/repository:tag 형식이고 digest가 없다.</p><div class="grp"><div class="cn">Deployment별 이미지 참조</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy -o custom-columns=&#x27;NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">NAME                            IMAGE
+kyverno-admission-controller    reg.kyverno.io/kyverno/kyverno:v1.19.2
+kyverno-background-controller   reg.kyverno.io/kyverno/background-controller:v1.19.2
+kyverno-cleanup-controller      reg.kyverno.io/kyverno/cleanup-controller:v1.19.2
+kyverno-reports-controller      reg.kyverno.io/kyverno/reports-controller:v1.19.2</pre></div><p class="stuck">막힐 때: v1.19.2가 아니면 ./teardown.sh 후 ./setup.sh</p><label class="chk"><input type="checkbox" data-k="lab-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="lab-1" data-title="참조를 registry · repository · tag로 나누기"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">1</span> 참조를 registry · repository · tag로 나누기 </h2><span class="sl">슬라이드 S13</span></header><p class="eff">첫 / 앞이 registry, 그 뒤 : 앞까지가 repository, : 뒤가 tag다.</p><div class="grp"><div class="cn">admission controller 이미지 참조 분해</div><div class="cmd"><pre><code>IMG=$(kubectl -n kyverno get deploy kyverno-admission-controller -o jsonpath=&#x27;{.spec.template.spec.containers[0].image}&#x27;)
+R=${IMG#*/}; echo &quot;registry=${IMG%%/*}&quot;; echo &quot;repository=${R%:*}&quot;; echo &quot;tag=${IMG##*:}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">registry=reg.kyverno.io
+repository=kyverno/kyverno
+tag=v1.19.2</pre></div><p class="stuck">막힐 때: 빈 값이면 첫 줄 IMG 확인(echo $IMG)</p><label class="chk"><input type="checkbox" data-k="lab-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="lab-2" data-title="실행 중 컨테이너의 digest"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">2</span> 실행 중 컨테이너의 digest </h2><span class="sl">슬라이드 S15</span></header><p class="eff">tag로 받은 이미지도 실행 중 컨테이너 상태에는 내용 지문인 digest(imageID)가 남는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>Deployment spec · tag<br><code>reg.kyverno.io/kyverno/kyverno:v1.19.2</code></td><td>실행 중 컨테이너 · digest<br><code>reg.kyverno.io/kyverno/kyverno@sha256:</code></td></tr></table><div class="grp"><div class="cn">image(tag)·imageID(digest)</div><div class="cmd"><pre><code>kubectl -n kyverno get pod -l app.kubernetes.io/component=admission-controller -o jsonpath=&#x27;{.items[0].status.containerStatuses[?(@.name==&quot;kyverno&quot;)].image}{&quot;\n&quot;}{.items[0].status.containerStatuses[?(@.name==&quot;kyverno&quot;)].imageID}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">reg.kyverno.io/kyverno/kyverno:v1.19.2
+reg.kyverno.io/kyverno/kyverno@sha256:c8c4dd09e720d2cd7fd24ca73ac28e46651001372f988e0cba3f2f612f04b955</pre></div><p class="stuck">막힐 때: 출력이 비면 kubectl -n kyverno get pods로 Running 확인</p><label class="chk"><input type="checkbox" data-k="lab-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="lab-3" data-title="kind 내부 레지스트리 확인"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">3</span> kind 내부 레지스트리 확인 <span class="bd bd-before">적용 전</span><span class="bdt">push 전 · 4단계의 비교 기준</span></h2><span class="sl">슬라이드 S16</span></header><p class="eff">setup이 만든 kca05-registry는 호스트에서는 localhost:5001, kind 노드에서는 같은 이름으로 연결되고 지금은 비어 있다.</p><div class="grp"><div class="cn">레지스트리 컨테이너</div><div class="cmd"><pre><code>docker ps --filter name=kca05-registry --format &#x27;{{.Names}} {{.Image}} {{.Ports}}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">kca05-registry registry:2.8.3 127.0.0.1:5001-&gt;5000/tcp</pre></div><div class="grp"><div class="cn">노드 containerd 연결·클러스터 안내 ConfigMap</div><div class="cmd"><pre><code>docker exec kca05-control-plane cat /etc/containerd/certs.d/localhost:5001/hosts.toml
+kubectl -n kube-public get configmap local-registry-hosting -o jsonpath=&#x27;{.data.localRegistryHosting\.v1}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">[host.&quot;http://kca05-registry:5000&quot;]
+host: &quot;localhost:5001&quot;
+help: &quot;https://kind.sigs.k8s.io/docs/user/local-registry/&quot;</pre></div><div class="grp"><div class="cn">저장소 목록</div><div class="cmd"><pre><code>curl -s http://localhost:5001/v2/_catalog</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">{&quot;repositories&quot;:[]}</pre></div><p class="stuck">막힐 때: 컨테이너가 없거나 curl이 실패하면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="lab-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="lab-4" data-title="이미지 push · 레지스트리 digest"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">4</span> 이미지 push · 레지스트리 digest <span class="bd bd-after">적용 후</span><span class="bdt">push</span></h2><span class="sl">슬라이드 S18</span></header><p class="eff">push하면 레지스트리가 tag stable을 manifest digest에 연결해 돌려준다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>push 전 (3단계)<br><code>{&quot;repositories&quot;:[]}</code></td><td>push 후<br><code>{&quot;repositories&quot;:[&quot;kca05/web&quot;]}</code></td></tr></table><div class="grp"><div class="cn">nginx:1.27을 내부 레지스트리 이름으로 tag·push</div><div class="cmd"><pre><code>docker pull -q nginx:1.27
+docker tag nginx:1.27 localhost:5001/kca05/web:stable
+docker push -q localhost:5001/kca05/web:stable</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">docker.io/library/nginx:1.27
+localhost:5001/kca05/web:stable
+
+ Info -&gt; Not all multiplatform-content is present and only the available single-platform image was pushed
+         sha256:6784fb0834aa7dbbe12e3d7471e69c290df3e6ba810dc38b34ae33d3c1c05f7d -&gt; sha256:e6017bb25206300fa159619f19498e0d682d0b48eed71fbdb08064b29888b103</pre></div><div class="grp"><div class="cn">tag stable의 digest·저장소 목록</div><div class="cmd"><pre><code>curl -sI -H &#x27;Accept: application/vnd.oci.image.manifest.v1+json&#x27; -H &#x27;Accept: application/vnd.docker.distribution.manifest.v2+json&#x27; http://localhost:5001/v2/kca05/web/manifests/stable | grep -i &#x27;^docker-content-digest&#x27;
+curl -s http://localhost:5001/v2/_catalog</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Docker-Content-Digest: sha256:e6017bb25206300fa159619f19498e0d682d0b48eed71fbdb08064b29888b103
+{&quot;repositories&quot;:[&quot;kca05/web&quot;]}</pre></div><p class="stuck">막힐 때: push가 connection refused면 docker ps로 kca05-registry 확인</p><label class="chk"><input type="checkbox" data-k="lab-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="lab-5" data-title="tag로 Pod 실행"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">5</span> tag로 Pod 실행 <span class="bd bd-after">적용 후</span><span class="bdt">push</span></h2><span class="sl">슬라이드 S22</span></header><p class="eff">kind 노드가 localhost:5001에서 받아 실행하고, imageID는 4단계 digest와 같다.</p><div class="grp has-y"><div class="gl"><div class="cn">tag 참조 Pod 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 01-pod-tag.yaml
+kubectl -n kca05 wait --for=condition=Ready pod/web-tag --timeout=120s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/web-tag created
+pod/web-tag condition met</pre></div><div class="gy"><details class="yp" open data-file="01-pod-tag.yaml" data-sha="5f3ea8a3fa8cbf363618e3233d80b287356e80efc9dc5c0e93a0efac63c9f5eb"><summary>YAML 보기 · 01-pod-tag.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> web-tag</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca05</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca05</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← 핵심: tag 참조">      <span class="yk">image</span>:<span class="ys"> localhost:5001/kca05/web:stable</span></span>
+<span class="hl hl-key" data-n="← 매번 레지스트리 조회">      <span class="yk">imagePullPolicy</span>:<span class="ys"> Always</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">spec image·imageID</div><div class="cmd"><pre><code>kubectl -n kca05 get pod web-tag -o jsonpath=&#x27;{.spec.containers[0].image}{&quot;\n&quot;}{.status.containerStatuses[0].imageID}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">localhost:5001/kca05/web:stable
+localhost:5001/kca05/web@sha256:e6017bb25206300fa159619f19498e0d682d0b48eed71fbdb08064b29888b103</pre></div><p class="stuck">막힐 때: ErrImagePull이면 3단계 hosts.toml 확인</p><label class="chk"><input type="checkbox" data-k="lab-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="lab-6" data-title="같은 tag를 다른 이미지로 옮기기"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">6</span> 같은 tag를 다른 이미지로 옮기기 <span class="bd bd-after">적용 후</span><span class="bdt">tag 이동</span></h2><span class="sl">슬라이드 S24</span></header><p class="eff">같은 tag stable에 다른 이미지를 push하면 tag가 가리키는 digest가 바뀐다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>4단계 · nginx:1.27<br><code>sha256:e6017bb2…9888b103</code></td><td>tag 이동 후 · nginx:1.27-alpine<br><code>sha256:63ffc0d1…18f2f7c4</code></td></tr></table><div class="grp"><div class="cn">alpine 이미지를 같은 tag로 push</div><div class="cmd"><pre><code>docker pull -q nginx:1.27-alpine
+docker tag nginx:1.27-alpine localhost:5001/kca05/web:stable
+docker push -q localhost:5001/kca05/web:stable</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">docker.io/library/nginx:1.27-alpine
+localhost:5001/kca05/web:stable
+
+ Info -&gt; Not all multiplatform-content is present and only the available single-platform image was pushed
+         sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 -&gt; sha256:63ffc0d1f14e4082b832c6a42e606e9a0384a526f16ddd720af7c1f018f2f7c4</pre></div><div class="grp"><div class="cn">tag stable의 digest</div><div class="cmd"><pre><code>curl -sI -H &#x27;Accept: application/vnd.oci.image.manifest.v1+json&#x27; -H &#x27;Accept: application/vnd.docker.distribution.manifest.v2+json&#x27; http://localhost:5001/v2/kca05/web/manifests/stable | grep -i &#x27;^docker-content-digest&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Docker-Content-Digest: sha256:63ffc0d1f14e4082b832c6a42e606e9a0384a526f16ddd720af7c1f018f2f7c4</pre></div><p class="stuck">막힐 때: digest가 4단계와 같으면 tag 명령의 원본 이미지 확인</p><label class="chk"><input type="checkbox" data-k="lab-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="lab-7" data-title="digest로 Pod 실행"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">7</span> digest로 Pod 실행 <span class="bd bd-after">적용 후</span><span class="bdt">tag 이동</span></h2><span class="sl">슬라이드 S25</span></header><p class="eff">tag를 옮긴 뒤에도 첫 digest로 지정한 Pod는 처음 push한 내용을 받는다.</p><div class="grp"><div class="cn">web-tag의 digest로 새 Pod</div><div class="cmd"><pre><code>IMG=$(kubectl -n kca05 get pod web-tag -o jsonpath=&#x27;{.status.containerStatuses[0].imageID}&#x27;)
+kubectl -n kca05 run web-digest --image=&quot;$IMG&quot; --labels=lecture.kca/lab=kca05
+kubectl -n kca05 wait --for=condition=Ready pod/web-digest --timeout=120s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/web-digest created
+pod/web-digest condition met</pre></div><div class="grp"><div class="cn">spec image</div><div class="cmd"><pre><code>kubectl -n kca05 get pod web-digest -o jsonpath=&#x27;{.spec.containers[0].image}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">localhost:5001/kca05/web@sha256:e6017bb25206300fa159619f19498e0d682d0b48eed71fbdb08064b29888b103</pre></div><p class="stuck">막힐 때: IMG가 비면 5단계 web-tag Running 확인</p><label class="chk"><input type="checkbox" data-k="lab-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="lab-8" data-title="같은 tag로 새 Pod · 내용 비교"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">8</span> 같은 tag로 새 Pod · 내용 비교 <span class="bd bd-after">적용 후</span><span class="bdt">tag 이동</span></h2><span class="sl">슬라이드 S26</span></header><p class="eff">tag로 만든 새 Pod는 옮겨진 Alpine을, digest로 만든 Pod는 처음 Debian을 실행한다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>digest 참조 web-digest<br><code>web-digest NAME=&quot;Debian GNU/Linux&quot;</code></td><td>tag 참조 web-tag2<br><code>web-tag2 NAME=&quot;Alpine Linux&quot;</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">같은 tag로 새 Pod</div><div class="cmd"><pre><code>kubectl apply -f 02-pod-tag-again.yaml
+kubectl -n kca05 wait --for=condition=Ready pod/web-tag2 --timeout=120s
+kubectl -n kca05 get pod web-tag2 -o jsonpath=&#x27;{.status.containerStatuses[0].imageID}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/web-tag2 created
+pod/web-tag2 condition met
+localhost:5001/kca05/web@sha256:63ffc0d1f14e4082b832c6a42e606e9a0384a526f16ddd720af7c1f018f2f7c4</pre></div><div class="gy"><details class="yp" open data-file="02-pod-tag-again.yaml" data-sha="43d833c737447fe0548f58bcd94ff0af210b129ed96a7bef68a480ee1c26a526"><summary>YAML 보기 · 02-pod-tag-again.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> web-tag2</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca05</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca05</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← 같은 tag">      <span class="yk">image</span>:<span class="ys"> localhost:5001/kca05/web:stable</span></span>
+<span class="hl hl-good" data-n="← 노드 캐시 대신 옮겨진 tag 받기">      <span class="yk">imagePullPolicy</span>:<span class="ys"> Always</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">세 Pod의 OS 이름</div><div class="cmd"><pre><code>for p in web-tag web-digest web-tag2; do echo &quot;$p $(kubectl -n kca05 exec $p -- grep &#x27;^NAME=&#x27; /etc/os-release)&quot;; done</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">web-tag NAME=&quot;Debian GNU/Linux&quot;
+web-digest NAME=&quot;Debian GNU/Linux&quot;
+web-tag2 NAME=&quot;Alpine Linux&quot;</pre></div><p class="stuck">막힐 때: web-tag2가 Debian이면 02 파일의 imagePullPolicy: Always 확인</p><label class="chk"><input type="checkbox" data-k="lab-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="lab-과제" data-title="실습 과제 KCA-D1-046"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D1-046 </h2><span class="sl">슬라이드 S29</span></header><p class="eff">my-pinned.yaml에 레지스트리 컨테이너와 같은 registry:2.8.3 내용을 tag 없이 digest로만 지정한 Pod pinned를 만든다.</p><table class="req"><tr><th>Pod</th><td><code>pinned, Namespace kca05, 라벨 lecture.kca/lab: kca05</code></td></tr><tr><th>image</th><td><code>registry@sha256:&lt;첫 명령의 digest&gt; (tag 없음)</code></td></tr><tr><th>결과</th><td><code>Ready, imageID의 digest = spec digest</code></td></tr></table><div class="grp"><div class="cn">registry:2.8.3의 digest 확인</div><div class="cmd"><pre><code>docker image inspect registry:2.8.3 --format &#x27;{{index .RepoDigests 0}}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373</pre></div><div class="grp"><div class="cn">내 Pod 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f my-pinned.yaml
+kubectl -n kca05 wait --for=condition=Ready pod/pinned --timeout=180s</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/pinned created
+pod/pinned condition met</pre></div><div class="grp"><div class="cn">spec image·imageID 비교</div><div class="cmd"><pre><code>kubectl -n kca05 get pod pinned -o jsonpath=&#x27;{.spec.containers[0].image}{&quot;\n&quot;}{.status.containerStatuses[0].imageID}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+docker.io/library/registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q046_FILE=my-pinned.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+PASS: spec digest = registry:2.8.3 digest (sha256:...)
+...
+RESULT pass=46 fail=0</pre></div><p class="stuck">막힐 때: ErrImagePull이면 digest 64자리·registry@ 형식 확인</p><label class="chk"><input type="checkbox" data-k="lab-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="lab-판정" data-title="자동 판정(선택)"><p class="crumb">실습 · 이미지 참조 · tag · digest</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2></header><p class="eff">0~8단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D1-046 판정 생략
+RESULT pass=40 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="lab-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="lab-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2></header><p class="eff">reset은 실습 Pod와 레지스트리 내용만, teardown은 클러스터·레지스트리 컨테이너·실습 태그·전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca05, Namespace kca05 비어 있음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca05&quot; ...
+Deleted nodes: [&quot;kca05-control-plane&quot;]
+레지스트리 kca05-registry 없음
+정리 완료
+No kind clusters found.</pre></div><label class="chk"><input type="checkbox" data-k="lab-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>setup: <code>호스트 포트 5001 사용 중</code></td><td>다른 레지스트리·프로그램이 5001 사용</td><td><code>docker ps --filter publish=5001</code>, 소유자가 직접 정리 후 재실행(이 실습은 건드리지 않음)</td></tr>
+<tr><td>setup·teardown: <code>kca05-registry 이 이 실습 소유가 아님</code></td><td>같은 이름 컨테이너가 다른 곳에서 만들어짐</td><td>필요 없으면 직접 <code>docker rm -f kca05-registry</code></td></tr>
+<tr><td>push: <code>connection refused</code></td><td>레지스트리 컨테이너 중지(Docker 재시작 등)</td><td><code>./setup.sh</code> 재실행(멈춘 레지스트리 시작)</td></tr>
+<tr><td>5·8단계 <code>ErrImagePull</code></td><td>노드 hosts.toml 없음(노드 재생성 등)</td><td>3단계 확인, <code>./setup.sh</code> 재실행</td></tr>
+<tr><td>8단계 web-tag2가 Debian</td><td><code>imagePullPolicy</code>가 없거나 IfNotPresent라 노드 캐시 사용</td><td>02 파일 그대로 사용, <code>kubectl -n kca05 delete pod web-tag2</code> 후 다시</td></tr>
+<tr><td>3단계 저장소 목록이 비어 있지 않음</td><td>reset 없이 다시 시작</td><td><code>./reset.sh</code>(레지스트리를 비워 다시 만듦) 후 3단계부터</td></tr>
+<tr><td>digest 값이 가이드와 다름</td><td>CPU 아키텍처·Docker 이미지 저장 방식 차이</td><td>정상, 4·6단계 값끼리 다르고 5·7·8단계와 맞으면 됨</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca05</code></td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌, 회차 재편 전 kca05 클러스터</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+</table><p class="note">digest 값은 CPU 아키텍처(arm64·amd64)와 Docker 이미지 저장 방식에 따라 다릅니다(과제의 registry:2.8.3 RepoDigests는 같음). AGE는 실행마다 다릅니다. 긴 줄은 ...로 줄였습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca05-guide-v1", TOTAL=17;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

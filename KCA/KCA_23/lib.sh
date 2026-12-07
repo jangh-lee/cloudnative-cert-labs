@@ -1,6 +1,8 @@
 # KCA-23 실습 공통 설정·함수 (setup/verify/reset/teardown 에서 source)
 # bash 3.2(macOS)·Linux 호환
 LAB=kca23
+# 소유 표식 주제: 같은 번호의 이전 주제 클러스터(2026-11-28 회차 재편 전 kca<NN>)를 구분
+TOPIC=autogen
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_DIR="${KCA_LAB_HOME:-$HOME/.kca-lab}"
 # 상대 경로는 실행 위치 기준 절대 경로로 고정(이후 cd와 무관)
@@ -16,7 +18,7 @@ info() { echo "==> $*"; }
 # 기준: Kyverno v1.19.2 단일(레거시 ClusterPolicy 실행 최종 minor). v1.20 이상은 ClusterPolicy 미실행
 mode_init() {
   case "${1:-}" in ''|legacy) ;; *) die "인자 없음(기준 v1.19.2 단일): $1" ;; esac
-  MODE=legacy; CLUSTER=kca23; CHART=3.9.2; APP=v1.19.2; PROBE=01-cpol-disallow-latest.yaml
+  MODE=legacy; CLUSTER=kca23; CHART=3.9.2; APP=v1.19.2
   CTX="kind-$CLUSTER"
   KCFG="$STATE_DIR/$CLUSTER.kubeconfig"
   IDF="$STATE_DIR/$CLUSTER.id"
@@ -68,13 +70,14 @@ ensure_kubeconfig() {
   kind export kubeconfig --name "$CLUSTER" --kubeconfig "$KCFG" >/dev/null 2>&1 \
     || die "kubeconfig 생성 실패: kind export kubeconfig --name $CLUSTER"
 }
-# 소유 표식: kube-system/kca-lab-owner {lab, cluster, id} = 로컬 $IDF
+# 소유 표식: kube-system/kca-lab-owner {lab, topic, cluster, id} = 로컬 $IDF (topic 다르거나 없으면 다른 실습)
 owned() {
+  got=""
   [ -s "$IDF" ] || return 1
-  got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
-  [ "$got" = "$LAB/$CLUSTER/$(cat "$IDF")" ]
+  got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.topic}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
+  [ "$got" = "$LAB/$TOPIC/$CLUSTER/$(cat "$IDF")" ]
 }
-owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치. 이 실습이 만든 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
+owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치(기대 $LAB/$TOPIC/$CLUSTER, 현재 ${got:-확인 못 함}). 다른 주제·이전 번호 실습의 클러스터일 수 있음. 필요 없는 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
 require_owned_cluster() {
   require_docker
   cluster_exists || die "클러스터 $CLUSTER 없음. 먼저: ./setup.sh"
@@ -125,19 +128,36 @@ $o
 EOF_LIST
   done
 }
-# 실습 리소스 초기화: 소유 확인 → 실습 외 리소스 확인(삭제 전) → 라벨 리소스 삭제 → Namespace 재생성
+# 실습 정책 이름(라벨이 지워진 경우도 정리), 과제 KCA-D5-009 정책 이름
+LAB_CPOL="kca23-disallow-latest kca23-selector kca23-no-default-ns kca23-ann-dcj kca23-ann-cj kca23-sel2 kca23-team"
+Q009_CPOL="kca23-deploy-only"
+# kubectl 실행 후 Warning 줄(deprecated 안내)만 빼고 실패 시 메시지 반환
+kq() { o="$(k "$@" 2>&1)" || { printf '%s\n' "$o" | grep -v '^Warning:' >&2; return 1; }; }
+# 실습 시작 상태: Namespace kca23만(Deployment·Pod·정책 없음)
+lab_base() {
+  kq apply -f "$LAB_DIR/00-namespace.yaml" || { rfail "00-namespace.yaml 적용 실패"; return 1; }
+  # 새 Namespace의 default ServiceAccount 생성 대기(없으면 Pod 생성이 serviceaccount not found로 실패), 최대 30초
+  for _ in $(seq 1 15); do
+    [ -n "$(k -n "$LAB" get serviceaccount default --ignore-not-found -o name --request-timeout=5s 2>/dev/null)" ] && return 0
+    sleep 2
+  done
+  rfail "Namespace $LAB 의 default ServiceAccount 30초 내 생성 안 됨"
+}
+# 실습 리소스 초기화: 컨트롤러 준비 → 소유 확인 → 실습 외 리소스 확인(삭제 전) → 정책 → Namespace 삭제(Deployment·Pod 포함) → Namespace 다시 생성
 #   단계마다 종료 상태 확인, 실패하면 다음 변경 전에 1 반환
 lab_reset() {
+  k -n kyverno wait --for=condition=Available deploy --all --timeout=180s >/dev/null || { rfail "Kyverno 컨트롤러 준비 안 됨: kubectl -n kyverno get pods"; return 1; }
   ns_check || return 1
   n="$(k get namespace "$LAB" --ignore-not-found -o name)" || { rfail "Namespace 조회 실패"; return 1; }
   if [ -n "$n" ]; then
     left="$(foreign_left)" || { rfail "실습 외 리소스 확인 실패, 아무것도 삭제하지 않음"; return 1; }
     [ -z "$left" ] || { rfail "Namespace $LAB 에 실습 외 리소스 존재, 아무것도 삭제하지 않음: $(echo $left)"; return 1; }
   fi
-  k delete clusterpolicy -l "$LABEL" --ignore-not-found >/dev/null || { rfail "ClusterPolicy 삭제 실패"; return 1; }
+  kq delete clusterpolicy -l "$LABEL" --ignore-not-found || { rfail "ClusterPolicy 삭제 실패"; return 1; }
+  # shellcheck disable=SC2086
+  kq delete clusterpolicy $LAB_CPOL $Q009_CPOL --ignore-not-found || { rfail "실습·과제 ClusterPolicy 삭제 실패"; return 1; }
   if [ -n "$n" ]; then
-    k -n "$LAB" delete deployment -l "$LABEL" --ignore-not-found --cascade=foreground --wait=true >/dev/null || { rfail "Deployment 삭제 실패"; return 1; }
-    k delete namespace "$LAB" --wait=true >/dev/null || { rfail "Namespace 삭제 실패"; return 1; }
+    kq delete namespace "$LAB" --wait=true || { rfail "Namespace 삭제 실패"; return 1; }
   fi
-  k apply -f "$LAB_DIR/00-namespace.yaml" >/dev/null || { rfail "Namespace 생성 실패"; return 1; }
+  lab_base
 }

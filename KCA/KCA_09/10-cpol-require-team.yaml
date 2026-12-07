@@ -1,0 +1,22 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca09-require-team
+  labels:
+    lecture.kca/lab: kca09
+spec:
+  background: true
+  rules:
+    - name: check-team
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaces: ["kca09-app"]
+      validate:
+        failureAction: Audit
+        message: "kca09-app Pod에는 team 라벨이 필요하다."
+        pattern:
+          metadata:
+            labels:
+              team: "?*"

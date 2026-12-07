@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca17-containers
+  labels:
+    lecture.kca/lab: kca17
+spec:
+  background: false
+  rules:
+    - name: pull-always
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca17
+      mutate:
+        patchStrategicMerge:
+          spec:
+            containers:
+              - name: "*"
+                imagePullPolicy: Always

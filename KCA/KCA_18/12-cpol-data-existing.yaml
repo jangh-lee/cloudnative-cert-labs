@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca18-gen-data
+  labels:
+    lecture.kca/lab: kca18
+spec:
+  rules:
+    - name: team-settings
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+              names:
+                - "kca18-team-*"
+      generate:
+        generateExisting: true
+        synchronize: false
+        apiVersion: v1
+        kind: ConfigMap
+        name: team-settings
+        namespace: "{{request.object.metadata.name}}"
+        data:
+          data:
+            team: platform
+            mode: standard

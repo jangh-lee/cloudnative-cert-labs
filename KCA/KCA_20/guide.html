@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 20 실습 · Preconditions · request 변수</title>
+<script>try{var t=localStorage.getItem("kca20-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 20 실습 · Preconditions · request 변수</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 A · preconditions</span><ol><li><a href="#step-6" data-page="step-6" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 정책 없이 Pod 5개 제출</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> 조건 없는 owner 정책</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> preconditions · tier=prod일 때만</a></li><li><a href="#step-9" data-page="step-9" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> || &#x27;&#x27; 를 뺀 조건</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> all에 두 값을 넣은 실수</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> any로 바꾸기</a></li><li><a href="#step-12" data-page="step-12" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> AnyIn 연산자 한 줄</a></li></ol></li><li class="sec"><span>실습 B · request 변수</span><ol><li><a href="#step-13" data-page="step-13" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> ops Pod 만들고 라벨 고치기</a></li><li><a href="#step-14" data-page="step-14" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> 조건 없는 정책과 라벨 수정</a></li><li><a href="#step-15" data-page="step-15" data-k="legacy-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> request.operation · UPDATE만 검사</a></li><li><a href="#step-16" data-page="step-16" data-k="legacy-10"><span class="mk" aria-hidden="true"></span><span class="nn">10</span> request 변수 값 보기 · 관리자</a></li><li><a href="#step-17" data-page="step-17" data-k="legacy-11"><span class="mk" aria-hidden="true"></span><span class="nn">11</span> 요청자 바꾸기 · ServiceAccount deployer</a></li><li><a href="#step-18" data-page="step-18" data-k="legacy-12"><span class="mk" aria-hidden="true"></span><span class="nn">12</span> background: true와 userInfo</a></li><li><a href="#step-19" data-page="step-19" data-k="B-결과"><span class="mk" aria-hidden="true"></span><span class="nn">결과</span> 결과 비교</a></li><li><a href="#step-20" data-page="step-20" data-k="B-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D5-077</a></li><li><a href="#step-21" data-page="step-21" data-k="B-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-22" data-page="step-22" data-k="A-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>같은 Pod 5개로 preconditions(all·any·AnyIn·<code>|| ''</code>)의 skip·오류를 보고, 변수 표시 정책으로 request 변수 값을 출력에서 확인</td></tr>
+<tr><td>범위</td><td>단계 0~12 + 과제, 클러스터 <code>kca20</code>, Pod 제출은 <code>--dry-run=server</code>(저장 안 함), 실제 Pod는 7단계 <code>ops</code>(노드 배정 보류)와 과제 Pod</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정 · <b>v1.20 이상 설치 금지</b>(ClusterPolicy 미실행)</td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+ · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 3분, 실습 약 15분</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart 다운로드 필요(과제 Pod만 nginx:1.27 이미지 받기)</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context·helm repo 설정 변경 없음</td></tr>
+<tr><td>검증</td><td>2026-12-02 L3(macOS arm64, Docker Colima): 「출력」 상자는 명령·출력 그대로 실행 확인, 도구 확인·자료 받기 출력은 예시</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소 릴리스의 KCA_20_lab.zip을 받아 풀면 실습 폴더 KCA_20가 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_20_lab.zip
+shasum -a 256 KCA_20_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_20_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_20_lab.zip
+cd KCA_20 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_20_lab.zip
+   creating: KCA_20/
+  inflating: KCA_20/00-namespace.yaml
+  ...
+00-namespace.yaml
+01-pods.yaml
+02-pod-ops.yaml
+03-pod-show.yaml
+04-rbac.yaml
+11-cpol-owner.yaml
+12-cpol-owner-prod.yaml
+13-cpol-owner-noguard.yaml
+14-cpol-owner-all2.yaml
+15-cpol-owner-any2.yaml
+16-cpol-owner-anyin.yaml
+17-cpol-update-owner.yaml
+18-cpol-show-request.yaml
+19-cpol-show-bg.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 아래 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_20 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_20&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-pods.yaml
+02-pod-ops.yaml
+03-pod-show.yaml
+04-rbac.yaml
+11-cpol-owner.yaml
+12-cpol-owner-prod.yaml
+13-cpol-owner-noguard.yaml
+14-cpol-owner-all2.yaml
+15-cpol-owner-any2.yaml
+16-cpol-owner-anyin.yaml
+17-cpol-update-owner.yaml
+18-cpol-show-request.yaml
+19-cpol-show-bg.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.XXXXXX: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인 (출력 예시)</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">setup.sh가 kind 클러스터 kca20, Kyverno v1.19.2(chart 3.9.2), 빈 Namespace kca20를 준비한다(v1.20 이상은 이 실습 정책 미실행).</p><div class="grp"><div class="cn">클러스터·Kyverno·Namespace 준비</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca20
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace kca20
+준비 완료: kca20 (Kyverno v1.19.2)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca20.kubeconfig  context=kind-kca20  kubectl=v1.35.8  dir=.../KCA_20</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-0" data-title="정책 없이 Pod 5개 제출"><p class="crumb">실습 A · preconditions</p><header><h2 tabindex="-1"><span class="no">0</span> 정책 없이 Pod 5개 제출 <span class="bd bd-before">적용 전</span><span class="bdt">정책 없음</span></h2><span class="sl">슬라이드 S09</span></header><p class="eff">정책이 없으면 tier·owner 라벨과 상관없이 Pod 5개 요청이 모두 생성된다(server dry run, 저장 안 함).</p><div class="grp"><div class="cn">정책 없음 확인</div><div class="cmd"><pre><code>kubectl get clusterpolicy</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">No resources found</pre></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 5개 제출(생성·거부 줄만)</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/dev created (server dry run)
+pod/prod created (server dry run)
+pod/prod-owner created (server dry run)
+pod/stage created (server dry run)
+pod/notier created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 정책이 보이면 ./reset.sh 후 다시(실습 라벨 없는 정책은 reset이 지우지 않으므로 직접 확인)</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-1" data-title="조건 없는 owner 정책"><p class="crumb">실습 A · preconditions</p><header><h2 tabindex="-1"><span class="no">1</span> 조건 없는 owner 정책 <span class="bd bd-before">적용 전</span><span class="bdt">조건 없음</span></h2><span class="sl">슬라이드 S10</span></header><p class="eff">preconditions가 없으면 tier와 상관없이 owner 라벨이 없는 Pod 4개가 모두 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">owner 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-owner.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-require-owner --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca20-require-owner created
+clusterpolicy.kyverno.io/kca20-require-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-owner.yaml" data-sha="f144a06b143cffed5f93e58304f15b2d9b42e8629a0cabc32e6d356c2c566b66"><summary>YAML 보기 · 11-cpol-owner.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← owner 값 필수">              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 5개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/prod-owner created (server dry run)
+resource Pod/kca20/dev was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;
+resource Pod/kca20/prod was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;
+resource Pod/kca20/stage was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;
+resource Pod/kca20/notier was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 5개 모두 created면 정책 반영 전, 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-2" data-title="preconditions · tier=prod일 때만"><p class="crumb">실습 A · preconditions</p><header><h2 tabindex="-1"><span class="no">2</span> preconditions · tier=prod일 때만 <span class="bd bd-after">적용 후</span><span class="bdt">preconditions</span></h2><span class="sl">슬라이드 S12·S13</span></header><p class="eff">preconditions에 tier=prod 조건을 넣으면 조건이 거짓인 dev·stage·notier는 검증 없이 생성되고 prod만 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>조건 없음 (1단계)<br><code>resource Pod/kca20/dev was blocked due to the following policies</code></td><td>tier=prod 조건<br><code>pod/dev created (server dry run)</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">preconditions 정책으로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 12-cpol-owner-prod.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-require-owner --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca20-require-owner configured
+clusterpolicy.kyverno.io/kca20-require-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="12-cpol-owner-prod.yaml" data-sha="f1f3f76f59c2e21b5016f0b4d034b5dea3d3914ef23c00b4c6f6ecfb93968d3c"><summary>YAML 보기 · 12-cpol-owner-prod.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+<span class="hl hl-good" data-n="← 검증 실행 조건">      <span class="yk">preconditions</span>:</span>
+        <span class="yk">all</span>:
+<span class="hl hl-good" data-n="← 없으면 빈 문자열">          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.tier || &#x27;&#x27; }}&quot;</span></span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-key" data-n="← prod일 때만">            <span class="yk">value</span>:<span class="ys"> prod</span></span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 5개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/dev created (server dry run)
+pod/prod-owner created (server dry run)
+pod/stage created (server dry run)
+pod/notier created (server dry run)
+resource Pod/kca20/prod was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: dev가 계속 거부되면 정책 교체 반영 전, 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-3" data-title="|| &#x27;&#x27; 를 뺀 조건"><p class="crumb">실습 A · preconditions</p><header><h2 tabindex="-1"><span class="no">3</span> || &#x27;&#x27; 를 뺀 조건 <span class="bd bd-after">적용 후</span><span class="bdt">|| &#x27;&#x27; 없음</span></h2><span class="sl">슬라이드 S16</span></header><p class="eff">|| &#x27;&#x27;를 빼면 tier 라벨이 없는 notier에서 변수를 못 찾아 조건 계산이 오류로 끝나고 요청이 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>|| &#x27;&#x27; 있음 (2단계)<br><code>pod/notier created (server dry run)</code></td><td>|| &#x27;&#x27; 없음<br><code>notier: failed to evaluate preconditions</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">|| &#x27;&#x27; 없는 정책으로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 13-cpol-owner-noguard.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-require-owner --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca20-require-owner configured
+clusterpolicy.kyverno.io/kca20-require-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="13-cpol-owner-noguard.yaml" data-sha="15cc0fae43198bb62bde1bd22fbefebb8f5a6b930049a2b8802672b32590b242"><summary>YAML 보기 · 13-cpol-owner-noguard.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+<span class="hl hl-key" data-n="← 검증 실행 조건">      <span class="yk">preconditions</span>:</span>
+        <span class="yk">all</span>:
+<span class="hl hl-bad" data-n="← || &#x27;&#x27; 없음">          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.tier }}&quot;</span></span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+            <span class="yk">value</span>:<span class="ys"> prod</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 5개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/dev created (server dry run)
+pod/prod-owner created (server dry run)
+pod/stage created (server dry run)
+resource Pod/kca20/prod was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;
+resource Pod/kca20/notier was blocked due to the following policies 
+  require-owner: &#x27;failed to evaluate preconditions: failed to substitute variables in condition key: failed to resolve request.object.metadata.labels.tier at path : JMESPath query failed: Unknown key &quot;tier&quot; in path&#x27;</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: notier가 created면 교체 반영 전, 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-4" data-title="all에 두 값을 넣은 실수"><p class="crumb">실습 A · preconditions</p><header><h2 tabindex="-1"><span class="no">4</span> all에 두 값을 넣은 실수 <span class="bd bd-before">적용 전</span><span class="bdt">all 두 줄</span></h2><span class="sl">슬라이드 S18</span></header><p class="eff">all 아래 tier=prod와 tier=stage를 함께 두면 둘이 동시에 참일 수 없어 prod까지 모두 검증 없이 생성된다.</p><div class="grp has-y"><div class="gl"><div class="cn">all 두 줄 정책으로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 14-cpol-owner-all2.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-require-owner --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca20-require-owner configured
+clusterpolicy.kyverno.io/kca20-require-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="14-cpol-owner-all2.yaml" data-sha="ad07d2782405d67378a0ee34c7034fdc0bb6d94b38ef2b31849270310e903e12"><summary>YAML 보기 · 14-cpol-owner-all2.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">preconditions</span>:
+<span class="hl hl-bad" data-n="← 모두 참이어야">        <span class="yk">all</span>:</span>
+          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.tier || &#x27;&#x27; }}&quot;</span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-key" data-n="← 조건 1">            <span class="yk">value</span>:<span class="ys"> prod</span></span>
+          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.tier || &#x27;&#x27; }}&quot;</span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-key" data-n="← 조건 2">            <span class="yk">value</span>:<span class="ys"> stage</span></span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 5개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/dev created (server dry run)
+pod/prod created (server dry run)
+pod/prod-owner created (server dry run)
+pod/stage created (server dry run)
+pod/notier created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: notier가 계속 거부되면 교체 반영 전, 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="legacy-5" data-title="any로 바꾸기"><p class="crumb">실습 A · preconditions</p><header><h2 tabindex="-1"><span class="no">5</span> any로 바꾸기 <span class="bd bd-after">적용 후</span><span class="bdt">any 두 줄</span></h2><span class="sl">슬라이드 S19</span></header><p class="eff">같은 두 줄을 any 아래로 옮기면 하나만 참이어도 검증이 실행되어 owner 없는 prod·stage가 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>all 두 줄 (4단계)<br><code>pod/prod created (server dry run)</code></td><td>any 두 줄<br><code>resource Pod/kca20/prod was blocked due to the following policies</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">any 정책으로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 15-cpol-owner-any2.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-require-owner --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca20-require-owner configured
+clusterpolicy.kyverno.io/kca20-require-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="15-cpol-owner-any2.yaml" data-sha="6819d6e5efb5b9354c90ad7b631a58f71789d02c24ec3decb8911a94cc41a2c6"><summary>YAML 보기 · 15-cpol-owner-any2.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">preconditions</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.tier || &#x27;&#x27; }}&quot;</span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-good" data-n="← any 조건 1">            <span class="yk">value</span>:<span class="ys"> prod</span></span>
+          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.tier || &#x27;&#x27; }}&quot;</span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-good" data-n="← any 조건 2, 하나만 참이어도">            <span class="yk">value</span>:<span class="ys"> stage</span></span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 5개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/dev created (server dry run)
+pod/prod-owner created (server dry run)
+pod/notier created (server dry run)
+resource Pod/kca20/prod was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;
+resource Pod/kca20/stage was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: prod가 created면 교체 반영 전, 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="legacy-6" data-title="AnyIn 연산자 한 줄"><p class="crumb">실습 A · preconditions</p><header><h2 tabindex="-1"><span class="no">6</span> AnyIn 연산자 한 줄 </h2><span class="sl">슬라이드 S21</span></header><p class="eff">AnyIn은 key 값이 value 목록 중 하나와 같으면 참이라, 조건 한 줄로 5단계 any 두 줄과 같은 결과가 나온다.</p><div class="grp has-y"><div class="gl"><div class="cn">AnyIn 정책으로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 16-cpol-owner-anyin.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-require-owner --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca20-require-owner configured
+clusterpolicy.kyverno.io/kca20-require-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="16-cpol-owner-anyin.yaml" data-sha="e83c02d0bf22cbbe2f7317273967102101023b9962f5943e8ad8518568910d70"><summary>YAML 보기 · 16-cpol-owner-anyin.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">preconditions</span>:
+        <span class="yk">all</span>:
+          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.tier || &#x27;&#x27; }}&quot;</span>
+<span class="hl hl-good" data-n="← 목록 중 하나와 같으면 참">            <span class="yk">operator</span>:<span class="ys"> AnyIn</span></span>
+            <span class="yk">value</span>:
+<span class="hl hl-key" data-n="← 목록">              - prod</span>
+<span class="hl hl-key" data-n="← 목록">              - stage</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 5개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/dev created (server dry run)
+pod/prod-owner created (server dry run)
+pod/notier created (server dry run)
+resource Pod/kca20/prod was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;
+resource Pod/kca20/stage was blocked due to the following policies 
+  require-owner: &#x27;validation error: owner 라벨 필요. rule require-owner failed at path /metadata/labels/owner/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 결과가 5단계와 다르면 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="legacy-7" data-title="ops Pod 만들고 라벨 고치기"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">7</span> ops Pod 만들고 라벨 고치기 </h2><span class="sl">슬라이드 S24</span></header><p class="eff">정책이 없으면 owner 없는 ops에 라벨을 붙이고 떼는 요청(kubectl label = UPDATE)이 그대로 된다.</p><div class="grp has-y"><div class="gl"><div class="cn">앞 정책 삭제</div><div class="cmd"><pre><code>kubectl delete -f 16-cpol-owner-anyin.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca20-require-owner&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="16-cpol-owner-anyin.yaml" data-sha="e83c02d0bf22cbbe2f7317273967102101023b9962f5943e8ad8518568910d70"><summary>YAML 보기 · 16-cpol-owner-anyin.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">preconditions</span>:
+        <span class="yk">all</span>:
+          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.tier || &#x27;&#x27; }}&quot;</span>
+<span class="hl hl-good" data-n="← 목록 중 하나와 같으면 참">            <span class="yk">operator</span>:<span class="ys"> AnyIn</span></span>
+            <span class="yk">value</span>:
+<span class="hl hl-key" data-n="← 목록">              - prod</span>
+<span class="hl hl-key" data-n="← 목록">              - stage</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">ops 생성(노드 배정 보류, 이미지 받기 없음)</div><div class="cmd"><pre><code>kubectl apply -f 02-pod-ops.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/ops created</pre></div><div class="gy"><details class="yp" open data-file="02-pod-ops.yaml" data-sha="730d730679cc1d374b651043b780aae4e26b1c2f1acff49c0716d6fd82fea6a1"><summary>YAML 보기 · 02-pod-ops.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 8~11단계 라벨 수정(UPDATE) 대상, 실제로 생성</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> ops</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← owner 없음">    <span class="yk">tier</span>:<span class="ys"> test</span></span>
+<span class="yk">spec</span>:
+<span class="yc">  # 노드 배정 보류: Pending(SchedulingGated)으로 남아 이미지를 받지 않음</span>
+<span class="hl hl-key" data-n="← 노드 배정 보류">  <span class="yk">schedulingGates</span>:</span>
+    - <span class="yk">name</span>:<span class="ys"> lecture.kca/hold</span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">라벨 붙이기·떼기</div><div class="cmd"><pre><code>kubectl label pod ops -n kca20 trace=1
+kubectl label pod ops -n kca20 trace-</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/ops labeled
+pod/ops unlabeled</pre></div><div class="grp"><div class="cn">상태 확인</div><div class="cmd"><pre><code>kubectl get pod ops -n kca20 -o jsonpath=&#x27;{.status.phase} tier={.metadata.labels.tier} owner={.metadata.labels.owner}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Pending tier=test owner=</pre></div><p class="stuck">막힐 때: AlreadyExists면 ./reset.sh 후 0단계부터, labeled 대신 거부면 kubectl get clusterpolicy로 남은 정책 확인</p><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="legacy-8" data-title="조건 없는 정책과 라벨 수정"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">8</span> 조건 없는 정책과 라벨 수정 <span class="bd bd-before">적용 전</span><span class="bdt">조건 없음</span></h2><span class="sl">슬라이드 S26</span></header><p class="eff">조건 없는 owner 정책은 새 Pod 4개를 막지만, 이전 ops도 owner가 없어 기존 위반으로 보고 라벨 수정은 통과시킨다.</p><div class="grp has-y"><div class="gl"><div class="cn">1단계 owner 정책 다시 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-owner.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-require-owner --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca20-require-owner created
+clusterpolicy.kyverno.io/kca20-require-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-owner.yaml" data-sha="f144a06b143cffed5f93e58304f15b2d9b42e8629a0cabc32e6d356c2c566b66"><summary>YAML 보기 · 11-cpol-owner.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← owner 값 필수">              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">새 Pod 제출(CREATE)</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/prod-owner created (server dry run)
+resource Pod/kca20/dev was blocked due to the following policies 
+resource Pod/kca20/prod was blocked due to the following policies 
+resource Pod/kca20/stage was blocked due to the following policies 
+resource Pod/kca20/notier was blocked due to the following policies</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">ops 라벨 붙이기·떼기(UPDATE)</div><div class="cmd"><pre><code>kubectl label pod ops -n kca20 trace=1
+kubectl label pod ops -n kca20 trace-</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/ops labeled
+pod/ops unlabeled</pre></div><p class="stuck">막힐 때: 제출이 5개 모두 created면 정책 반영 전, 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="legacy-9" data-title="request.operation · UPDATE만 검사"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">9</span> request.operation · UPDATE만 검사 <span class="bd bd-after">적용 후</span><span class="bdt">request.operation</span></h2><span class="sl">슬라이드 S27·S28</span></header><p class="eff">preconditions에 request.operation=UPDATE를 넣으면 같은 라벨 수정이 거부되고, 새 Pod 생성(CREATE)은 검사하지 않는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>조건 없음 (8단계)<br><code>pod/ops labeled</code></td><td>request.operation = UPDATE<br><code>owner-on-update: UPDATE에는 owner 라벨 필요</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">8단계 정책 삭제, UPDATE 조건 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl delete -f 11-cpol-owner.yaml
+kubectl apply -f 17-cpol-update-owner.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-update-owner --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca20-require-owner&quot; deleted
+clusterpolicy.kyverno.io/kca20-update-owner created
+clusterpolicy.kyverno.io/kca20-update-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-owner.yaml" data-sha="f144a06b143cffed5f93e58304f15b2d9b42e8629a0cabc32e6d356c2c566b66"><summary>YAML 보기 · 11-cpol-owner.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-require-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← owner 값 필수">              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="17-cpol-update-owner.yaml" data-sha="84b19d6f89d1f91bb02adbff660d5ede20273095dc0bf551a1028c60966b2cf2"><summary>YAML 보기 · 17-cpol-update-owner.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-update-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> owner-on-update</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">preconditions</span>:
+        <span class="yk">all</span>:
+<span class="hl hl-good" data-n="← 요청 동작">          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.operation }}&quot;</span></span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-key" data-n="← 수정 요청만">            <span class="yk">value</span>:<span class="ys"> UPDATE</span></span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;UPDATE에는 owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">ops 라벨 붙이기(UPDATE)</div><div class="cmd"><pre><code>kubectl label pod ops -n kca20 trace=1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/ops was blocked due to the following policies 
+
+kca20-update-owner:
+  owner-on-update: &#x27;validation error: UPDATE에는 owner 라벨 필요. rule owner-on-update failed at path /metadata/labels/owner/&#x27;</pre></div><div class="grp has-y"><div class="gl"><div class="cn">새 Pod 제출(CREATE)·ops 라벨 확인</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked&#x27;
+kubectl get pod ops -n kca20 -o jsonpath=&#x27;trace={.metadata.labels.trace}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/dev created (server dry run)
+pod/prod created (server dry run)
+pod/prod-owner created (server dry run)
+pod/stage created (server dry run)
+pod/notier created (server dry run)
+trace=</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="565cec0e8ba0c1b6ac0e2bdac4cbc09069e47dde00c5359ea2ad8b69cdd972c9"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← dev">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-owner</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← prod">    <span class="yk">tier</span>:<span class="ys"> prod</span></span>
+<span class="hl hl-good" data-n="← owner 있음">    <span class="yk">owner</span>:<span class="ys"> alice</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> stage</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← stage">    <span class="yk">tier</span>:<span class="ys"> stage</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> notier</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-bad" data-n="← tier 라벨 없음">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: labeled면 반영 전: 몇 초 뒤 trace=2 --overwrite로 다시(거부되면 반영됨), 제출이 blocked면 8단계 정책 삭제 반영 대기</p><label class="chk"><input type="checkbox" data-k="legacy-9"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="legacy-10" data-title="request 변수 값 보기 · 관리자"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">10</span> request 변수 값 보기 · 관리자 </h2><span class="sl">슬라이드 S30·S31</span></header><p class="eff">show=yes 라벨 요청만 거부하고 메시지에 변수 값을 찍는 정책으로, UPDATE에서 oldObject는 바뀌기 전, object는 바뀐 뒤 값임을 본다.</p><div class="grp has-y"><div class="gl"><div class="cn">9단계 정책 삭제, 변수 표시 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl delete -f 17-cpol-update-owner.yaml
+kubectl apply -f 18-cpol-show-request.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca20-show-request --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca20-update-owner&quot; deleted
+clusterpolicy.kyverno.io/kca20-show-request created
+clusterpolicy.kyverno.io/kca20-show-request condition met</pre></div><div class="gy"><details class="yp" open data-file="17-cpol-update-owner.yaml" data-sha="84b19d6f89d1f91bb02adbff660d5ede20273095dc0bf551a1028c60966b2cf2"><summary>YAML 보기 · 17-cpol-update-owner.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-update-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> owner-on-update</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">preconditions</span>:
+        <span class="yk">all</span>:
+<span class="hl hl-good" data-n="← 요청 동작">          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.operation }}&quot;</span></span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-key" data-n="← 수정 요청만">            <span class="yk">value</span>:<span class="ys"> UPDATE</span></span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;UPDATE에는 owner 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="18-cpol-show-request.yaml" data-sha="5a6104b7194930bd26d09d57d14b954c0f85b33f38e6895640ed8ec5d08f538d"><summary>YAML 보기 · 18-cpol-show-request.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-show-request</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> show-request</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">preconditions</span>:
+        <span class="yk">all</span>:
+<span class="hl hl-key" data-n="← show=yes 요청만">          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.show || &#x27;&#x27; }}&quot;</span></span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+            <span class="yk">value</span>:<span class="ys"> &quot;yes&quot;</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+<span class="hl hl-key" data-n="← 변수 값 표시">        <span class="yk">message</span>:<span class="ys"> &quot;op={{ request.operation }} ns={{ request.namespace }} user={{ request.userInfo.username }} sa={{ serviceAccountName }} old={{ request.oldObject.metadata.labels.tier || &#x27;-&#x27; }} new={{ request.object.metadata.labels.tier || &#x27;-&#x27; }}&quot;</span></span>
+<span class="hl hl-key" data-n="← 조건 없이 거부">        <span class="yk">deny</span>:<span class="ys"> {}</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">관리자로 라벨 수정 시험(server dry run)</div><div class="cmd"><pre><code>kubectl label pod ops -n kca20 show=yes tier=prod --overwrite --dry-run=server</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/ops was blocked due to the following policies 
+
+kca20-show-request:
+  show-request: op=UPDATE ns=kca20 user=kubernetes-admin sa= old=test new=prod</pre></div><p class="stuck">막힐 때: owner-on-update 줄이 함께 나오면 9단계 정책 삭제 반영 전, 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-10"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="legacy-11" data-title="요청자 바꾸기 · ServiceAccount deployer"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">11</span> 요청자 바꾸기 · ServiceAccount deployer <span class="bd bd-after">적용 후</span><span class="bdt">요청자 deployer</span></h2><span class="sl">슬라이드 S33</span></header><p class="eff">--as로 ServiceAccount가 보낸 요청이 되면 userInfo.username과 serviceAccountName이 바뀌고, CREATE의 oldObject는 비어 old=-가 된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>관리자 (10단계)<br><code>user=kubernetes-admin sa=</code></td><td>deployer<br><code>user=system:serviceaccount:kca20:deployer sa=deployer</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">deployer RBAC 생성·권한 확인</div><div class="cmd"><pre><code>kubectl apply -f 04-rbac.yaml
+kubectl auth can-i patch pods -n kca20 --as=system:serviceaccount:kca20:deployer</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">serviceaccount/deployer created
+role.rbac.authorization.k8s.io/pods created
+rolebinding.rbac.authorization.k8s.io/deployer-pods created
+yes</pre></div><div class="gy"><details class="yp" open data-file="04-rbac.yaml" data-sha="7304453f9e76bf5a7f0a160fd209cb334b89d2868b0d36cada94c9b12416a62a"><summary>YAML 보기 · 04-rbac.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> ServiceAccount</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 요청자로 쓸 SA">  <span class="yk">name</span>:<span class="ys"> deployer</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> rbac.authorization.k8s.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> Role</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> pods</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">rules</span>:
+  - <span class="yk">apiGroups</span>:<span class="ys"> [&quot;&quot;]</span>
+    <span class="yk">resources</span>:<span class="ys"> [&quot;pods&quot;]</span>
+<span class="hl hl-key" data-n="← get·create·patch">    <span class="yk">verbs</span>:<span class="ys"> [&quot;get&quot;, &quot;create&quot;, &quot;patch&quot;]</span></span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> rbac.authorization.k8s.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> RoleBinding</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 요청자로 쓸 SA">  <span class="yk">name</span>:<span class="ys"> deployer-pods</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">subjects</span>:
+  - <span class="yk">kind</span>:<span class="ys"> ServiceAccount</span>
+<span class="hl hl-key" data-n="← 요청자로 쓸 SA">    <span class="yk">name</span>:<span class="ys"> deployer</span></span>
+    <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+<span class="yk">roleRef</span>:
+  <span class="yk">apiGroup</span>:<span class="ys"> rbac.authorization.k8s.io</span>
+  <span class="yk">kind</span>:<span class="ys"> Role</span>
+  <span class="yk">name</span>:<span class="ys"> pods</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">deployer로 라벨 수정 시험(UPDATE)</div><div class="cmd"><pre><code>kubectl label pod ops -n kca20 show=yes tier=prod --overwrite --dry-run=server --as=system:serviceaccount:kca20:deployer</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/ops was blocked due to the following policies 
+
+kca20-show-request:
+  show-request: op=UPDATE ns=kca20 user=system:serviceaccount:kca20:deployer sa=deployer old=test new=prod</pre></div><div class="grp has-y"><div class="gl"><div class="cn">deployer로 새 Pod 제출(CREATE)</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 03-pod-show.yaml --as=system:serviceaccount:kca20:deployer</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;03-pod-show.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/show was blocked due to the following policies 
+
+kca20-show-request:
+  show-request: op=CREATE ns=kca20 user=system:serviceaccount:kca20:deployer sa=deployer old=- new=dev</pre></div><div class="gy"><details class="yp" open data-file="03-pod-show.yaml" data-sha="4e60d1c40a37e569e6e7e6edac7627d523b56237c110d436ad8572acfcaeb73d"><summary>YAML 보기 · 03-pod-show.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 11단계 deployer가 서버 dry-run으로 제출(CREATE)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> show</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca20</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="hl hl-key" data-n="← new 값">    <span class="yk">tier</span>:<span class="ys"> dev</span></span>
+<span class="hl hl-key" data-n="← 변수 표시 대상">    <span class="yk">show</span>:<span class="ys"> &quot;yes&quot;</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: Forbidden이면 04-rbac.yaml 적용 확인(kubectl get rolebinding -n kca20)</p><label class="chk"><input type="checkbox" data-k="legacy-11"> 이 단계 완료</label></section>
+<section class="page step" id="step-18" data-k="legacy-12" data-title="background: true와 userInfo"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">12</span> background: true와 userInfo </h2><span class="sl">슬라이드 S35</span></header><p class="eff">background: true 정책은 기존 리소스 스캔에 요청 정보가 없어 request.userInfo를 쓸 수 없고, 정책 생성이 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">background true 정책 생성 시도·조회</div><div class="cmd"><pre><code>kubectl apply -f 19-cpol-show-bg.yaml
+kubectl get clusterpolicy kca20-show-bg</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;19-cpol-show-bg.yaml&quot;: admission webhook &quot;validate-policy.kyverno.svc&quot; denied the request: only select variables are allowed in background mode. Set spec.background=false to disable background mode for this policy rule: variable {{ request.userInfo.username }} is not allowed
+Error from server (NotFound): clusterpolicies.kyverno.io &quot;kca20-show-bg&quot; not found</pre></div><div class="gy"><details class="yp" open data-file="19-cpol-show-bg.yaml" data-sha="4f63c5dfccd6b956cb22cfe914308489685c67c5b2b6efda220abea891ea17d9"><summary>YAML 보기 · 19-cpol-show-bg.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca20-show-bg</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca20</span>
+<span class="yk">spec</span>:
+<span class="hl hl-bad" data-n="← 기존 리소스 스캔">  <span class="yk">background</span>:<span class="ys"> true</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> show-request</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca20
+      <span class="yk">preconditions</span>:
+        <span class="yk">all</span>:
+          - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.show || &#x27;&#x27; }}&quot;</span>
+            <span class="yk">operator</span>:<span class="ys"> Equals</span>
+            <span class="yk">value</span>:<span class="ys"> &quot;yes&quot;</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+<span class="hl hl-bad" data-n="← request.userInfo 사용">        <span class="yk">message</span>:<span class="ys"> &quot;op={{ request.operation }} ns={{ request.namespace }} user={{ request.userInfo.username }} sa={{ serviceAccountName }} old={{ request.oldObject.metadata.labels.tier || &#x27;-&#x27; }} new={{ request.object.metadata.labels.tier || &#x27;-&#x27; }}&quot;</span></span>
+        <span class="yk">deny</span>:<span class="ys"> {}</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: created면 Kyverno 버전 확인(helm list -n kyverno, chart kyverno-3.9.2)</p><label class="chk"><input type="checkbox" data-k="legacy-12"> 이 단계 완료</label></section>
+<section class="page step" id="step-19" data-k="B-결과" data-title="결과 비교"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">결과</span> 결과 비교 </h2><span class="sl">슬라이드 S36</span></header><p class="eff">0~6단계에서 같은 Pod 5개가 받은 결과와 10·11단계 변수 값을 표로 모은다.</p><table>
+<tr><th>Pod</th><th>정책 없음 (0)</th><th>조건 없음 (1)</th><th>tier=prod (2)</th><th>|| '' 없음 (3)</th><th>all 두 줄 (4)</th><th>any 두 줄 (5)</th><th>AnyIn (6)</th></tr>
+<tr><td><code>dev</code></td><td>생성</td><td>거부</td><td>생성</td><td>생성</td><td>생성</td><td>생성</td><td>생성</td></tr>
+<tr><td><code>prod</code></td><td>생성</td><td>거부</td><td>거부</td><td>거부</td><td>생성</td><td>거부</td><td>거부</td></tr>
+<tr><td><code>prod-owner</code></td><td>생성</td><td>생성</td><td>생성</td><td>생성</td><td>생성</td><td>생성</td><td>생성</td></tr>
+<tr><td><code>stage</code></td><td>생성</td><td>거부</td><td>생성</td><td>생성</td><td>생성</td><td>거부</td><td>거부</td></tr>
+<tr><td><code>notier</code></td><td>생성</td><td>거부</td><td>생성</td><td>거부(오류)</td><td>생성</td><td>생성</td><td>생성</td></tr>
+</table>
+<table>
+<tr><th>요청</th><th>op</th><th>user</th><th>sa</th><th>old</th><th>new</th></tr>
+<tr><td>관리자 ops 라벨 수정 (10)</td><td><code>UPDATE</code></td><td><code>kubernetes-admin</code></td><td>빈 값</td><td><code>test</code></td><td><code>prod</code></td></tr>
+<tr><td>deployer ops 라벨 수정 (11)</td><td><code>UPDATE</code></td><td><code>system:serviceaccount:kca20:deployer</code></td><td><code>deployer</code></td><td><code>test</code></td><td><code>prod</code></td></tr>
+<tr><td>deployer show 생성 (11)</td><td><code>CREATE</code></td><td><code>system:serviceaccount:kca20:deployer</code></td><td><code>deployer</code></td><td><code>-</code></td><td><code>dev</code></td></tr>
+</table><label class="chk"><input type="checkbox" data-k="B-결과"> 이 단계 완료</label></section>
+<section class="page step" id="step-20" data-k="B-과제" data-title="실습 과제 KCA-D5-077"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D5-077 </h2><span class="sl">슬라이드 S37·S38·S39</span></header><p class="eff">아래 조건의 my-q077.yaml로 Pod의 team 라벨을 만든 뒤에는 바꾸지 못하게 한다.</p><table class="req"><tr><th>파일</th><td><code>my-q077.yaml 하나, ClusterPolicy kca20-team-lock, 라벨 lecture.kca/lab: kca20, background: false</code></td></tr><tr><th>규칙</th><td><code>team-lock, Namespace kca20의 Pod, validate.failureAction: Enforce, deny 사용</code></td></tr><tr><th>동작 제한</th><td><code>match의 operations가 아니라 preconditions의 request.operation으로 UPDATE만</code></td></tr><tr><th>거부 조건</th><td><code>UPDATE에서 team 라벨 값이 이전 객체와 다르면 거부(추가·변경·삭제, 빈 값 team=&quot;&quot;도 라벨 없음과 구분), 다른 라벨 수정과 생성·삭제는 허용</code></td></tr><tr><th>메시지</th><td><code>team label is immutable: &lt;요청자 username&gt;, 요청자는 request 변수로</code></td></tr></table><div class="grp"><div class="cn">과제 시작 상태(Namespace kca20만, 정책 없음)</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca20, Namespace kca20 만 있음, 실습 정책 없음</pre></div><div class="grp"><div class="cn">내 정책 적용(반영 대기 5초)·구조 확인</div><div class="cmd"><pre><code>kubectl apply -f my-q077.yaml &amp;&amp; sleep 5
+kubectl wait clusterpolicy/kca20-team-lock --for=condition=Ready --timeout=60s &gt;/dev/null &amp;&amp; kubectl get clusterpolicy kca20-team-lock -o jsonpath=&#x27;{.metadata.name} lab={.metadata.labels.lecture\.kca/lab} bg={.spec.background}{&quot;\n&quot;}{range .spec.rules[*]}{.name} action={.validate.failureAction} ops=[{.match.any[*].resources.operations}]{&quot;\n&quot;}pre={.preconditions.all[*].key} {.preconditions.all[*].operator} {.preconditions.all[*].value}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca20-team-lock created
+kca20-team-lock lab=kca20 bg=false
+team-lock action=Enforce ops=[]
+pre={{ request.operation }} Equals UPDATE</pre></div><div class="grp"><div class="cn">web 생성 (team=a)</div><div class="cmd"><pre><code>kubectl -n kca20 run web --image=nginx:1.27 --restart=Never --labels=team=a,lecture.kca/lab=kca20 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/web created</pre></div><div class="grp"><div class="cn">team=b로 변경 (거부)</div><div class="cmd"><pre><code>kubectl -n kca20 label pod web team=b --overwrite 2&gt;&amp;1; kubectl -n kca20 get pod web -o jsonpath=&#x27;team={.metadata.labels.team}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/web was blocked due to the following policies 
+
+kca20-team-lock:
+  team-lock: &#x27;team label is immutable: kubernetes-admin&#x27;
+team=a</pre></div><div class="grp"><div class="cn">env 추가 (허용) · team 삭제 (거부)</div><div class="cmd"><pre><code>kubectl -n kca20 label pod web env=dev 2&gt;&amp;1; kubectl -n kca20 label pod web team- 2&gt;&amp;1; kubectl -n kca20 get pod web -o jsonpath=&#x27;team={.metadata.labels.team} env={.metadata.labels.env}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/web labeled
+Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/web was blocked due to the following policies 
+
+kca20-team-lock:
+  team-lock: &#x27;team label is immutable: kubernetes-admin&#x27;
+team=a env=dev</pre></div><div class="grp"><div class="cn">team 없는 Pod에 team=x 추가 · 빈 값 team= 추가 (둘 다 거부)</div><div class="cmd"><pre><code>kubectl -n kca20 run noteam --image=nginx:1.27 --restart=Never --labels=lecture.kca/lab=kca20 &gt;/dev/null &amp;&amp; kubectl -n kca20 label pod noteam team=x 2&gt;&amp;1; kubectl -n kca20 label pod noteam team= 2&gt;&amp;1; kubectl -n kca20 get pod noteam -o jsonpath=&#x27;noteam labels={.metadata.labels}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/noteam was blocked due to the following policies 
+
+kca20-team-lock:
+  team-lock: &#x27;team label is immutable: kubernetes-admin&#x27;
+Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/noteam was blocked due to the following policies 
+
+kca20-team-lock:
+  team-lock: &#x27;team label is immutable: kubernetes-admin&#x27;
+noteam labels={&quot;lecture.kca/lab&quot;:&quot;kca20&quot;}</pre></div><div class="grp"><div class="cn">빈 team 라벨로 만든 Pod에서 team 삭제 (거부)</div><div class="cmd"><pre><code>kubectl apply -f - &gt;/dev/null &lt;&lt;&#x27;Y&#x27; &amp;&amp; kubectl -n kca20 label pod emptyteam team- 2&gt;&amp;1; kubectl -n kca20 get pod emptyteam -o jsonpath=&#x27;emptyteam labels={.metadata.labels}{&quot;\n&quot;}&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptyteam
+  namespace: kca20
+  labels:
+    team: &quot;&quot;
+    lecture.kca/lab: kca20
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27
+Y</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca20/emptyteam was blocked due to the following policies 
+
+kca20-team-lock:
+  team-lock: &#x27;team label is immutable: kubernetes-admin&#x27;
+emptyteam labels={&quot;lecture.kca/lab&quot;:&quot;kca20&quot;,&quot;team&quot;:&quot;&quot;}</pre></div><div class="grp"><div class="cn">세 Pod 삭제 (허용)</div><div class="cmd"><pre><code>kubectl -n kca20 delete pod web noteam emptyteam --wait=false 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod &quot;web&quot; deleted from kca20 namespace
+pod &quot;noteam&quot; deleted from kca20 namespace
+pod &quot;emptyteam&quot; deleted from kca20 namespace</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q077_FILE=my-q077.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+RESULT pass=251 fail=0</pre></div><p class="stuck">막힐 때: web 생성이 거부되면 request.operation 조건, team=b가 통과하면 반영 대기 후 ./reset.sh부터 다시·비교 연산자, 빈 값 team= 추가·삭제가 통과하면 라벨 유무(== null) 비교 확인</p><label class="chk"><input type="checkbox" data-k="B-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-21" data-k="B-판정" data-title="자동 판정(선택)"><p class="crumb">실습 B · request 변수</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~12단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D5-077 판정 생략
+
+RESULT pass=200 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="B-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-22" data-k="A-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S49</span></header><p class="eff">reset은 실습·과제 정책과 Namespace 안 Pod·RBAC를 지우고 빈 Namespace를 다시 만들고, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca20, Namespace kca20 만 있음, 실습 정책 없음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca20&quot; ...
+Deleted nodes: [&quot;kca20-control-plane&quot;]
+정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="A-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>kind 생성 중 control-plane 실패</td><td>메모리 부족, 다른 kind 클러스터 실행 중</td><td><code>kind get clusters</code>, Docker 메모리 4GiB 이상, 필요 없는 클러스터는 소유자가 직접 정리</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca20</code></td></tr>
+<tr><td>setup: <code>WARN: kubectl ... 1.34~1.36 밖</code></td><td>실습용 kubectl 없음, PATH의 다른 버전 사용</td><td>도구 확인 단계로 <code>~/.kca-lab/bin/kubectl</code> v1.35.8 받기, 또는 <code>KCA_KUBECTL=&lt;v1.35 kubectl 경로&gt;</code></td></tr>
+<tr><td>정책 적용 직후 제출 결과가 이전 단계와 같음</td><td>webhook에 새 정책이 아직 반영 전</td><td>몇 초 뒤 제출 명령만 다시 실행</td></tr>
+<tr><td>9단계 이후 새 Pod 제출이 거부</td><td>앞 단계 정책이 남음(삭제 명령 생략)</td><td><code>kubectl get clusterpolicy</code>, 남은 실습 정책은 <code>kubectl delete -f &lt;파일&gt;</code></td></tr>
+<tr><td>9단계 라벨 수정이 <code>labeled</code></td><td>UPDATE 조건 정책 반영 전(8단계 정책은 기존 위반이라 통과)</td><td>몇 초 뒤 <code>kubectl label pod ops -n kca20 trace=2 --overwrite</code>, 거부되면 반영됨</td></tr>
+<tr><td>11단계 <code>Forbidden</code></td><td>deployer RBAC 없음</td><td><code>kubectl apply -f 04-rbac.yaml</code>, <code>kubectl get rolebinding -n kca20</code></td></tr>
+<tr><td>과제 Pod가 <code>ImagePullBackOff</code></td><td>nginx:1.27 이미지 받기 실패(네트워크)</td><td>판정은 admission 결과만이라 그대로 진행</td></tr>
+<tr><td>제출 출력에 <code>unchanged</code>·<code>AlreadyExists</code></td><td><code>--dry-run=server</code> 없이 실제로 생성한 Pod가 남음</td><td><code>./reset.sh</code> 후 0단계부터</td></tr>
+<tr><td>reset: <code>실습 외 리소스 존재</code></td><td>kca20에 실습 라벨 없이 직접 만든 리소스</td><td>출력된 리소스를 확인해 직접 정리 후 <code>./reset.sh</code></td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+<tr><td>ClusterPolicy apply가 거부되거나 정책이 동작하지 않음</td><td>Kyverno v1.20 이상 설치(레거시 정책 미실행)</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+</table><p class="note">Pod 5개 제출 명령은 생성·거부 줄만 보이도록 grep으로 줄였습니다. 긴 줄은 ...로 줄였고, kyverno.io deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca20-guide-v1", TOTAL=22;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

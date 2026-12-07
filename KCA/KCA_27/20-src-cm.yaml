@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shared-cfg
+  namespace: platform
+data:
+  region: kr-1

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 06 실습 · Helm · CRD</title>
+<script>try{var t=localStorage.getItem("kca06-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 06 실습 · Helm · CRD</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 · Helm chart · values · release</span><ol><li><a href="#step-6" data-page="step-6" data-k="lab-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 설치 전 · CRD 없이 ClusterPolicy 적용</a></li><li><a href="#step-7" data-page="step-7" data-k="lab-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> chart 버전 · 앱 버전 · 서브차트</a></li><li><a href="#step-8" data-page="step-8" data-k="lab-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> values 기본값 crds.install</a></li><li><a href="#step-9" data-page="step-9" data-k="lab-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> 설치 전에 렌더링 · Helm이 만들 리소스</a></li><li><a href="#step-10" data-page="step-10" data-k="lab-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> values 파일로 설치 · release</a></li></ol></li><li class="sec"><span>실습 · CRD · API 그룹</span><ol><li><a href="#step-11" data-page="step-11" data-k="lab-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> CRD 목록과 API 그룹</a></li><li><a href="#step-12" data-page="step-12" data-k="lab-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> API 서버가 아는 새 종류</a></li><li><a href="#step-13" data-page="step-13" data-k="lab-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> Custom Resource 만들기 · 정책 동작</a></li><li><a href="#step-14" data-page="step-14" data-k="lab-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> webhook 구성은 누가 만드나</a></li><li><a href="#step-15" data-page="step-15" data-k="lab-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> values 바꿔 upgrade · REVISION 2</a></li><li><a href="#step-16" data-page="step-16" data-k="lab-10"><span class="mk" aria-hidden="true"></span><span class="nn">10</span> uninstall · CRD와 함께 사라지는 정책</a></li><li><a href="#step-17" data-page="step-17" data-k="lab-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D2-018</a></li><li><a href="#step-18" data-page="step-18" data-k="lab-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-19" data-page="step-19" data-k="lab-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>00강 setup.sh가 대신 한 Kyverno 설치를 Helm으로 직접 해 보고, chart·values·release와 CRD 22개·API 그룹 4개를 확인</td></tr>
+<tr><td>범위</td><td>chart 메타데이터·서브차트, values, <code>helm template</code>, 설치·upgrade·uninstall, CRD 목록·API 그룹, CRD 없을 때 ClusterPolicy 거부, 단계 0~10 + 과제, 클러스터 <code>kca06</code>. Deployment args·RBAC 07강, HA 08강, 업그레이드 09강</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) · <b>v1.20 이상 설치 금지</b>(ClusterPolicy 미실행), 모든 helm 명령 <code>--version 3.9.2</code></td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>), helm 3.14+ · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 2분, 실습 약 15분</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup·실습은 node 이미지·chart·Kyverno 이미지 다운로드</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, <code>helm --repo</code>로 chart 직접 지정(<code>helm repo add</code> 안 함), 기존 클러스터·<code>~/.kube/config</code> 변경 없음</td></tr>
+<tr><td>커리큘럼</td><td>KCA_Curriculum.pdf fff366a0 (2024-11-28)</td></tr>
+<tr><td>검증</td><td>실습 클러스터에서 준비·0~10단계·과제(제공 풀이) 명령·출력 실행 확인, 자료 받기 출력은 예시, kubectl 설치 출력은 KCA_00 실행 결과</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소 릴리스의 KCA_06_lab.zip을 받아 풀면 실습 폴더 KCA_06이 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_06_lab.zip
+shasum -a 256 KCA_06_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_06_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_06_lab.zip
+cd KCA_06 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_06_lab.zip
+   creating: KCA_06/
+  inflating: KCA_06/00-namespace.yaml
+  ...
+00-namespace.yaml
+01-values.yaml
+02-values.yaml
+03-cpol-require-app.yaml
+04-pod-no-app.yaml
+05-pod-app.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 다음 단계 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_06 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_06&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-values.yaml
+02-values.yaml
+03-cpol-require-app.yaml
+04-pod-no-app.yaml
+05-pod-app.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.FIvRo9: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. Kyverno는 chart 3.9.2(v1.19.2)만, v1.20 이상 설치 금지</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">setup.sh는 kind 클러스터 kca06과 Namespace kca06만 만들고 Kyverno는 설치하지 않는다(4단계에서 직접).</p><div class="grp"><div class="cn">클러스터 준비</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca06
+==&gt; Kyverno 상태
+    Kyverno 미설치 · Kyverno 관련 CRD 0개 (실습 4단계에서 chart 3.9.2 설치)
+==&gt; 실습 Namespace kca06
+준비 완료: kca06 (Kyverno는 실습 4단계에서 chart 3.9.2 · v1.19.2 설치)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. --version 3.9.2(앱 v1.19.2)만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca06.kubeconfig  context=kind-kca06  kubectl=v1.35.8  dir=.../KCA_06</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="lab-0" data-title="설치 전 · CRD 없이 ClusterPolicy 적용"><p class="crumb">실습 · Helm chart · values · release</p><header><h2 tabindex="-1"><span class="no">0</span> 설치 전 · CRD 없이 ClusterPolicy 적용 <span class="bd bd-before">적용 전</span><span class="bdt">CRD 설치 전 · 7단계와 비교</span></h2><span class="sl">슬라이드 S10</span></header><p class="eff">CRD가 없으면 kubectl이 ClusterPolicy 종류를 API 서버에서 찾지 못해 요청 전에 실패한다.</p><div class="grp"><div class="cn">CRD 목록·kyverno.io API 그룹</div><div class="cmd"><pre><code>kubectl get crd
+kubectl api-resources --api-group=kyverno.io</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">No resources found
+NAME   SHORTNAMES   APIVERSION   NAMESPACED   KIND</pre></div><div class="grp has-y"><div class="gl"><div class="cn">ClusterPolicy 적용</div><div class="cmd"><pre><code>kubectl apply -f 03-cpol-require-app.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">error: resource mapping not found for name: &quot;kca06-require-app&quot; namespace: &quot;&quot; from &quot;03-cpol-require-app.yaml&quot;: no matches for kind &quot;ClusterPolicy&quot; in version &quot;kyverno.io/v1&quot;
+ensure CRDs are installed first</pre></div><div class="gy"><details class="yp" open data-file="03-cpol-require-app.yaml" data-sha="1a7c7461409d487e05f3a0592b049033f1aa617e9802b4c81385f54f03438796"><summary>YAML 보기 · 03-cpol-require-app.yaml</summary><div class="cmd ycode"><pre><code><span class="hl hl-key" data-n="← CRD가 추가하는 API 그룹·버전"><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span></span>
+<span class="hl hl-key" data-n="← CRD가 추가하는 종류"><span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca06-require-app</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca06</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-app</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca06
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;kca06 Namespace의 Pod에는 app 라벨이 필요하다.&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">app</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: CRD가 보이면 ./reset.sh 후 다시</p><label class="chk"><input type="checkbox" data-k="lab-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="lab-1" data-title="chart 버전 · 앱 버전 · 서브차트"><p class="crumb">실습 · Helm chart · values · release</p><header><h2 tabindex="-1"><span class="no">1</span> chart 버전 · 앱 버전 · 서브차트 </h2><span class="sl">슬라이드 S13</span></header><p class="eff">chart version 3.9.2와 appVersion v1.19.2는 다른 값이고, CRD는 서브차트 crds·kyverno-api에 들어 있다.</p><div class="grp"><div class="cn">chart 메타데이터</div><div class="cmd"><pre><code>helm show chart kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 | grep -E &#x27;^(name|version|appVersion|kubeVersion):&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">appVersion: v1.19.2
+kubeVersion: &#x27;&gt;=1.25.0-0&#x27;
+name: kyverno
+version: 3.9.2</pre></div><div class="grp"><div class="cn">crds.install로 켜지는 서브차트</div><div class="cmd"><pre><code>helm show chart kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 | grep -A1 &#x27;condition: crds.install&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">- condition: crds.install
+  name: crds
+--
+- condition: crds.install
+  name: kyverno-api</pre></div><p class="stuck">막힐 때: repo 접속 실패면 네트워크·프록시 확인</p><label class="chk"><input type="checkbox" data-k="lab-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="lab-2" data-title="values 기본값 crds.install"><p class="crumb">실습 · Helm chart · values · release</p><header><h2 tabindex="-1"><span class="no">2</span> values 기본값 crds.install </h2><span class="sl">슬라이드 S14</span></header><p class="eff">기본값 crds.install: true라서 chart를 설치하면 CRD도 같이 설치된다.</p><div class="grp"><div class="cn">crds 기본값</div><div class="cmd"><pre><code>helm show values kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 | grep -A3 &#x27;^crds:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">crds:
+
+  # -- Whether to have Helm install the Kyverno CRDs, if the CRDs are not installed by Helm, they must be added before policies can be created
+  install: true</pre></div><p class="stuck">막힐 때: 출력이 비면 --version 3.9.2 확인</p><label class="chk"><input type="checkbox" data-k="lab-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="lab-3" data-title="설치 전에 렌더링 · Helm이 만들 리소스"><p class="crumb">실습 · Helm chart · values · release</p><header><h2 tabindex="-1"><span class="no">3</span> 설치 전에 렌더링 · Helm이 만들 리소스 </h2><span class="sl">슬라이드 S16</span></header><p class="eff">helm template은 클러스터를 바꾸지 않고 chart가 만들 리소스 종류와 개수를 보여 준다.</p><div class="grp"><div class="cn">렌더링 결과 kind별 개수(훅 Job·테스트 Pod 포함)</div><div class="cmd"><pre><code>helm template kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno | grep &#x27;^kind:&#x27; | sort | uniq -c</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">  17 kind: ClusterRole
+   8 kind: ClusterRoleBinding
+   2 kind: ConfigMap
+  22 kind: CustomResourceDefinition
+   4 kind: Deployment
+   3 kind: Job
+   5 kind: Pod
+   4 kind: Role
+   4 kind: RoleBinding
+   6 kind: Service
+   5 kind: ServiceAccount</pre></div><label class="chk"><input type="checkbox" data-k="lab-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="lab-4" data-title="values 파일로 설치 · release"><p class="crumb">실습 · Helm chart · values · release</p><header><h2 tabindex="-1"><span class="no">4</span> values 파일로 설치 · release </h2><span class="sl">슬라이드 S18</span></header><p class="eff">values 파일로 설치하면 release kyverno REVISION 1과 컨트롤러 Deployment 4개가 생긴다.</p><div class="grp has-y"><div class="gl"><div class="cn">chart 3.9.2 설치</div><div class="cmd"><pre><code>helm upgrade --install kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno --create-namespace -f 01-values.yaml --wait --timeout 10m</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Release &quot;kyverno&quot; does not exist. Installing it now.
+NAME: kyverno
+LAST DEPLOYED: Wed Dec  2 02:52:12 2026
+NAMESPACE: kyverno
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+Chart version: 3.9.2
+Kyverno version: v1.19.2
+
+Thank you for installing kyverno! Your release is named kyverno.
+
+The following components have been installed in your cluster:
+...</pre></div><div class="gy"><details class="yp" open data-file="01-values.yaml" data-sha="824804c73dbb4d2dfc7c613e43eff484fedd1f496cba7619c69af7efed459739"><summary>YAML 보기 · 01-values.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># kyverno chart 3.9.2 values (기본값 위에 덮어쓸 값만)</span>
+<span class="yk">crds</span>:
+  <span class="yk">install</span>:<span class="ys"> true</span>
+<span class="hl hl-key" data-n="← crds 서브차트 CRD 라벨">  <span class="yk">customLabels</span>:</span>
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca06</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">release·Deployment</div><div class="cmd"><pre><code>helm list -n kyverno
+kubectl -n kyverno get deploy</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">NAME   	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART        	APP VERSION
+kyverno	kyverno  	1       	2026-12-02 02:52:12.023566 +0900 KST	deployed	kyverno-3.9.2	v1.19.2
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+kyverno-admission-controller    1/1     1            1           49s
+kyverno-background-controller   1/1     1            1           49s
+kyverno-cleanup-controller      1/1     1            1           49s
+kyverno-reports-controller      1/1     1            1           49s</pre></div><p class="stuck">막힐 때: timeout이면 kubectl -n kyverno get pods로 이미지 받기 진행 확인 후 같은 명령 재실행</p><label class="chk"><input type="checkbox" data-k="lab-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="lab-5" data-title="CRD 목록과 API 그룹"><p class="crumb">실습 · CRD · API 그룹</p><header><h2 tabindex="-1"><span class="no">5</span> CRD 목록과 API 그룹 </h2><span class="sl">슬라이드 S20</span></header><p class="eff">CRD 22개가 API 그룹 4개로 나뉘고, 01 values 라벨은 crds 서브차트의 CRD에만 붙었다.</p><div class="grp"><div class="cn">API 그룹별 CRD 수</div><div class="cmd"><pre><code>kubectl get crd -o jsonpath=&#x27;{range .items[*]}{.spec.group}{&quot;\n&quot;}{end}&#x27; | sort | uniq -c</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">   7 kyverno.io
+  11 policies.kyverno.io
+   2 reports.kyverno.io
+   2 wgpolicyk8s.io</pre></div><div class="grp"><div class="cn">실습 라벨 붙은 CRD</div><div class="cmd"><pre><code>kubectl get crd -l lecture.kca/lab=kca06 -o jsonpath=&#x27;{range .items[*]}{.spec.group}{&quot;\n&quot;}{end}&#x27; | sort | uniq -c</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">   7 kyverno.io
+   2 reports.kyverno.io
+   2 wgpolicyk8s.io</pre></div><p class="stuck">막힐 때: 0개면 4단계 helm list STATUS 확인</p><label class="chk"><input type="checkbox" data-k="lab-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="lab-6" data-title="API 서버가 아는 새 종류"><p class="crumb">실습 · CRD · API 그룹</p><header><h2 tabindex="-1"><span class="no">6</span> API 서버가 아는 새 종류 <span class="bd bd-after">적용 후</span><span class="bdt">CRD 설치 후</span></h2><span class="sl">슬라이드 S22</span></header><p class="eff">CRD가 등록되면 kubectl이 ClusterPolicy 이름·약칭·스키마를 API 서버에서 읽는다.</p><div class="grp"><div class="cn">kyverno.io 그룹 리소스</div><div class="cmd"><pre><code>kubectl api-resources --api-group=kyverno.io</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">NAME                     SHORTNAMES   APIVERSION      NAMESPACED   KIND
+cleanuppolicies          cleanpol     kyverno.io/v2   true         CleanupPolicy
+clustercleanuppolicies   ccleanpol    kyverno.io/v2   false        ClusterCleanupPolicy
+clusterpolicies          cpol         kyverno.io/v1   false        ClusterPolicy
+globalcontextentries     gctxentry    kyverno.io/v2   false        GlobalContextEntry
+policies                 pol          kyverno.io/v1   true         Policy
+policyexceptions         polex        kyverno.io/v2   true         PolicyException
+updaterequests           ur           kyverno.io/v2   true         UpdateRequest</pre></div><div class="grp"><div class="cn">CRD 스키마의 필드 설명</div><div class="cmd"><pre><code>kubectl explain clusterpolicy.spec.rules.validate.failureAction</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">GROUP:      kyverno.io
+KIND:       ClusterPolicy
+VERSION:    v1
+
+FIELD: failureAction &lt;string&gt;
+ENUM:
+    Audit
+    Enforce
+
+DESCRIPTION:
+    FailureAction defines if a validation policy rule violation should block
+    the admission review request (Enforce), or allow (Audit) the admission
+    review request
+    and report an error in a policy report. Optional.
+...</pre></div><p class="stuck">막힐 때: explain 오류면 kubectl v1.35 사용 확인(source ./env.sh)</p><label class="chk"><input type="checkbox" data-k="lab-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="lab-7" data-title="Custom Resource 만들기 · 정책 동작"><p class="crumb">실습 · CRD · API 그룹</p><header><h2 tabindex="-1"><span class="no">7</span> Custom Resource 만들기 · 정책 동작 <span class="bd bd-after">적용 후</span><span class="bdt">CRD 설치 후</span></h2><span class="sl">슬라이드 S23</span></header><p class="eff">0단계에서 실패한 같은 파일이 이제 생성되고, 정책이 app 라벨 없는 Pod를 막는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>0단계 · CRD 없음<br><code>no matches for kind &quot;ClusterPolicy&quot; in version &quot;kyverno.io/v1&quot;</code></td><td>CRD 설치 후<br><code>clusterpolicy.kyverno.io/kca06-require-app created</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">ClusterPolicy 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 03-cpol-require-app.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca06-require-app --timeout=120s
+kubectl get clusterpolicy kca06-require-app</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca06-require-app created
+clusterpolicy.kyverno.io/kca06-require-app condition met
+NAME                ADMISSION   BACKGROUND   READY   AGE   MESSAGE
+kca06-require-app   true        false        True    0s    Ready</pre></div><div class="gy"><details class="yp" open data-file="03-cpol-require-app.yaml" data-sha="1a7c7461409d487e05f3a0592b049033f1aa617e9802b4c81385f54f03438796"><summary>YAML 보기 · 03-cpol-require-app.yaml</summary><div class="cmd ycode"><pre><code><span class="hl hl-key" data-n="← CRD가 추가하는 API 그룹·버전"><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span></span>
+<span class="hl hl-key" data-n="← CRD가 추가하는 종류"><span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca06-require-app</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca06</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-app</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca06
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;kca06 Namespace의 Pod에는 app 라벨이 필요하다.&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">app</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">app 라벨 없는 Pod</div><div class="cmd"><pre><code>kubectl apply -f 04-pod-no-app.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;04-pod-no-app.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca06/no-app was blocked due to the following policies 
+
+kca06-require-app:
+  require-app: &#x27;validation error: kca06 Namespace의 Pod에는 app 라벨이 필요하다. rule require-app failed at path /metadata/labels/app/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="04-pod-no-app.yaml" data-sha="1f78eef17942d320412213a629ec02e493653c5c3547145385bb5439270677ef"><summary>YAML 보기 · 04-pod-no-app.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> no-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca06</span>
+  <span class="yk">labels</span>:
+<span class="hl hl-bad" data-n="← app 라벨 없음">    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca06</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> pause</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">app 라벨 있는 Pod</div><div class="cmd"><pre><code>kubectl apply -f 05-pod-app.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/with-app created</pre></div><div class="gy"><details class="yp" open data-file="05-pod-app.yaml" data-sha="94dfe6c9f7133a9d6f3ce843fac150a2dcd90848d8561d03fff407842538042a"><summary>YAML 보기 · 05-pod-app.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca06</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca06</span>
+<span class="hl hl-good" data-n="← app 라벨">    <span class="yk">app</span>:<span class="ys"> demo</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> pause</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: Ready 대기 시간 초과면 kubectl -n kyverno get pods로 admission 컨트롤러 확인</p><label class="chk"><input type="checkbox" data-k="lab-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="lab-8" data-title="webhook 구성은 누가 만드나"><p class="crumb">실습 · CRD · API 그룹</p><header><h2 tabindex="-1"><span class="no">8</span> webhook 구성은 누가 만드나 </h2><span class="sl">슬라이드 S25</span></header><p class="eff">webhook 구성은 release 매니페스트에 없고 실행 중인 admission 컨트롤러가 만든다.</p><div class="grp"><div class="cn">Kyverno가 관리하는 webhook 구성</div><div class="cmd"><pre><code>kubectl get validatingwebhookconfigurations -l webhook.kyverno.io/managed-by=kyverno -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">validatingwebhookconfiguration.admissionregistration.k8s.io/kyverno-cel-exception-validating-webhook-cfg
+validatingwebhookconfiguration.admissionregistration.k8s.io/kyverno-cleanup-validating-webhook-cfg
+validatingwebhookconfiguration.admissionregistration.k8s.io/kyverno-exception-validating-webhook-cfg
+validatingwebhookconfiguration.admissionregistration.k8s.io/kyverno-global-context-validating-webhook-cfg
+validatingwebhookconfiguration.admissionregistration.k8s.io/kyverno-policy-validating-webhook-cfg
+validatingwebhookconfiguration.admissionregistration.k8s.io/kyverno-resource-validating-webhook-cfg
+validatingwebhookconfiguration.admissionregistration.k8s.io/kyverno-ttl-validating-webhook-cfg</pre></div><div class="grp"><div class="cn">release 매니페스트 kind별 개수</div><div class="cmd"><pre><code>helm get manifest kyverno -n kyverno | grep &#x27;^kind:&#x27; | sort | uniq -c</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">  16 kind: ClusterRole
+   7 kind: ClusterRoleBinding
+   2 kind: ConfigMap
+  22 kind: CustomResourceDefinition
+   4 kind: Deployment
+   4 kind: Role
+   4 kind: RoleBinding
+   6 kind: Service
+   4 kind: ServiceAccount</pre></div><label class="chk"><input type="checkbox" data-k="lab-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="lab-9" data-title="values 바꿔 upgrade · REVISION 2"><p class="crumb">실습 · CRD · API 그룹</p><header><h2 tabindex="-1"><span class="no">9</span> values 바꿔 upgrade · REVISION 2 <span class="bd bd-after">적용 후</span><span class="bdt">values 변경</span></h2><span class="sl">슬라이드 S27·S28</span></header><p class="eff">values만 바꿔 upgrade하면 REVISION이 올라가고 kyverno-api 서브차트 CRD에도 라벨이 붙는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>5단계 · 01-values.yaml<br><code>7 kyverno.io</code></td><td>9단계 · 02-values.yaml<br><code>11 policies.kyverno.io</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">02 values로 upgrade</div><div class="cmd"><pre><code>helm upgrade kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno -f 02-values.yaml --wait --timeout 10m</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Release &quot;kyverno&quot; has been upgraded. Happy Helming!
+NAME: kyverno
+LAST DEPLOYED: Wed Dec  2 02:53:03 2026
+NAMESPACE: kyverno
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+NOTES:
+Chart version: 3.9.2
+Kyverno version: v1.19.2
+
+Thank you for installing kyverno! Your release is named kyverno.
+
+The following components have been installed in your cluster:
+...</pre></div><div class="gy"><details class="yp" open data-file="02-values.yaml" data-sha="bf7ddee18bed53c2b1a5511291d2b5530bd685df28f73d3c0d392018ddd79f66"><summary>YAML 보기 · 02-values.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 01 + 서브차트 kyverno-api(policies.kyverno.io CRD)에도 같은 라벨</span>
+<span class="yk">crds</span>:
+  <span class="yk">install</span>:<span class="ys"> true</span>
+  <span class="yk">customLabels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca06</span>
+<span class="hl hl-good" data-n="← policies.kyverno.io CRD에도 라벨"><span class="yk">kyverno-api</span>:</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca06</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">release 이력·적용된 values</div><div class="cmd"><pre><code>helm history kyverno -n kyverno
+helm get values kyverno -n kyverno</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">REVISION	UPDATED                 	STATUS    	CHART        	APP VERSION	DESCRIPTION     
+1       	Wed Dec  2 02:52:12 2026	superseded	kyverno-3.9.2	v1.19.2    	Install complete
+2       	Wed Dec  2 02:53:03 2026	deployed  	kyverno-3.9.2	v1.19.2    	Upgrade complete
+USER-SUPPLIED VALUES:
+crds:
+  customLabels:
+    lecture.kca/lab: kca06
+  install: true
+kyverno-api:
+  labels:
+    lecture.kca/lab: kca06</pre></div><div class="grp"><div class="cn">실습 라벨 붙은 CRD</div><div class="cmd"><pre><code>kubectl get crd -l lecture.kca/lab=kca06 -o jsonpath=&#x27;{range .items[*]}{.spec.group}{&quot;\n&quot;}{end}&#x27; | sort | uniq -c</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">   7 kyverno.io
+  11 policies.kyverno.io
+   2 reports.kyverno.io
+   2 wgpolicyk8s.io</pre></div><p class="stuck">막힐 때: REVISION이 1이면 upgrade 출력의 Error 줄 확인</p><label class="chk"><input type="checkbox" data-k="lab-9"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="lab-10" data-title="uninstall · CRD와 함께 사라지는 정책"><p class="crumb">실습 · CRD · API 그룹</p><header><h2 tabindex="-1"><span class="no">10</span> uninstall · CRD와 함께 사라지는 정책 <span class="bd bd-after">적용 후</span><span class="bdt">uninstall</span></h2><span class="sl">슬라이드 S30</span></header><p class="eff">release를 지우면 chart가 만든 CRD가 삭제되고, 그 종류로 만든 ClusterPolicy도 함께 사라진다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>uninstall 전<br><code>kca06-require-app</code></td><td>uninstall 후<br><code>the server could not find the requested resource</code></td></tr></table><div class="grp"><div class="cn">uninstall 전 ClusterPolicy</div><div class="cmd"><pre><code>kubectl get cpol</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">NAME                ADMISSION   BACKGROUND   READY   AGE   MESSAGE
+kca06-require-app   true        false        True    26s   Ready</pre></div><div class="grp"><div class="cn">release 삭제·CRD 목록</div><div class="cmd"><pre><code>helm uninstall kyverno -n kyverno --wait --timeout 5m
+kubectl get crd</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">These resources were kept due to the resource policy:
+[ConfigMap] kyverno
+
+release &quot;kyverno&quot; uninstalled
+No resources found</pre></div><div class="grp"><div class="cn">uninstall 후 ClusterPolicy</div><div class="cmd"><pre><code>kubectl get cpol</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server (NotFound): Unable to list &quot;kyverno.io/v1, Resource=clusterpolicies&quot;: the server could not find the requested resource (get clusterpolicies.kyverno.io)</pre></div><p class="stuck">막힐 때: uninstall이 멈추면 kubectl -n kyverno get jobs로 pre-delete 훅 확인</p><label class="chk"><input type="checkbox" data-k="lab-10"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="lab-과제" data-title="실습 과제 KCA-D2-018"><p class="crumb">실습 · CRD · API 그룹</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D2-018 </h2><span class="sl">슬라이드 S33</span></header><p class="eff">d2-018-values.yaml 하나로 Kyverno CRD 22개 모두에 라벨 lecture.kca/exam=d2-018을 붙인다.</p><table class="req"><tr><th>명령</th><td><code>helm upgrade --install kyverno … --version 3.9.2 -n kyverno --create-namespace -f d2-018-values.yaml --wait</code></td></tr><tr><th>조건</th><td><code>values 파일 1개, --set 사용 안 함</code></td></tr><tr><th>결과</th><td><code>CRD 4개 API 그룹 22개 모두 lecture.kca/exam=d2-018</code></td></tr></table><div class="grp"><div class="cn">내 values로 설치</div><div class="cmd"><pre><code>helm upgrade --install kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno --create-namespace -f d2-018-values.yaml --wait --timeout 10m</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Release &quot;kyverno&quot; does not exist. Installing it now.
+NAME: kyverno
+LAST DEPLOYED: Wed Dec  2 02:53:40 2026
+NAMESPACE: kyverno
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+NOTES:
+Chart version: 3.9.2
+Kyverno version: v1.19.2
+
+Thank you for installing kyverno! Your release is named kyverno.
+
+The following components have been installed in your cluster:
+...</pre></div><div class="grp"><div class="cn">release 상태·라벨 CRD 그룹별 수·kyverno.io 리소스</div><div class="cmd"><pre><code>helm list -n kyverno -o json | grep -oE &#x27;&quot;(chart|app_version|status)&quot;:&quot;[^&quot;]*&quot;&#x27;
+kubectl get crd -l lecture.kca/exam=d2-018 -o jsonpath=&#x27;{range .items[*]}{.spec.group}{&quot;\n&quot;}{end}&#x27; | sort | uniq -c | awk &#x27;{print $2&quot;=&quot;$1}&#x27;
+kubectl api-resources --api-group=kyverno.io -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&quot;status&quot;:&quot;deployed&quot;
+&quot;chart&quot;:&quot;kyverno-3.9.2&quot;
+&quot;app_version&quot;:&quot;v1.19.2&quot;
+kyverno.io=7
+policies.kyverno.io=11
+reports.kyverno.io=2
+wgpolicyk8s.io=2
+cleanuppolicies.kyverno.io
+clustercleanuppolicies.kyverno.io
+clusterpolicies.kyverno.io
+globalcontextentries.kyverno.io
+policies.kyverno.io
+policyexceptions.kyverno.io
+updaterequests.kyverno.io</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q018_FILE=d2-018-values.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+PASS: kyverno.io 리소스 7개
+
+RESULT pass=91 fail=0</pre></div><p class="stuck">막힐 때: policies.kyverno.io 줄이 없으면 5·9단계의 라벨 범위 차이 확인</p><label class="chk"><input type="checkbox" data-k="lab-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-18" data-k="lab-판정" data-title="자동 판정(선택)"><p class="crumb">실습 · CRD · API 그룹</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~10단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D2-018 판정 생략
+RESULT pass=73 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="lab-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-19" data-k="lab-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S44</span></header><p class="eff">reset은 Kyverno release·CRD를 지워 설치 전 상태로, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">설치 전 상태로 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca06, Kyverno 미설치, Namespace kca06 비어 있음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca06&quot; ...
+Deleted nodes: [&quot;kca06-control-plane&quot;]
+정리 완료
+No kind clusters found.</pre></div><label class="chk"><input type="checkbox" data-k="lab-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>0단계 CRD가 보임</td><td>앞 실행에서 Kyverno가 남음</td><td><code>./reset.sh</code> 후 0단계부터</td></tr>
+<tr><td>4단계 <code>context deadline exceeded</code>·timeout</td><td>이미지 다운로드 지연</td><td><code>kubectl -n kyverno get pods</code>, 같은 명령 재실행(<code>upgrade --install</code>이라 다시 실행해도 됨)</td></tr>
+<tr><td>4단계 <code>cannot re-use a name that is still in use</code></td><td>다른 명령으로 만든 release <code>kyverno</code>가 남음</td><td><code>./reset.sh</code></td></tr>
+<tr><td>7단계 Ready 대기 시간 초과</td><td>admission 컨트롤러 준비 전</td><td><code>kubectl -n kyverno get pods</code> Running 확인 후 재실행</td></tr>
+<tr><td>10단계 uninstall이 멈춤</td><td>pre-delete 훅 Job 대기</td><td><code>kubectl -n kyverno get jobs,pods</code>, 끝나지 않으면 <code>./reset.sh</code></td></tr>
+<tr><td>uninstall 뒤 <code>kyverno</code> Namespace·ConfigMap <code>kyverno</code>가 남음</td><td>Helm은 Namespace를 지우지 않고, ConfigMap은 <code>helm.sh/resource-policy: keep</code></td><td>정상, <code>./reset.sh</code>가 정리</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca06</code></td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌, 회차 재편 전 kca06 클러스터</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+</table><p class="note">AGE·시각은 실행마다 다릅니다. 긴 출력은 ...로 줄였습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca06-guide-v1", TOTAL=19;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca12-debug
+  labels:
+    lecture.kca/lab: kca12
+spec:
+  rules:
+    - name: block-debug
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca12
+              selector:
+                matchLabels:
+                  tier: debug
+      exclude:
+        any:
+          - subjects:
+              - kind: ServiceAccount
+                name: deployer
+                namespace: kca12
+      validate:
+        failureAction: Enforce
+        message: "tier=debug Pod는 deployer만 생성"
+        pattern:
+          metadata:
+            labels:
+              tier: "!debug"

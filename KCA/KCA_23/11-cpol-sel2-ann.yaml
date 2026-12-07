@@ -1,0 +1,42 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca23-sel2
+  labels:
+    lecture.kca/lab: kca23
+  annotations:
+    pod-policies.kyverno.io/autogen-controllers: Deployment
+spec:
+  background: false
+  rules:
+    - name: image-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca23
+      validate:
+        failureAction: Enforce
+        message: "latest 태그 금지"
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"
+    - name: team-label
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  tier: web
+      validate:
+        failureAction: Enforce
+        message: "team 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              team: "?*"

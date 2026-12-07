@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca18-gen-sync
+  labels:
+    lecture.kca/lab: kca18
+spec:
+  rules:
+    - name: sync-settings
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+              names:
+                - "kca18-sync-*"
+      generate:
+        synchronize: true
+        apiVersion: v1
+        kind: ConfigMap
+        name: sync-settings
+        namespace: "{{request.object.metadata.name}}"
+        data:
+          data:
+            mode: standard

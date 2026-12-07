@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca08-audit-owner
+  labels:
+    lecture.kca/lab: kca08
+spec:
+  webhookConfiguration:
+    failurePolicy: Ignore
+  rules:
+    - name: audit-owner
+      match:
+        any:
+          - resources:
+              kinds: ["ConfigMap"]
+              namespaces: ["kca08"]
+      validate:
+        failureAction: Audit
+        message: "owner 라벨 권장."
+        pattern:
+          metadata:
+            labels:
+              owner: "?*"

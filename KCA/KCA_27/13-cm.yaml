@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-cfg
+  namespace: kca27
+data:
+  mode: dev

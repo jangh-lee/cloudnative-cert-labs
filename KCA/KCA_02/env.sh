@@ -14,8 +14,8 @@ _kca_env() {
   _x="$(KUBECONFIG="$_f" "$_k" config current-context 2>/dev/null)"
   if [ "$_x" != "kind-$_c" ]; then echo "context 불일치($_x), ./setup.sh 재실행"; return 1; fi
   _i="$_h/$_c.id"
-  _o="$(KUBECONFIG="$_f" "$_k" get --request-timeout=5s -n kube-system configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.cluster}/{.data.id}' 2>/dev/null)"
-  if [ ! -s "$_i" ] || [ "$_o" != "kca02/$_c/$(cat "$_i")" ]; then
+  _o="$(KUBECONFIG="$_f" "$_k" get --request-timeout=5s -n kube-system configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.topic}/{.data.cluster}/{.data.id}' 2>/dev/null)"
+  if [ ! -s "$_i" ] || [ "$_o" != "kca02/enforce-audit/$_c/$(cat "$_i")" ]; then
     echo "클러스터 응답 없음 또는 이 실습 소유 아님: ./setup.sh"; return 1
   fi
   _v="$("$_k" version --client -o json 2>/dev/null | awk -F'"' '/gitVersion/{print $4; exit}')"

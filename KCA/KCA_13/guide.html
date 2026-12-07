@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 13 실습 · Policy Settings</title>
+<script>try{var t=localStorage.getItem("kca13-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 13 실습 · Policy Settings</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 · 정책 공통 설정</span><ol><li><a href="#step-6" data-page="step-6" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 정책 없을 때 Pod·webhook·admission controller</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> failurePolicy 생략 = Fail · 08강 webhook 다시 보기</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> Fail · Kyverno가 응답하지 않을 때</a></li><li><a href="#step-9" data-page="step-9" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> failurePolicy: Ignore · Kyverno 정상</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> Ignore · Kyverno가 응답하지 않을 때</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> timeoutSeconds 값·범위·구 필드</a></li><li><a href="#step-12" data-page="step-12" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> admission: false · 기존 리소스 스캔만</a></li><li><a href="#step-13" data-page="step-13" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> 규칙 단위 failureActionOverrides · Namespace별 처리</a></li><li><a href="#step-14" data-page="step-14" data-k="A-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D4-027</a></li><li><a href="#step-15" data-page="step-15" data-k="A-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-16" data-page="step-16" data-k="A-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>정책 공통 설정 네 가지(<code>webhookConfiguration.failurePolicy</code>·<code>timeoutSeconds</code>, <code>admission: false</code>, 규칙 <code>failureActionOverrides</code>)가 webhook 구성·요청 결과·리포트를 어떻게 바꾸는지 출력으로 확인</td></tr>
+<tr><td>범위</td><td>단계 0~7 + 과제, 클러스터 <code>kca13</code>, 2·4단계에서 실습 노드 컨테이너 안 admission controller 프로세스를 10초 남짓 일시 정지(재개 포함)</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정 · <b>v1.20 이상 설치 금지</b>(ClusterPolicy 미실행)</td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+ · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 3분, 실습 약 20분(응답 대기·리포트 대기 포함)</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart·nginx 이미지 다운로드 필요</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context·helm repo 설정 변경 없음, <code>docker exec</code>는 실습 노드 <code>kca13-control-plane</code>에만 사용</td></tr>
+<tr><td>검증</td><td>2026-12-02 아래 명령·출력 그대로 실행 확인(kind kca13, Kyverno v1.19.2, kubectl v1.35.8), 나이·UID·Pod 해시는 실행마다 다름</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">공개 저장소 릴리스의 KCA_13_lab.zip을 받아 풀면 실습 폴더 KCA_13가 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_13_lab.zip
+shasum -a 256 KCA_13_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_13_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_13_lab.zip
+cd KCA_13 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_13_lab.zip
+   creating: KCA_13/
+  inflating: KCA_13/00-namespace.yaml
+  ...
+00-namespace.yaml
+01-pod-old-latest.yaml
+02-pod-team-ok.yaml
+03-pod-no-team.yaml
+04-pod-dev-a.yaml
+05-pod-prod-a.yaml
+11-cpol-team-fail.yaml
+12-cpol-team-ignore.yaml
+13-cpol-team-to25.yaml
+14-cpol-team-to5.yaml
+15-cpol-to40.yaml
+16-cpol-dup-timeout.yaml
+17-cpol-scan-off.yaml
+18-cpol-scan.yaml
+19-cpol-ns-override.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 아래 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_13 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_13&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-pod-old-latest.yaml
+02-pod-team-ok.yaml
+03-pod-no-team.yaml
+04-pod-dev-a.yaml
+05-pod-prod-a.yaml
+11-cpol-team-fail.yaml
+12-cpol-team-ignore.yaml
+13-cpol-team-to25.yaml
+14-cpol-team-to5.yaml
+15-cpol-to40.yaml
+16-cpol-dup-timeout.yaml
+17-cpol-scan-off.yaml
+18-cpol-scan.yaml
+19-cpol-ns-override.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.XXXXXX: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2><span class="sl">슬라이드 S08</span></header><p class="eff">setup.sh가 kind 클러스터 kca13, Kyverno v1.19.2(chart 3.9.2), Namespace kca13-dev·kca13-prod와 정책 없이 만든 Pod old-latest를 준비한다(v1.20 이상은 이 실습 정책 미실행).</p><div class="grp"><div class="cn">클러스터·Kyverno·기존 Pod 준비</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca13
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+==&gt; admission controller 확인
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace·기존 Pod kca13-dev·kca13-prod (old-latest, 정책 없이 생성)
+준비 완료: kca13 (Kyverno v1.19.2)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S08</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca13.kubeconfig  context=kind-kca13  kubectl=v1.35.8  dir=.../KCA_13</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-0" data-title="정책 없을 때 Pod·webhook·admission controller"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">0</span> 정책 없을 때 Pod·webhook·admission controller </h2><span class="sl">슬라이드 S10</span></header><p class="eff">정책이 없으면 resource webhook 구성에는 protect-generation-labels 하나만 있고, admission controller는 1개다.</p><div class="grp"><div class="cn">기존 Pod·정책</div><div class="cmd"><pre><code>kubectl get pods -A -l lecture.kca/lab=kca13 -L owner
+kubectl get clusterpolicy</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">NAMESPACE    NAME         READY   STATUS    RESTARTS   AGE   OWNER
+kca13-prod   old-latest   1/1     Running   0          1s    ops
+No resources found</pre></div><div class="grp"><div class="cn">webhook 이름·failurePolicy·timeout</div><div class="cmd"><pre><code>kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">protect-generation-labels.kyverno.svc Fail 10</pre></div><div class="grp"><div class="cn">admission controller 수</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy kyverno-admission-controller</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+kyverno-admission-controller   1/1     1            1           7m31s</pre></div><p class="stuck">막힐 때: Pod가 없거나 정책이 있으면 ./reset.sh</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-1" data-title="failurePolicy 생략 = Fail · 08강 webhook 다시 보기"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">1</span> failurePolicy 생략 = Fail · 08강 webhook 다시 보기 </h2><span class="sl">슬라이드 S12·S13</span></header><p class="eff">failurePolicy를 생략한 정책은 validate.kyverno.svc-fail webhook(Fail, 10초)에 들어가고, Kyverno가 정상이면 위반 Pod만 거부한다.</p><div class="grp has-y"><div class="gl"><div class="cn">정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-team-fail.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca13-team --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca13-team created
+clusterpolicy.kyverno.io/kca13-team condition met</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-team-fail.yaml" data-sha="e015f838dc0811790b61486fe4ed6b1d9bb681fb2a4afcd16f011d2369b31c80"><summary>YAML 보기 · 11-cpol-team-fail.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-team</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="hl hl-key" data-n="← failurePolicy 생략 = Fail"><span class="yk">spec</span>:</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-dev
+                - kca13-prod
+      <span class="yk">validate</span>:
+<span class="hl hl-key" data-n="← 위반 요청 거부">        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span></span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">정책 값(생략)·webhook 구성</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca13-team -o jsonpath=&#x27;fp={.spec.webhookConfiguration.failurePolicy} to={.spec.webhookConfiguration.timeoutSeconds}{&quot;\n&quot;}&#x27;
+for i in $(seq 1 30); do kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;svc-fail Fail 10&#x27; &amp;&amp; break; sleep 2; done; kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">fp= to=
+protect-generation-labels.kyverno.svc Fail 10
+validate.kyverno.svc-fail Fail 10</pre></div><div class="grp has-y"><div class="gl"><div class="cn">team 있는 Pod·없는 Pod (server dry-run)</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 02-pod-team-ok.yaml
+kubectl apply --dry-run=server -f 03-pod-no-team.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/with-team created (server dry run)
+Error from server: error when creating &quot;03-pod-no-team.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+resource Pod/kca13-prod/no-team was blocked due to the following policies 
+kca13-team:
+  need-team: &#x27;validation error: team 라벨 필요. rule need-team failed at path /metadata/labels/team/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="02-pod-team-ok.yaml" data-sha="a6042a9abd355c0ea07f960ee92a178fbfe7d33d3ab2dffa0cdfcbf8cedab9b5"><summary>YAML 보기 · 02-pod-team-ok.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-team</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca13-prod</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="hl hl-good" data-n="← 규칙을 지킨 Pod">    <span class="yk">team</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="03-pod-no-team.yaml" data-sha="9a4658a49cafd9ff84cab4371e5b1baa811e57ac28f1b12d3f459e0504c6e530"><summary>YAML 보기 · 03-pod-no-team.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 새 Pod 요청">  <span class="yk">name</span>:<span class="ys"> no-team</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca13-prod</span>
+<span class="hl hl-bad" data-n="← team 라벨 없음">  <span class="yk">labels</span>:</span>
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: svc-fail 줄이 없으면 30초 뒤 webhook 명령만 다시 실행, no-team이 created면 정책 Ready 확인</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-2" data-title="Fail · Kyverno가 응답하지 않을 때"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">2</span> Fail · Kyverno가 응답하지 않을 때 <span class="bd bd-before">적용 전</span><span class="bdt">Fail · 응답 없음</span></h2><span class="sl">슬라이드 S16·S17</span></header><p class="eff">Fail webhook은 Kyverno가 timeout(10초) 안에 응답하지 않으면 규칙을 지킨 Pod 요청까지 거부한다.</p><div class="grp"><div class="cn">admission controller 프로세스 일시 정지 (실습 노드 컨테이너 안)</div><div class="cmd"><pre><code>docker exec kca13-control-plane pkill -STOP -x kyverno
+docker exec kca13-control-plane ps -o pid=,stat=,comm= -C kyverno</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">   5845 Tsl  kyverno</pre></div><div class="grp has-y"><div class="gl"><div class="cn">team 있는 Pod (server dry-run, 10초 대기)</div><div class="cmd"><pre><code>s=$(date +%s); kubectl apply --dry-run=server -f 02-pod-team-ok.yaml 2&gt;&amp;1; echo &quot;elapsed $(( $(date +%s) - s ))s&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server (InternalError): error when creating &quot;02-pod-team-ok.yaml&quot;: Internal error occurred: failed calling webhook &quot;validate.kyverno.svc-fail&quot;: failed to call webhook: Post &quot;https://kyverno-svc.kyverno.svc:443/validate/fail?timeout=10s&quot;: context deadline exceeded
+elapsed 10s</pre></div><div class="gy"><details class="yp" open data-file="02-pod-team-ok.yaml" data-sha="a6042a9abd355c0ea07f960ee92a178fbfe7d33d3ab2dffa0cdfcbf8cedab9b5"><summary>YAML 보기 · 02-pod-team-ok.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-team</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca13-prod</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="hl hl-good" data-n="← 규칙을 지킨 Pod">    <span class="yk">team</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">재개·위반 Pod가 다시 Kyverno 규칙으로 거부</div><div class="cmd"><pre><code>docker exec kca13-control-plane pkill -CONT -x kyverno
+docker exec kca13-control-plane ps -o pid=,stat=,comm= -C kyverno
+for i in $(seq 1 30); do kubectl apply --dry-run=server -f 03-pod-no-team.yaml 2&gt;&amp;1 | grep -q need-team &amp;&amp; break; sleep 2; done; kubectl apply --dry-run=server -f 03-pod-no-team.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">   5845 Ssl  kyverno
+Error from server: error when creating &quot;03-pod-no-team.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+resource Pod/kca13-prod/no-team was blocked due to the following policies 
+kca13-team:
+  need-team: &#x27;validation error: team 라벨 필요. rule need-team failed at path /metadata/labels/team/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="03-pod-no-team.yaml" data-sha="9a4658a49cafd9ff84cab4371e5b1baa811e57ac28f1b12d3f459e0504c6e530"><summary>YAML 보기 · 03-pod-no-team.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 새 Pod 요청">  <span class="yk">name</span>:<span class="ys"> no-team</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca13-prod</span>
+<span class="hl hl-bad" data-n="← team 라벨 없음">  <span class="yk">labels</span>:</span>
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 응답을 되돌린 뒤에도 failed calling webhook이 계속되면 ./reset.sh(멈춘 Kyverno 프로세스 재개) 후 1단계부터</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-3" data-title="failurePolicy: Ignore · Kyverno 정상"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">3</span> failurePolicy: Ignore · Kyverno 정상 </h2><span class="sl">슬라이드 S19</span></header><p class="eff">Ignore로 바꾸면 정책이 validate.kyverno.svc-ignore webhook으로 옮겨지지만, Kyverno가 정상이면 위반 Pod는 그대로 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">Fail → Ignore</div><div class="cmd"><pre><code>kubectl apply -f 12-cpol-team-ignore.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca13-team configured</pre></div><div class="gy"><details class="yp" open data-file="12-cpol-team-ignore.yaml" data-sha="1de087e3d2c29ba24fcdcf591eef5490a60cd4a82005406050896e038bcfe30f"><summary>YAML 보기 · 12-cpol-team-ignore.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-team</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+<span class="hl hl-key" data-n="← 새 위치">  <span class="yk">webhookConfiguration</span>:</span>
+<span class="hl hl-good" data-n="← webhook 호출 실패 시 통과">    <span class="yk">failurePolicy</span>:<span class="ys"> Ignore</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-dev
+                - kca13-prod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">webhook 구성</div><div class="cmd"><pre><code>for i in $(seq 1 30); do kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;svc-ignore Ignore 10&#x27; &amp;&amp; break; sleep 2; done; kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">protect-generation-labels.kyverno.svc Fail 10
+validate.kyverno.svc-ignore Ignore 10</pre></div><div class="grp has-y"><div class="gl"><div class="cn">team 없는 Pod (server dry-run)</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 03-pod-no-team.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;03-pod-no-team.yaml&quot;: admission webhook &quot;validate.kyverno.svc-ignore&quot; denied the request: 
+resource Pod/kca13-prod/no-team was blocked due to the following policies 
+kca13-team:
+  need-team: &#x27;validation error: team 라벨 필요. rule need-team failed at path /metadata/labels/team/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="03-pod-no-team.yaml" data-sha="9a4658a49cafd9ff84cab4371e5b1baa811e57ac28f1b12d3f459e0504c6e530"><summary>YAML 보기 · 03-pod-no-team.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 새 Pod 요청">  <span class="yk">name</span>:<span class="ys"> no-team</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca13-prod</span>
+<span class="hl hl-bad" data-n="← team 라벨 없음">  <span class="yk">labels</span>:</span>
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: svc-fail 줄이 남아 있으면 30초 뒤 webhook 명령만 다시 실행</p><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-4" data-title="Ignore · Kyverno가 응답하지 않을 때"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">4</span> Ignore · Kyverno가 응답하지 않을 때 <span class="bd bd-after">적용 후</span><span class="bdt">Ignore · 응답 없음</span></h2><span class="sl">슬라이드 S21·S22</span></header><p class="eff">Ignore webhook은 Kyverno가 timeout 안에 응답하지 않으면 위반 Pod도 통과시키고, 그 Pod는 background 스캔 리포트에 fail로 남는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>Fail (2단계) · 규칙 지킨 Pod<br><code>context deadline exceeded → 거부</code></td><td>Ignore · 위반 Pod<br><code>pod/no-team created</code></td></tr></table><div class="grp"><div class="cn">admission controller 프로세스 일시 정지</div><div class="cmd"><pre><code>docker exec kca13-control-plane pkill -STOP -x kyverno</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">(출력 없음)</pre></div><div class="grp has-y"><div class="gl"><div class="cn">team 없는 Pod 생성 (10초 대기)</div><div class="cmd"><pre><code>s=$(date +%s); kubectl apply -f 03-pod-no-team.yaml 2&gt;&amp;1; echo &quot;elapsed $(( $(date +%s) - s ))s&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/no-team created
+elapsed 10s</pre></div><div class="gy"><details class="yp" open data-file="03-pod-no-team.yaml" data-sha="9a4658a49cafd9ff84cab4371e5b1baa811e57ac28f1b12d3f459e0504c6e530"><summary>YAML 보기 · 03-pod-no-team.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 새 Pod 요청">  <span class="yk">name</span>:<span class="ys"> no-team</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca13-prod</span>
+<span class="hl hl-bad" data-n="← team 라벨 없음">  <span class="yk">labels</span>:</span>
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">재개·같은 요청 다시 거부</div><div class="cmd"><pre><code>docker exec kca13-control-plane pkill -CONT -x kyverno
+for i in $(seq 1 30); do kubectl -n kca13-prod run probe --image=nginx:1.27 --dry-run=server -o name 2&gt;&amp;1 | grep -q need-team &amp;&amp; break; sleep 2; done; kubectl -n kca13-prod run probe --image=nginx:1.27 --dry-run=server -o name 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-ignore&quot; denied the request: 
+resource Pod/kca13-prod/probe was blocked due to the following policies 
+kca13-team:
+  need-team: &#x27;validation error: team 라벨 필요. rule need-team failed at path /metadata/labels/team/&#x27;</pre></div><div class="grp"><div class="cn">통과한 Pod 리포트 (최대 120초)</div><div class="cmd"><pre><code>for i in $(seq 1 60); do kubectl -n kca13-prod get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;no-team&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;kca13-team need-team fail&#x27; &amp;&amp; break; sleep 2; done; kubectl -n kca13-prod get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;no-team&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">kca13-team need-team fail</pre></div><p class="stuck">막힐 때: no-team이 바로 거부되면 프로세스가 멈췄는지 확인(docker exec kca13-control-plane ps -o pid=,stat=,comm= -C kyverno 의 T), 리포트 줄이 없으면 kubectl -n kyverno logs deploy/kyverno-reports-controller --tail=20</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="legacy-5" data-title="timeoutSeconds 값·범위·구 필드"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">5</span> timeoutSeconds 값·범위·구 필드 </h2><span class="sl">슬라이드 S24·S25·S26</span></header><p class="eff">webhook timeout은 기본값 10과 정책 값 중 큰 값이고, 1~30 밖의 값과 구 필드 webhookTimeoutSeconds를 함께 쓴 정책은 생성이 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">timeoutSeconds 25</div><div class="cmd"><pre><code>kubectl apply -f 13-cpol-team-to25.yaml
+for i in $(seq 1 30); do kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;svc-ignore Ignore 25&#x27; &amp;&amp; break; sleep 2; done; kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca13-team configured
+protect-generation-labels.kyverno.svc Fail 10
+validate.kyverno.svc-ignore Ignore 25</pre></div><div class="gy"><details class="yp" open data-file="13-cpol-team-to25.yaml" data-sha="01bde0edab2325ccf5dda6186d62137fc19092c896da74040c80807f040a9b0a"><summary>YAML 보기 · 13-cpol-team-to25.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-team</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">webhookConfiguration</span>:
+    <span class="yk">failurePolicy</span>:<span class="ys"> Ignore</span>
+<span class="hl hl-good" data-n="← 기본값 10보다 큼">    <span class="yk">timeoutSeconds</span>:<span class="ys"> 25</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-dev
+                - kca13-prod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">timeoutSeconds 5: 정책 값·webhook 값</div><div class="cmd"><pre><code>kubectl apply -f 14-cpol-team-to5.yaml
+kubectl get clusterpolicy kca13-team -o jsonpath=&#x27;{.spec.webhookConfiguration.timeoutSeconds}{&quot;\n&quot;}&#x27;
+for i in $(seq 1 30); do kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;svc-ignore Ignore 10&#x27; &amp;&amp; break; sleep 2; done; kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca13-team configured
+5
+protect-generation-labels.kyverno.svc Fail 10
+validate.kyverno.svc-ignore Ignore 10</pre></div><div class="gy"><details class="yp" open data-file="14-cpol-team-to5.yaml" data-sha="cd4a6c36d312c19ef3f54e96934444cc8185b1d9fd73a8db143b5526bc5b4faf"><summary>YAML 보기 · 14-cpol-team-to5.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-team</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">webhookConfiguration</span>:
+    <span class="yk">failurePolicy</span>:<span class="ys"> Ignore</span>
+<span class="hl hl-key" data-n="← 기본값 10보다 작음">    <span class="yk">timeoutSeconds</span>:<span class="ys"> 5</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-dev
+                - kca13-prod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">timeoutSeconds 40</div><div class="cmd"><pre><code>kubectl apply -f 15-cpol-to40.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;15-cpol-to40.yaml&quot;: admission webhook &quot;validate-policy.kyverno.svc&quot; denied the request: spec.webhookConfiguration.timeoutSeconds: Invalid value: 40: the timeout value must be between 1 and 30 seconds</pre></div><div class="gy"><details class="yp" open data-file="15-cpol-to40.yaml" data-sha="3ec183ca83e3ecf35e7f4d6a166dd1d44b411b90cecad223237f8f1f00ba7c65"><summary>YAML 보기 · 15-cpol-to40.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-to40</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">webhookConfiguration</span>:
+    <span class="yk">failurePolicy</span>:<span class="ys"> Ignore</span>
+<span class="hl hl-bad" data-n="← 1~30 밖">    <span class="yk">timeoutSeconds</span>:<span class="ys"> 40</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-dev
+                - kca13-prod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">구 필드 webhookTimeoutSeconds와 함께</div><div class="cmd"><pre><code>kubectl apply -f 16-cpol-dup-timeout.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;16-cpol-dup-timeout.yaml&quot;: admission webhook &quot;validate-policy.kyverno.svc&quot; denied the request: spec.webhookTimeoutSeconds: Forbidden: remove the deprecated field and use spec.webhookConfiguration.timeoutSeconds instead</pre></div><div class="gy"><details class="yp" open data-file="16-cpol-dup-timeout.yaml" data-sha="002768f1ababad55e21879885fb4cfd44d7acc65c7aa2d3d51f613ddb906b3c7"><summary>YAML 보기 · 16-cpol-dup-timeout.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-dup</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+<span class="hl hl-bad" data-n="← 구 필드">  <span class="yk">webhookTimeoutSeconds</span>:<span class="ys"> 20</span></span>
+  <span class="yk">webhookConfiguration</span>:
+    <span class="yk">failurePolicy</span>:<span class="ys"> Ignore</span>
+<span class="hl hl-key" data-n="← 새 필드와 함께">    <span class="yk">timeoutSeconds</span>:<span class="ys"> 20</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-dev
+                - kca13-prod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 25 또는 10이 안 보이면 30초 뒤 webhook 명령만 다시 실행, 40·구 필드 정책이 created면 kubectl delete clusterpolicy kca13-to40 kca13-dup</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="legacy-6" data-title="admission: false · 기존 리소스 스캔만"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">6</span> admission: false · 기존 리소스 스캔만 </h2><span class="sl">슬라이드 S29·S30</span></header><p class="eff">admission: false 정책은 webhook에 들어가지 않아 새 요청을 막지 않고, background 스캔으로 기존 Pod 결과만 리포트에 남긴다.</p><div class="grp"><div class="cn">Ignore 정책 삭제</div><div class="cmd"><pre><code>kubectl delete clusterpolicy kca13-team</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca13-team&quot; deleted</pre></div><div class="grp has-y"><div class="gl"><div class="cn">admission·background 둘 다 false</div><div class="cmd"><pre><code>kubectl apply -f 17-cpol-scan-off.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;17-cpol-scan-off.yaml&quot;: admission webhook &quot;validate-policy.kyverno.svc&quot; denied the request: disabling both admission and background processing is not allowed</pre></div><div class="gy"><details class="yp" open data-file="17-cpol-scan-off.yaml" data-sha="f43a30432b309bf799425f338b5f0d6b19fe65b1f8f56af5b6a088723a1ffaf8"><summary>YAML 보기 · 17-cpol-scan-off.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-scan</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+<span class="hl hl-bad" data-n="← admission 끔">  <span class="yk">admission</span>:<span class="ys"> false</span></span>
+<span class="hl hl-bad" data-n="← 스캔도 끔">  <span class="yk">background</span>:<span class="ys"> false</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-prod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">admission: false·background: true</div><div class="cmd"><pre><code>kubectl apply -f 18-cpol-scan.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca13-scan --timeout=60s
+kubectl get clusterpolicy kca13-scan</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca13-scan created
+clusterpolicy.kyverno.io/kca13-scan condition met
+NAME         ADMISSION   BACKGROUND   READY   AGE   MESSAGE
+kca13-scan   false       true         True    0s    Ready</pre></div><div class="gy"><details class="yp" open data-file="18-cpol-scan.yaml" data-sha="d7bcbc5f8392ea5c206c9899602322e49e5d596f9de8b5545812600de6b8fcf2"><summary>YAML 보기 · 18-cpol-scan.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-scan</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+<span class="hl hl-key" data-n="← 새 요청 검사 안 함">  <span class="yk">admission</span>:<span class="ys"> false</span></span>
+<span class="hl hl-good" data-n="← 기존 리소스 스캔">  <span class="yk">background</span>:<span class="ys"> true</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-prod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">webhook 구성</div><div class="cmd"><pre><code>for i in $(seq 1 30); do kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;kyverno.svc-&#x27; || break; sleep 2; done; kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">protect-generation-labels.kyverno.svc Fail 10</pre></div><div class="grp"><div class="cn">team 없는 새 Pod·old-latest 리포트</div><div class="cmd"><pre><code>kubectl -n kca13-prod run t1 --image=nginx:1.27 --dry-run=server -o name 2&gt;&amp;1
+for i in $(seq 1 60); do kubectl -n kca13-prod get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;old-latest&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;kca13-scan need-team fail&#x27; &amp;&amp; break; sleep 2; done; kubectl -n kca13-prod get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;old-latest&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/t1
+kca13-scan need-team fail</pre></div><p class="stuck">막힐 때: t1이 거부되면 kca13-team이 남았는지 kubectl get clusterpolicy 확인, 리포트가 120초 넘게 없으면 kubectl -n kyverno logs deploy/kyverno-reports-controller --tail=20</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="legacy-7" data-title="규칙 단위 failureActionOverrides · Namespace별 처리"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">7</span> 규칙 단위 failureActionOverrides · Namespace별 처리 </h2><span class="sl">슬라이드 S33·S34</span></header><p class="eff">규칙의 failureActionOverrides가 kca13-dev만 Audit으로 바꿔 dev-a는 생성되고 리포트에 fail이 남으며, kca13-prod의 prod-a는 Enforce로 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 19-cpol-ns-override.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca13-ns-team --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca13-ns-team created
+clusterpolicy.kyverno.io/kca13-ns-team condition met</pre></div><div class="gy"><details class="yp" open data-file="19-cpol-ns-override.yaml" data-sha="1abb10cc7cc23c09552777b3cc79c6bd117226bee37740b76acdd353c873440f"><summary>YAML 보기 · 19-cpol-ns-override.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca13-ns-team</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> need-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca13-dev
+                - kca13-prod
+      <span class="yk">validate</span>:
+<span class="hl hl-key" data-n="← 기본 처리">        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span></span>
+        <span class="yk">failureActionOverrides</span>:
+<span class="hl hl-good" data-n="← kca13-dev만 Audit">          - <span class="yk">action</span>:<span class="ys"> Audit</span></span>
+            <span class="yk">namespaces</span>:
+              - kca13-dev
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">kca13-prod·kca13-dev Pod 생성</div><div class="cmd"><pre><code>kubectl apply -f 05-pod-prod-a.yaml
+kubectl apply -f 04-pod-dev-a.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;05-pod-prod-a.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+resource Pod/kca13-prod/prod-a was blocked due to the following policies 
+kca13-ns-team:
+  need-team: &#x27;validation error: team 라벨 필요. rule need-team failed at path /metadata/labels/team/&#x27;
+pod/dev-a created</pre></div><div class="gy"><details class="yp" open data-file="05-pod-prod-a.yaml" data-sha="6744740da7352277e9b5fcbb0987833bfba39fb1075015f2e9a4973c1a4b3b71"><summary>YAML 보기 · 05-pod-prod-a.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> prod-a</span>
+<span class="hl hl-key" data-n="← Enforce Namespace">  <span class="yk">namespace</span>:<span class="ys"> kca13-prod</span></span>
+<span class="hl hl-bad" data-n="← team 라벨 없음">  <span class="yk">labels</span>:</span>
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="04-pod-dev-a.yaml" data-sha="8c5689f2b4662c3ceeae2de74496eca6b42ce6d2cf7ec4b7bfb7ee37ba1c3634"><summary>YAML 보기 · 04-pod-dev-a.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dev-a</span>
+<span class="hl hl-key" data-n="← Audit 예외 Namespace">  <span class="yk">namespace</span>:<span class="ys"> kca13-dev</span></span>
+<span class="hl hl-bad" data-n="← team 라벨 없음">  <span class="yk">labels</span>:</span>
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca13</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">dev-a 리포트 (최대 120초)</div><div class="cmd"><pre><code>for i in $(seq 1 60); do kubectl -n kca13-dev get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;dev-a&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;kca13-ns-team need-team fail&#x27; &amp;&amp; break; sleep 2; done; kubectl -n kca13-dev get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;dev-a&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kca13-ns-team need-team fail</pre></div><p class="stuck">막힐 때: prod-a가 created면 kubectl delete -f 05-pod-prod-a.yaml 후 몇 초 뒤 다시 실행(정책 반영 대기)</p><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="A-과제" data-title="실습 과제 KCA-D4-027"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D4-027 </h2><span class="sl">슬라이드 S36·S37</span></header><p class="eff">아래 조건의 my-q027.yaml 하나에 ClusterPolicy 두 개를 써서 webhook 실패 처리·timeout·Namespace별 처리·admission 끄기를 적용한다.</p><table class="req"><tr><th>파일</th><td><code>my-q027.yaml 하나, ClusterPolicy 2개(---로 구분), 라벨 lecture.kca/lab: kca13</code></td></tr><tr><th>정책 1</th><td><code>kca13-require-owner, 규칙 owner-label, kca13-dev·kca13-prod Pod에 값 있는 owner 라벨, Enforce</code></td></tr><tr><th>정책 1 webhook</th><td><code>호출 실패 시 요청 통과, timeout 15초, 구 필드 금지</code></td></tr><tr><th>정책 1 예외</th><td><code>kca13-dev만 위반 허용·리포트 기록(규칙 단위)</code></td></tr><tr><th>정책 2</th><td><code>kca13-no-latest, 규칙 no-latest, kca13-prod Pod 이미지 태그 latest 금지, Enforce</code></td></tr><tr><th>정책 2 처리</th><td><code>admission 요청 검사 안 함, 기존 리소스 스캔 결과만 리포트</code></td></tr><tr><th>금지</th><td><code>기존 Pod old-latest 삭제·수정</code></td></tr></table><div class="grp"><div class="cn">과제 시작 상태(정책 없음, old-latest)</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca13, Namespace kca13-dev·kca13-prod, 기존 Pod kca13-prod/old-latest만 있음, 정책 없음</pre></div><div class="grp"><div class="cn">내 정책 적용·Ready·설정 값</div><div class="cmd"><pre><code>kubectl apply -f my-q027.yaml
+kubectl wait clusterpolicy/kca13-require-owner clusterpolicy/kca13-no-latest --for=condition=Ready --timeout=60s &gt;/dev/null &amp;&amp; kubectl get clusterpolicy kca13-require-owner kca13-no-latest -o jsonpath=&#x27;{range .items[*]}{.metadata.name} fp={.spec.webhookConfiguration.failurePolicy} to={.spec.webhookConfiguration.timeoutSeconds} adm={.spec.admission} ready={.status.conditions[?(@.type==&quot;Ready&quot;)].status}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca13-require-owner created
+clusterpolicy.kyverno.io/kca13-no-latest created
+kca13-require-owner fp=Ignore to=15 adm=true ready=True
+kca13-no-latest fp= to= adm=false ready=True</pre></div><div class="grp"><div class="cn">webhook 구성 (최대 60초, svc-fail 줄 없어야 함)</div><div class="cmd"><pre><code>for i in $(seq 1 30); do kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27; | grep -qE &#x27;^validate\.kyverno\.svc-ignore[[:space:]]+Ignore[[:space:]]+15$&#x27; &amp;&amp; break; sleep 2; done; kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name} {.failurePolicy} {.timeoutSeconds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">protect-generation-labels.kyverno.svc Fail 10
+validate.kyverno.svc-ignore Ignore 15</pre></div><div class="grp"><div class="cn">새 Pod 요청 3개 (server dry-run, 저장 안 함)</div><div class="cmd"><pre><code>kubectl -n kca13-prod run p1 --image=nginx:1.27 --dry-run=server -o name 2&gt;&amp;1
+kubectl -n kca13-dev run d1 --image=nginx:1.27 --dry-run=server -o name 2&gt;&amp;1
+kubectl -n kca13-prod run p2 --image=nginx:latest --labels=owner=ops --dry-run=server -o name 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-ignore&quot; denied the request: 
+resource Pod/kca13-prod/p1 was blocked due to the following policies 
+kca13-require-owner:
+  owner-label: &#x27;validation error: owner 라벨 필요. rule owner-label failed at path /metadata/labels/owner/&#x27;
+pod/d1
+pod/p2</pre></div><div class="grp"><div class="cn">old-latest 존재·리포트 (최대 120초)</div><div class="cmd"><pre><code>for i in $(seq 1 60); do kubectl -n kca13-prod get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;old-latest&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}{end}&#x27; | grep -q &#x27;kca13-no-latest no-latest fail&#x27; &amp;&amp; break; sleep 2; done; kubectl -n kca13-prod get pod old-latest -o jsonpath=&#x27;old-latest={.metadata.name}{&quot;\n&quot;}&#x27;; kubectl -n kca13-prod get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;old-latest&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">old-latest=old-latest
+kca13-no-latest no-latest fail
+kca13-require-owner owner-label pass</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q027_FILE=my-q027.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+RESULT pass=146 fail=0</pre></div><p class="stuck">막힐 때: 정책 생성이 거부되면 구 필드(spec.failurePolicy·spec.webhookTimeoutSeconds)와 admission·background 값, d1이 거부되면 규칙의 failureActionOverrides 위치 확인</p><label class="chk"><input type="checkbox" data-k="A-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="A-판정" data-title="자동 판정(선택)"><p class="crumb">실습 · 정책 공통 설정</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~7단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D4-027 판정 생략
+
+RESULT pass=107 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="A-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="A-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S47</span></header><p class="eff">reset은 멈춘 kyverno 프로세스를 재개하고 정책을 지운 뒤 기존 Pod를 처음 상태로, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca13, Namespace kca13-dev·kca13-prod, 기존 Pod kca13-prod/old-latest만 있음, 정책 없음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca13&quot; ...
+Deleted nodes: [&quot;kca13-control-plane&quot;]
+정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="A-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>kind 생성 중 control-plane 실패</td><td>메모리 부족, 다른 kind 클러스터 실행 중</td><td><code>kind get clusters</code>, Docker 메모리 4GiB 이상, 필요 없는 클러스터는 소유자가 직접 정리</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca13</code></td></tr>
+<tr><td>setup: <code>WARN: kubectl ... 1.34~1.36 밖</code></td><td>실습용 kubectl 없음, PATH의 다른 버전 사용</td><td>도구 확인 단계로 <code>~/.kca-lab/bin/kubectl</code> v1.35.8 받기, 또는 <code>KCA_KUBECTL=&lt;v1.35 kubectl 경로&gt;</code></td></tr>
+<tr><td>setup: <code>WARN: old-latest Ready 180초 초과</code></td><td><code>nginx:latest</code> 이미지 받기 지연</td><td>실습·과제 판정에는 Pod 존재만 필요, <code>kubectl -n kca13-prod get pod old-latest</code></td></tr>
+<tr><td>2·4단계 뒤 모든 Pod 요청이 10초 뒤 <code>failed calling webhook</code></td><td>kyverno 프로세스가 멈춘 채(재개 명령 생략)</td><td><code>docker exec kca13-control-plane pkill -CONT -x kyverno</code> 또는 <code>./reset.sh</code></td></tr>
+<tr><td>2·4단계 <code>docker exec</code> 실패</td><td>노드 컨테이너 이름 다름, Docker 대신 다른 런타임</td><td><code>docker ps --filter name=kca13</code>, 노드 이름 <code>kca13-control-plane</code></td></tr>
+<tr><td>정지 중 admission controller 재시작</td><td>liveness probe(30초 간격 2회 실패)로 컨테이너 재시작</td><td>정지 후 1분 안에 재개, 재시작되면 <code>./reset.sh</code> 후 해당 단계부터</td></tr>
+<tr><td>2단계 team 있는 Pod dry-run이 <code>created (server dry run)</code></td><td>프로세스가 멈추지 않음, 또는 정책이 Ignore</td><td><code>docker exec kca13-control-plane ps -o pid=,stat=,comm= -C kyverno</code> 상태 <code>T</code> 확인, <code>kubectl get clusterpolicy kca13-team -o yaml</code></td></tr>
+<tr><td>3·5단계 webhook 줄이 이전 값</td><td>Kyverno webhook 구성 갱신 지연</td><td>30초 뒤 webhook 조회 명령만 다시 실행</td></tr>
+<tr><td>4·6·7단계 리포트 줄이 120초 넘게 없음</td><td>reports controller 재시작 중</td><td><code>kubectl -n kyverno get pods</code>, <code>kubectl -n kyverno logs deploy/kyverno-reports-controller --tail=20</code>, 재실행</td></tr>
+<tr><td>기대 출력과 다름(created/configured/unchanged/AlreadyExists)</td><td>이전 실습 잔여 리소스</td><td><code>./reset.sh</code> 후 0단계부터</td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+<tr><td>ClusterPolicy apply가 거부되거나 정책이 동작하지 않음</td><td>Kyverno v1.20 이상 설치(레거시 정책 미실행)</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+</table><p class="note">출력의 시각·나이·UID는 실행마다 다릅니다. 긴 줄은 ...로 줄였고, kyverno.io deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca13-guide-v1", TOTAL=16;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-missing
+  namespace: kca16
+  labels:
+    lecture.kca/lab: kca16
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27

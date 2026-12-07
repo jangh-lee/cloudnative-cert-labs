@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca12-debug-user
+  labels:
+    lecture.kca/lab: kca12
+spec:
+  background: true
+  rules:
+    - name: debug-user
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca12
+              selector:
+                matchLabels:
+                  tier: debug
+      validate:
+        failureAction: Enforce
+        message: "tier=debug Pod 거부: {{request.userInfo.username}}"
+        pattern:
+          metadata:
+            labels:
+              tier: "!debug"

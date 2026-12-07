@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shop-checkout-7f9c
+  namespace: kca28
+  labels:
+    tier: backend
+    app: shop
+spec:
+  containers:
+    - name: api
+      image: python:3.12
+      ports:
+        - containerPort: 8000
+    - name: proxy
+      image: envoyproxy/envoy:v1.31
+      ports:
+        - containerPort: 9901
+        - containerPort: 15000

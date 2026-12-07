@@ -1,6 +1,8 @@
 # KCA-03 실습 공통 설정·함수 (setup/verify/reset/teardown 에서 source)
 # bash 3.2(macOS)·Linux 호환
 LAB=kca03
+# 소유 표식 주제: 같은 번호의 이전 주제 클러스터(2026-11-28 회차 재편 전 kca<NN>)를 구분
+TOPIC=admission-flow
 LAB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE_DIR="${KCA_LAB_HOME:-$HOME/.kca-lab}"
 # 상대 경로는 실행 위치 기준 절대 경로로 고정(이후 cd와 무관)
@@ -16,7 +18,7 @@ info() { echo "==> $*"; }
 # 기준: Kyverno v1.19.2 단일(레거시 ClusterPolicy 실행 최종 minor). v1.20 이상은 ClusterPolicy 미실행
 mode_init() {
   case "${1:-}" in ''|legacy) ;; *) die "인자 없음(기준 v1.19.2 단일): $1" ;; esac
-  MODE=legacy; CLUSTER=kca03; CHART=3.9.2; APP=v1.19.2; PROBE=02-cpol-enforce.yaml
+  MODE=legacy; CLUSTER=kca03; CHART=3.9.2; APP=v1.19.2; PROBE=02-cpol-require-injected.yaml
   CTX="kind-$CLUSTER"
   KCFG="$STATE_DIR/$CLUSTER.kubeconfig"
   IDF="$STATE_DIR/$CLUSTER.id"
@@ -68,13 +70,14 @@ ensure_kubeconfig() {
   kind export kubeconfig --name "$CLUSTER" --kubeconfig "$KCFG" >/dev/null 2>&1 \
     || die "kubeconfig 생성 실패: kind export kubeconfig --name $CLUSTER"
 }
-# 소유 표식: kube-system/kca-lab-owner {lab, cluster, id} = 로컬 $IDF
+# 소유 표식: kube-system/kca-lab-owner {lab, topic, cluster, id} = 로컬 $IDF (topic 다르거나 없으면 다른 실습)
 owned() {
+  got=""
   [ -s "$IDF" ] || return 1
-  got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
-  [ "$got" = "$LAB/$CLUSTER/$(cat "$IDF")" ]
+  got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.topic}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
+  [ "$got" = "$LAB/$TOPIC/$CLUSTER/$(cat "$IDF")" ]
 }
-owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치. 이 실습이 만든 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
+owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치(기대 $LAB/$TOPIC/$CLUSTER, 현재 ${got:-확인 못 함}). 다른 주제·이전 번호 실습의 클러스터일 수 있음. 필요 없는 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
 require_owned_cluster() {
   require_docker
   cluster_exists || die "클러스터 $CLUSTER 없음. 먼저: ./setup.sh"

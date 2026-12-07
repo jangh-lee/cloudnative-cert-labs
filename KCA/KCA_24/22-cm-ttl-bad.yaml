@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ttl-bad
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    cleanup.kyverno.io/ttl: soon
+data:
+  note: ttl

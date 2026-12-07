@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca16-plus
+  labels:
+    lecture.kca/lab: kca16
+spec:
+  background: false
+  rules:
+    - name: check
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca16
+      validate:
+        failureAction: Enforce
+        message: "17강 미리보기"
+        pattern:
+          spec:
+            +(hostPID): false

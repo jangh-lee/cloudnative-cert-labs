@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 15 실습 · pattern · anyPattern · deny</title>
+<script>try{var t=localStorage.getItem("kca15-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 15 실습 · pattern · anyPattern · deny</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 · pattern · anyPattern · deny</span><ol><li><a href="#step-6" data-page="step-6" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 정책 없이 Pod 6개 제출</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> pattern · app 라벨 필수</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> anyPattern · app 또는 team</a></li><li><a href="#step-9" data-page="step-9" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> deny · latest 이미지 금지</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> deny 값에 허용 이미지를 적은 실수</a></li><li><a href="#step-11" data-page="step-11" data-k="A-결과"><span class="mk" aria-hidden="true"></span><span class="nn">결과</span> 세 방식 결과 비교</a></li><li><a href="#step-12" data-page="step-12" data-k="A-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D5-027</a></li><li><a href="#step-13" data-page="step-13" data-k="A-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-14" data-page="step-14" data-k="A-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>같은 Pod 6개를 pattern·anyPattern·deny 정책에 차례로 제출해 「맞으면 통과」와 「조건이 참이면 거부」의 차이를 출력으로 확인</td></tr>
+<tr><td>범위</td><td>단계 0~4 + 과제, 클러스터 <code>kca15</code>, Pod 제출은 모두 <code>--dry-run=server</code>(저장 안 함)</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정 · <b>v1.20 이상 설치 금지</b>(ClusterPolicy 미실행)</td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+ · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 3분, 실습 약 10분</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart 다운로드 필요(Pod 이미지는 받지 않음)</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context·helm repo 설정 변경 없음</td></tr>
+<tr><td>검증</td><td>아래 명령·출력 그대로 실행 확인</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">공개 저장소 릴리스의 KCA_15_lab.zip을 받아 풀면 실습 폴더 KCA_15가 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_15_lab.zip
+shasum -a 256 KCA_15_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_15_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_15_lab.zip
+cd KCA_15 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_15_lab.zip
+   creating: KCA_15/
+  inflating: KCA_15/00-namespace.yaml
+  ...
+00-namespace.yaml
+01-pods.yaml
+02-pod-sidecar.yaml
+11-cpol-pattern.yaml
+12-cpol-anypattern.yaml
+13-cpol-deny.yaml
+14-cpol-deny-reversed.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 아래 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_15 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_15&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-pods.yaml
+02-pod-sidecar.yaml
+11-cpol-pattern.yaml
+12-cpol-anypattern.yaml
+13-cpol-deny.yaml
+14-cpol-deny-reversed.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.XXXXXX: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인 (출력 예시)</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2><span class="sl">슬라이드 S08</span></header><p class="eff">setup.sh가 kind 클러스터 kca15, Kyverno v1.19.2(chart 3.9.2), 빈 Namespace kca15를 준비한다(v1.20 이상은 이 실습 정책 미실행).</p><div class="grp"><div class="cn">클러스터·Kyverno·Namespace 준비</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca15
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace kca15
+준비 완료: kca15 (Kyverno v1.19.2)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S08</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca15.kubeconfig  context=kind-kca15  kubectl=v1.35.8  dir=.../KCA_15</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-0" data-title="정책 없이 Pod 6개 제출"><p class="crumb">실습 · pattern · anyPattern · deny</p><header><h2 tabindex="-1"><span class="no">0</span> 정책 없이 Pod 6개 제출 <span class="bd bd-before">적용 전</span><span class="bdt">정책 없음</span></h2><span class="sl">슬라이드 S10</span></header><p class="eff">정책이 없으면 라벨·이미지와 상관없이 Pod 6개 요청이 모두 생성된다(server dry run, 저장 안 함).</p><div class="grp"><div class="cn">정책 없음 확인</div><div class="cmd"><pre><code>kubectl get clusterpolicy</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">No resources found</pre></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 6개 제출(생성·거부 줄만)</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml -f 02-pod-sidecar.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/tier-only created (server dry run)
+pod/with-app created (server dry run)
+pod/with-team created (server dry run)
+pod/empty-app created (server dry run)
+pod/latest created (server dry run)
+pod/sidecar created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="e6915a2a9977a03a5136f7f13b0f35972561dd874bdc9723098f5ffad488c3e8"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tier-only</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app·team 없음">    <span class="yk">tier</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-team</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-key" data-n="← team만 있음">    <span class="yk">team</span>:<span class="ys"> infra</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> empty-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app 값이 빈 문자열">    <span class="yk">app</span>:<span class="ys"> &quot;&quot;</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> latest</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-bad" data-n="← latest 이미지">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="02-pod-sidecar.yaml" data-sha="815a33bc85d59e40bf5b33180d832e9dc3211658a6cdd6791093b9dfb8463037"><summary>YAML 보기 · 02-pod-sidecar.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> sidecar</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+    <span class="yk">app</span>:<span class="ys"> shop</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← 첫 컨테이너">      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+    - <span class="yk">name</span>:<span class="ys"> proxy</span>
+<span class="hl hl-bad" data-n="← 두 번째 컨테이너 latest">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 정책이 보이면 ./reset.sh 후 다시(실습 라벨 없는 정책은 reset이 지우지 않으므로 직접 확인)</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-1" data-title="pattern · app 라벨 필수"><p class="crumb">실습 · pattern · anyPattern · deny</p><header><h2 tabindex="-1"><span class="no">1</span> pattern · app 라벨 필수 <span class="bd bd-after">적용 후</span><span class="bdt">pattern</span></h2><span class="sl">슬라이드 S12·S13·S14</span></header><p class="eff">pattern 정책을 적용하면 app 값이 없는 Pod 3개(tier-only·with-team·empty-app)가 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계)<br><code>pod/with-team created (server dry run)</code></td><td>pattern<br><code>resource Pod/kca15/with-team was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">pattern 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-pattern.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca15-require-label --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca15-require-label created
+clusterpolicy.kyverno.io/kca15-require-label condition met</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-pattern.yaml" data-sha="ec9fd87525fc52a7d89b4cad12871705130d938908b3b4b1459f49e49b7a67d8"><summary>YAML 보기 · 11-cpol-pattern.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca15-require-label</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-label</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca15
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;app 라벨 필요&quot;</span>
+<span class="hl hl-key" data-n="← 모양 하나">        <span class="yk">pattern</span>:</span>
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← 한 글자 이상 값">              <span class="yk">app</span>:<span class="ys"> &quot;?*&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 6개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml -f 02-pod-sidecar.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/with-app created (server dry run)
+pod/latest created (server dry run)
+pod/sidecar created (server dry run)
+resource Pod/kca15/tier-only was blocked due to the following policies 
+  require-label: &#x27;validation error: app 라벨 필요. rule require-label failed at path /metadata/labels/app/&#x27;
+resource Pod/kca15/with-team was blocked due to the following policies 
+  require-label: &#x27;validation error: app 라벨 필요. rule require-label failed at path /metadata/labels/app/&#x27;
+resource Pod/kca15/empty-app was blocked due to the following policies 
+  require-label: &#x27;validation error: app 라벨 필요. rule require-label failed at path /metadata/labels/app/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="e6915a2a9977a03a5136f7f13b0f35972561dd874bdc9723098f5ffad488c3e8"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tier-only</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app·team 없음">    <span class="yk">tier</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-team</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-key" data-n="← team만 있음">    <span class="yk">team</span>:<span class="ys"> infra</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> empty-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app 값이 빈 문자열">    <span class="yk">app</span>:<span class="ys"> &quot;&quot;</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> latest</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-bad" data-n="← latest 이미지">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="02-pod-sidecar.yaml" data-sha="815a33bc85d59e40bf5b33180d832e9dc3211658a6cdd6791093b9dfb8463037"><summary>YAML 보기 · 02-pod-sidecar.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> sidecar</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+    <span class="yk">app</span>:<span class="ys"> shop</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← 첫 컨테이너">      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+    - <span class="yk">name</span>:<span class="ys"> proxy</span>
+<span class="hl hl-bad" data-n="← 두 번째 컨테이너 latest">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 6개 모두 created면 정책 반영 전, 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-2" data-title="anyPattern · app 또는 team"><p class="crumb">실습 · pattern · anyPattern · deny</p><header><h2 tabindex="-1"><span class="no">2</span> anyPattern · app 또는 team <span class="bd bd-after">적용 후</span><span class="bdt">anyPattern</span></h2><span class="sl">슬라이드 S16·S17·S18</span></header><p class="eff">같은 정책을 anyPattern으로 바꾸면 team 라벨만 있는 with-team이 생성되고, 패턴 2개 모두 안 맞는 Pod만 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>pattern (1단계)<br><code>resource Pod/kca15/with-team was blocked</code></td><td>anyPattern<br><code>pod/with-team created (server dry run)</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">anyPattern으로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 12-cpol-anypattern.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca15-require-label --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca15-require-label configured
+clusterpolicy.kyverno.io/kca15-require-label condition met</pre></div><div class="gy"><details class="yp" open data-file="12-cpol-anypattern.yaml" data-sha="9dae335b26e6fa6ad87fe30a7336e7ffc57cb5168b1b46469a4217e527733fdc"><summary>YAML 보기 · 12-cpol-anypattern.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca15-require-label</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-label</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca15
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;app 또는 team 라벨 필요&quot;</span>
+<span class="hl hl-good" data-n="← 하나만 맞으면 통과">        <span class="yk">anyPattern</span>:</span>
+          - <span class="yk">metadata</span>:
+              <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← 패턴 [0]">                <span class="yk">app</span>:<span class="ys"> &quot;?*&quot;</span></span>
+          - <span class="yk">metadata</span>:
+              <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← 패턴 [1]">                <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 6개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml -f 02-pod-sidecar.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/with-app created (server dry run)
+pod/with-team created (server dry run)
+pod/latest created (server dry run)
+pod/sidecar created (server dry run)
+resource Pod/kca15/tier-only was blocked due to the following policies 
+  require-label: &#x27;validation error: app 또는 team 라벨 필요. rule require-label[0] failed at path /metadata/labels/app/ rule require-label[1] failed at path /metadata/labels/team/&#x27;
+resource Pod/kca15/empty-app was blocked due to the following policies 
+  require-label: &#x27;validation error: app 또는 team 라벨 필요. rule require-label[0] failed at path /metadata/labels/app/ rule require-label[1] failed at path /metadata/labels/team/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="e6915a2a9977a03a5136f7f13b0f35972561dd874bdc9723098f5ffad488c3e8"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tier-only</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app·team 없음">    <span class="yk">tier</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-team</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-key" data-n="← team만 있음">    <span class="yk">team</span>:<span class="ys"> infra</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> empty-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app 값이 빈 문자열">    <span class="yk">app</span>:<span class="ys"> &quot;&quot;</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> latest</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-bad" data-n="← latest 이미지">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="02-pod-sidecar.yaml" data-sha="815a33bc85d59e40bf5b33180d832e9dc3211658a6cdd6791093b9dfb8463037"><summary>YAML 보기 · 02-pod-sidecar.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> sidecar</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+    <span class="yk">app</span>:<span class="ys"> shop</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← 첫 컨테이너">      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+    - <span class="yk">name</span>:<span class="ys"> proxy</span>
+<span class="hl hl-bad" data-n="← 두 번째 컨테이너 latest">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: with-team가 계속 거부되면 몇 초 뒤 제출 명령만 다시(정책 교체 반영 대기)</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-3" data-title="deny · latest 이미지 금지"><p class="crumb">실습 · pattern · anyPattern · deny</p><header><h2 tabindex="-1"><span class="no">3</span> deny · latest 이미지 금지 <span class="bd bd-after">적용 후</span><span class="bdt">deny</span></h2><span class="sl">슬라이드 S20·S22·S23</span></header><p class="eff">deny 정책은 조건이 참인 요청만 거부해 nginx:latest를 쓰는 latest·sidecar(두 번째 컨테이너)만 막힌다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계)<br><code>pod/latest created (server dry run)</code></td><td>deny<br><code>resource Pod/kca15/latest was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">라벨 정책 삭제</div><div class="cmd"><pre><code>kubectl delete -f 12-cpol-anypattern.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca15-require-label&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="12-cpol-anypattern.yaml" data-sha="9dae335b26e6fa6ad87fe30a7336e7ffc57cb5168b1b46469a4217e527733fdc"><summary>YAML 보기 · 12-cpol-anypattern.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca15-require-label</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-label</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca15
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;app 또는 team 라벨 필요&quot;</span>
+<span class="hl hl-good" data-n="← 하나만 맞으면 통과">        <span class="yk">anyPattern</span>:</span>
+          - <span class="yk">metadata</span>:
+              <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← 패턴 [0]">                <span class="yk">app</span>:<span class="ys"> &quot;?*&quot;</span></span>
+          - <span class="yk">metadata</span>:
+              <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← 패턴 [1]">                <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">deny 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 13-cpol-deny.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca15-deny-latest --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca15-deny-latest created
+clusterpolicy.kyverno.io/kca15-deny-latest condition met</pre></div><div class="gy"><details class="yp" open data-file="13-cpol-deny.yaml" data-sha="2dd8f2dd017d14c5dd7e26039df6663882765744ca488dc5b0157eaa23c203c3"><summary>YAML 보기 · 13-cpol-deny.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca15-deny-latest</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> deny-latest</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca15
+              <span class="yk">operations</span>:
+<span class="hl hl-key" data-n="← DELETE 제외">                - CREATE</span>
+                - UPDATE
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;latest 태그 nginx 이미지 금지&quot;</span>
+        <span class="yk">deny</span>:
+          <span class="yk">conditions</span>:
+            <span class="yk">any</span>:
+<span class="hl hl-key" data-n="← 모든 컨테이너 이미지">              - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.spec.containers[].image }}&quot;</span></span>
+<span class="hl hl-key" data-n="← 하나라도 목록에 있으면 참">                <span class="yk">operator</span>:<span class="ys"> AnyIn</span></span>
+                <span class="yk">value</span>:
+<span class="hl hl-good" data-n="← 막을 값">                  - <span class="yk">nginx</span>:<span class="ys">latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 6개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml -f 02-pod-sidecar.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/tier-only created (server dry run)
+pod/with-app created (server dry run)
+pod/with-team created (server dry run)
+pod/empty-app created (server dry run)
+resource Pod/kca15/latest was blocked due to the following policies 
+  deny-latest: latest 태그 nginx 이미지 금지
+resource Pod/kca15/sidecar was blocked due to the following policies 
+  deny-latest: latest 태그 nginx 이미지 금지</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="e6915a2a9977a03a5136f7f13b0f35972561dd874bdc9723098f5ffad488c3e8"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tier-only</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app·team 없음">    <span class="yk">tier</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-team</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-key" data-n="← team만 있음">    <span class="yk">team</span>:<span class="ys"> infra</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> empty-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app 값이 빈 문자열">    <span class="yk">app</span>:<span class="ys"> &quot;&quot;</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> latest</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-bad" data-n="← latest 이미지">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="02-pod-sidecar.yaml" data-sha="815a33bc85d59e40bf5b33180d832e9dc3211658a6cdd6791093b9dfb8463037"><summary>YAML 보기 · 02-pod-sidecar.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> sidecar</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+    <span class="yk">app</span>:<span class="ys"> shop</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← 첫 컨테이너">      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+    - <span class="yk">name</span>:<span class="ys"> proxy</span>
+<span class="hl hl-bad" data-n="← 두 번째 컨테이너 latest">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: tier-only가 거부되면 라벨 정책 삭제 반영 전, 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-4" data-title="deny 값에 허용 이미지를 적은 실수"><p class="crumb">실습 · pattern · anyPattern · deny</p><header><h2 tabindex="-1"><span class="no">4</span> deny 값에 허용 이미지를 적은 실수 <span class="bd bd-after">적용 후</span><span class="bdt">값 방향 실수</span></h2><span class="sl">슬라이드 S25·S26</span></header><p class="eff">허용할 nginx:1.27을 deny 값에 적으면 조건이 거꾸로 참이 되어 nginx:latest만 쓴 latest 하나만 생성된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>deny latest (3단계)<br><code>pod/with-app created (server dry run)</code></td><td>deny 값 nginx:1.27<br><code>resource Pod/kca15/with-app was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">deny 정책 교체</div><div class="cmd"><pre><code>kubectl delete -f 13-cpol-deny.yaml
+kubectl apply -f 14-cpol-deny-reversed.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca15-deny-reversed --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca15-deny-latest&quot; deleted
+clusterpolicy.kyverno.io/kca15-deny-reversed created
+clusterpolicy.kyverno.io/kca15-deny-reversed condition met</pre></div><div class="gy"><details class="yp" open data-file="13-cpol-deny.yaml" data-sha="2dd8f2dd017d14c5dd7e26039df6663882765744ca488dc5b0157eaa23c203c3"><summary>YAML 보기 · 13-cpol-deny.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca15-deny-latest</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> deny-latest</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca15
+              <span class="yk">operations</span>:
+<span class="hl hl-key" data-n="← DELETE 제외">                - CREATE</span>
+                - UPDATE
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;latest 태그 nginx 이미지 금지&quot;</span>
+        <span class="yk">deny</span>:
+          <span class="yk">conditions</span>:
+            <span class="yk">any</span>:
+<span class="hl hl-key" data-n="← 모든 컨테이너 이미지">              - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.spec.containers[].image }}&quot;</span></span>
+<span class="hl hl-key" data-n="← 하나라도 목록에 있으면 참">                <span class="yk">operator</span>:<span class="ys"> AnyIn</span></span>
+                <span class="yk">value</span>:
+<span class="hl hl-good" data-n="← 막을 값">                  - <span class="yk">nginx</span>:<span class="ys">latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="14-cpol-deny-reversed.yaml" data-sha="1fce7f8975f13390ce24c67187e173b310ece77d894b7302fc9d383e96b39629"><summary>YAML 보기 · 14-cpol-deny-reversed.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca15-deny-reversed</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> allow-tag</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca15
+              <span class="yk">operations</span>:
+                - CREATE
+                - UPDATE
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;1.27 태그 nginx만 허용&quot;</span>
+        <span class="yk">deny</span>:
+          <span class="yk">conditions</span>:
+            <span class="yk">any</span>:
+              - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.spec.containers[].image }}&quot;</span>
+<span class="hl hl-key" data-n="← 하나라도 목록에 있으면 참">                <span class="yk">operator</span>:<span class="ys"> AnyIn</span></span>
+                <span class="yk">value</span>:
+<span class="hl hl-bad" data-n="← 허용할 값을 막을 값 자리에">                  - <span class="yk">nginx</span>:<span class="ys">1.27</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 6개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 01-pods.yaml -f 02-pod-sidecar.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/latest created (server dry run)
+resource Pod/kca15/tier-only was blocked due to the following policies 
+  allow-tag: 1.27 태그 nginx만 허용
+resource Pod/kca15/with-app was blocked due to the following policies 
+  allow-tag: 1.27 태그 nginx만 허용
+resource Pod/kca15/with-team was blocked due to the following policies 
+  allow-tag: 1.27 태그 nginx만 허용
+resource Pod/kca15/empty-app was blocked due to the following policies 
+  allow-tag: 1.27 태그 nginx만 허용
+resource Pod/kca15/sidecar was blocked due to the following policies 
+  allow-tag: 1.27 태그 nginx만 허용</pre></div><div class="gy"><details class="yp" open data-file="01-pods.yaml" data-sha="e6915a2a9977a03a5136f7f13b0f35972561dd874bdc9723098f5ffad488c3e8"><summary>YAML 보기 · 01-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yc"># 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)</span>
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tier-only</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app·team 없음">    <span class="yk">tier</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-team</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-key" data-n="← team만 있음">    <span class="yk">team</span>:<span class="ys"> infra</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> empty-app</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-bad" data-n="← app 값이 빈 문자열">    <span class="yk">app</span>:<span class="ys"> &quot;&quot;</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> latest</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+<span class="hl hl-good" data-n="← app 있음">    <span class="yk">app</span>:<span class="ys"> shop</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-bad" data-n="← latest 이미지">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="02-pod-sidecar.yaml" data-sha="815a33bc85d59e40bf5b33180d832e9dc3211658a6cdd6791093b9dfb8463037"><summary>YAML 보기 · 02-pod-sidecar.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> sidecar</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca15</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca15</span>
+    <span class="yk">app</span>:<span class="ys"> shop</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← 첫 컨테이너">      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+    - <span class="yk">name</span>:<span class="ys"> proxy</span>
+<span class="hl hl-bad" data-n="← 두 번째 컨테이너 latest">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: latest가 거부되면 이전 deny 정책 삭제 반영 전, 몇 초 뒤 제출 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="A-결과" data-title="세 방식 결과 비교"><p class="crumb">실습 · pattern · anyPattern · deny</p><header><h2 tabindex="-1"><span class="no">결과</span> 세 방식 결과 비교 </h2><span class="sl">슬라이드 S27</span></header><p class="eff">0~4단계에서 같은 Pod 6개가 받은 결과를 한 표로 모은다.</p><table>
+<tr><th>Pod</th><th>정책 없음 (0)</th><th>pattern (1)</th><th>anyPattern (2)</th><th>deny latest (3)</th><th>deny 값 실수 (4)</th></tr>
+<tr><td><code>tier-only</code></td><td>생성</td><td>거부</td><td>거부</td><td>생성</td><td>거부</td></tr>
+<tr><td><code>with-app</code></td><td>생성</td><td>생성</td><td>생성</td><td>생성</td><td>거부</td></tr>
+<tr><td><code>with-team</code></td><td>생성</td><td>거부</td><td>생성</td><td>생성</td><td>거부</td></tr>
+<tr><td><code>empty-app</code></td><td>생성</td><td>거부</td><td>거부</td><td>생성</td><td>거부</td></tr>
+<tr><td><code>latest</code></td><td>생성</td><td>생성</td><td>생성</td><td>거부</td><td>생성</td></tr>
+<tr><td><code>sidecar</code></td><td>생성</td><td>생성</td><td>생성</td><td>거부</td><td>거부</td></tr>
+</table><label class="chk"><input type="checkbox" data-k="A-결과"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="A-과제" data-title="실습 과제 KCA-D5-027"><p class="crumb">실습 · pattern · anyPattern · deny</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D5-027 </h2><span class="sl">슬라이드 S30·S31·S32</span></header><p class="eff">아래 조건의 my-q027.yaml 하나에 ClusterPolicy 두 개를 써서 「둘 중 하나 필수」와 「허용 목록 밖 금지」를 각각 알맞은 validate 방식으로 막는다.</p><table class="req"><tr><th>파일</th><td><code>my-q027.yaml 하나, ClusterPolicy 2개(---로 구분), 두 정책 모두 라벨 lecture.kca/lab: kca15, background: false</code></td></tr><tr><th>정책 1</th><td><code>kca15-app-or-owner, 규칙 app-or-owner, Namespace kca15 Pod에 값이 비어 있지 않은 app 또는 owner 라벨 하나 이상, anyPattern, Enforce</code></td></tr><tr><th>정책 2</th><td><code>kca15-allowed-images, 규칙 allowed-images, spec.containers 이미지 중 하나라도 nginx:1.27·busybox:1.36 밖이면 거부, deny, Enforce</code></td></tr><tr><th>operations</th><td><code>정책 2의 match.any[0].resources.operations = [CREATE, UPDATE]</code></td></tr><tr><th>제출</th><td><code>검증 명령은 모두 --dry-run=server(저장 안 함)</code></td></tr></table><div class="grp"><div class="cn">과제 시작 상태(Namespace kca15만, 정책 없음)</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca15, Namespace kca15 만 있음, 실습 정책 없음</pre></div><div class="grp"><div class="cn">내 정책 적용·구조 확인</div><div class="cmd"><pre><code>kubectl apply -f my-q027.yaml
+kubectl wait clusterpolicy/kca15-app-or-owner clusterpolicy/kca15-allowed-images --for=condition=Ready --timeout=60s &gt;/dev/null &amp;&amp; kubectl get clusterpolicy kca15-app-or-owner -o jsonpath=&#x27;{.metadata.name} rule={.spec.rules[0].name} lab={.metadata.labels.lecture\.kca/lab} bg={.spec.background} action={.spec.rules[0].validate.failureAction} anyPattern={range .spec.rules[0].validate.anyPattern[*]}p{end}{&quot;\n&quot;}&#x27; &amp;&amp; kubectl get clusterpolicy kca15-allowed-images -o jsonpath=&#x27;{.metadata.name} rule={.spec.rules[0].name} lab={.metadata.labels.lecture\.kca/lab} bg={.spec.background} action={.spec.rules[0].validate.failureAction}{&quot;\n&quot;}ops={.spec.rules[0].match.any[0].resources.operations}{&quot;\n&quot;}denykey={.spec.rules[0].validate.deny.conditions.*[*].key}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca15-app-or-owner created
+clusterpolicy.kyverno.io/kca15-allowed-images created
+kca15-app-or-owner rule=app-or-owner lab=kca15 bg=false action=Enforce anyPattern=pp
+kca15-allowed-images rule=allowed-images lab=kca15 bg=false action=Enforce
+ops=[&quot;CREATE&quot;,&quot;UPDATE&quot;]
+denykey={{ request.object.spec.containers[].image }}</pre></div><div class="grp"><div class="cn">w-empty 제출 (거부, 최대 60초 재시도)</div><div class="cmd"><pre><code>ok=0; for i in $(seq 1 30); do out=$(kubectl create --dry-run=server -o name -f - 2&gt;&amp;1 &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata: {name: w-empty, namespace: kca15, labels: {owner: &quot;&quot;}}
+spec: {containers: [{name: web, image: nginx:1.27}]}
+Y
+); if echo &quot;$out&quot; | grep -q &#x27;kca15-app-or-owner&#x27;; then ok=1; break; fi; sleep 2; done; echo &quot;$out&quot;; [ &quot;$ok&quot; = 1 ]</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;STDIN&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+resource Pod/kca15/w-empty was blocked due to the following policies 
+kca15-app-or-owner:
+  app-or-owner: &#x27;validation error: app 또는 owner 라벨 필요(빈 값 불가). rule app-or-owner[0] failed at path /metadata/labels/app/ rule app-or-owner[1] failed at path /metadata/labels/owner/&#x27;</pre></div><div class="grp"><div class="cn">w-owner 제출 (생성)</div><div class="cmd"><pre><code>kubectl create --dry-run=server -o name -f - 2&gt;&amp;1 &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata: {name: w-owner, namespace: kca15, labels: {owner: infra}}
+spec: {containers: [{name: web, image: nginx:1.27}]}
+Y</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/w-owner</pre></div><div class="grp"><div class="cn">w-mixed 제출 (거부)</div><div class="cmd"><pre><code>kubectl create --dry-run=server -o name -f - 2&gt;&amp;1 &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata: {name: w-mixed, namespace: kca15, labels: {app: web}}
+spec: {containers: [{name: web, image: nginx:1.27}, {name: tool, image: &quot;busybox:latest&quot;}]}
+Y</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;STDIN&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+resource Pod/kca15/w-mixed was blocked due to the following policies 
+kca15-allowed-images:
+  allowed-images: 허용 이미지는 nginx:1.27, busybox:1.36</pre></div><div class="grp"><div class="cn">w-pair 제출 (생성)</div><div class="cmd"><pre><code>kubectl create --dry-run=server -o name -f - 2&gt;&amp;1 &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata: {name: w-pair, namespace: kca15, labels: {app: web}}
+spec: {containers: [{name: web, image: nginx:1.27}, {name: tool, image: &quot;busybox:1.36&quot;}]}
+Y</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/w-pair</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q027_FILE=my-q027.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+RESULT pass=139 fail=0</pre></div><p class="stuck">막힐 때: w-mixed가 생성되면 deny 연산자, w-pair가 거부되면 deny 값 방향, w-owner가 거부되면 anyPattern 목록 확인</p><label class="chk"><input type="checkbox" data-k="A-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="A-판정" data-title="자동 판정(선택)"><p class="crumb">실습 · pattern · anyPattern · deny</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~4단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D5-027 판정 생략
+
+RESULT pass=98 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="A-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="A-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S42</span></header><p class="eff">reset은 실습·과제 정책을 지우고 빈 Namespace를 다시 만들고, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca15, Namespace kca15 만 있음, 실습 정책 없음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca15&quot; ...
+Deleted nodes: [&quot;kca15-control-plane&quot;]
+정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="A-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>kind 생성 중 control-plane 실패</td><td>메모리 부족, 다른 kind 클러스터 실행 중</td><td><code>kind get clusters</code>, Docker 메모리 4GiB 이상, 필요 없는 클러스터는 소유자가 직접 정리</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca15</code></td></tr>
+<tr><td>setup: <code>WARN: kubectl ... 1.34~1.36 밖</code></td><td>실습용 kubectl 없음, PATH의 다른 버전 사용</td><td>도구 확인 단계로 <code>~/.kca-lab/bin/kubectl</code> v1.35.8 받기, 또는 <code>KCA_KUBECTL=&lt;v1.35 kubectl 경로&gt;</code></td></tr>
+<tr><td>정책 적용 직후 제출 결과가 이전 단계와 같음</td><td>webhook에 새 정책이 아직 반영 전</td><td>몇 초 뒤 제출 명령만 다시 실행</td></tr>
+<tr><td>3단계에서 tier-only·empty-app이 계속 거부</td><td>라벨 정책 <code>kca15-require-label</code>이 남음(삭제 명령 생략)</td><td><code>kubectl get clusterpolicy</code>, <code>kubectl delete -f 12-cpol-anypattern.yaml</code></td></tr>
+<tr><td>제출 출력에 <code>unchanged</code>·<code>AlreadyExists</code></td><td><code>--dry-run=server</code> 없이 실제로 생성한 Pod가 남음</td><td><code>./reset.sh</code> 후 0단계부터</td></tr>
+<tr><td>reset: <code>실습 외 리소스 존재</code></td><td>kca15에 실습 라벨 없이 직접 만든 리소스</td><td>출력된 리소스를 확인해 직접 정리 후 <code>./reset.sh</code></td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+<tr><td>ClusterPolicy apply가 거부되거나 정책이 동작하지 않음</td><td>Kyverno v1.20 이상 설치(레거시 정책 미실행)</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+</table><p class="note">제출 명령은 생성·거부 줄만 보이도록 grep으로 줄였습니다. 긴 줄은 ...로 줄였고, kyverno.io deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca15-guide-v1", TOTAL=14;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

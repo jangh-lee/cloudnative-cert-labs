@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # usage: ./verify.sh
-# 실습 리소스를 초기화(reset)한 뒤 가이드 단계(버전·webhook·정책·소유 표식·reset·버전 거부·env)를 자동 실행하고 PASS/FAIL 판정
+# 실습 리소스를 초기화(reset)한 뒤 가이드 전 단계(0~9)를 자동 실행하고 단계별 PASS/FAIL 판정
 set -uo pipefail
 . "$(dirname "$0")/lib.sh"
-mode_init "$@"
+mode_init "${1:-}"
 ( require_owned_cluster ) || exit 1
 ensure_kubeconfig
 owned || { echo "STOP: $(owner_hint)"; exit 1; }
@@ -17,76 +17,78 @@ pass=0; fail=0
 ok()  { echo "PASS: $1"; pass=$((pass+1)); }
 ng()  { echo "FAIL: $1"; fail=$((fail+1)); }
 step() { echo; echo "## $1"; echo "\$ $2"; out="$(eval "$2" 2>&1)"; rc=$?; echo "$out"; }
-expect() { printf '%s' "$out" | grep -qE "$1" && ok "$1" || ng "$1"; }
-has()    { printf '%s' "$out" | grep -qF -- "$1" && ok "포함: $1" || ng "포함: $1"; }
-same()   { [ "$out" = "$1" ] && ok "출력 일치" || ng "출력 불일치, 기대: $(echo $1)"; }
-reject() { printf '%s' "$out" | grep -qE "$1" && ng "없어야 함: $1" || ok "없음: $1"; }
+expect() { printf '%s' "$out" | grep -qE -- "$1" && ok "$1" || ng "$1"; }
+reject() { printf '%s' "$out" | grep -qE -- "$1" && ng "없어야 함: $1" || ok "없음: $1"; }
 rc_is()  { [ "$rc" "$1" 0 ] && ok "exit $rc" || ng "exit $rc"; }
-IMGS="{range .items[*]}{.metadata.name}{\"  \"}{.spec.template.spec.containers[0].image}{\"\\n\"}{end}"
+# 조회 성공 + 출력 없음일 때만 PASS, 조회 실패(API·권한 오류)는 FAIL
+absent() { n="$(kubectl get clusterpolicy "$1" --ignore-not-found -o name 2>/dev/null)"; c=$?
+  if [ "$c" -ne 0 ]; then ng "정책 $1 조회 실패(rc=$c): $(kubectl get clusterpolicy "$1" --ignore-not-found -o name 2>&1 | grep -v '^Warning:' | head -1)"; elif [ -z "$n" ]; then ok "정책 $1 없음(생성 거부)"; else ng "정책 $1 생성됨"; fi; }
+WH='admission webhook "validate-policy.kyverno.svc" denied the request'
 
-# 버전 고정: chart 3.9.2, app v1.19.2, 컨트롤러 4개 이미지
-step 1 "helm list -n kyverno"
-rc_is -eq; expect '^kyverno[[:space:]]+kyverno[[:space:]]+[0-9]+[[:space:]].*deployed[[:space:]]+kyverno-3\.9\.2[[:space:]]+v1\.19\.2[[:space:]]*$'
-step 2 "kubectl -n kyverno get deploy"
-for d in admission background cleanup reports; do expect "^kyverno-$d-controller +1/1 "; done
-step 2b "kubectl -n kyverno get deploy -o jsonpath='$IMGS'"
-for d in $KYVERNO_DEPLOYS; do expect "^$d  [^ ]+:v1\.19\.2\$"; done
-[ "$(printf '%s\n' "$out" | grep -c .)" -eq 4 ] && ok "Deployment 4개" || ng "Deployment 수 다름"
-# webhook 구성: 정책 검증 webhook이 ClusterPolicy CREATE·UPDATE를 받고 실패 시 Fail → 서버 dry-run 통과 = webhook 응답
-step 3 "kubectl get validatingwebhookconfiguration kyverno-policy-validating-webhook-cfg -o jsonpath='{.webhooks[0].failurePolicy} {.webhooks[0].rules[0].operations} {.webhooks[0].rules[0].resources}{\"\\n\"}'"
-rc_is -eq; expect '^Fail \["CREATE","UPDATE"\] .*"clusterpolicies'
-step 3b "kubectl apply --dry-run=server -f 01-cpol-require-team.yaml"
-rc_is -eq; has 'clusterpolicy.kyverno.io/kca01-require-team created (server dry run)'
-# 다른 버전 요청 거부(설치 전에 중단)
-step 4 "./setup.sh 1.20.0"
-rc_is -ne; has "버전 고정: Kyverno v1.19.2(chart 3.9.2)만 설치, 인자 '1.20.0' 거부"
-# 정책 동작: 적용 전 생성 → 적용 후 같은 파일 거부, team 라벨 Pod 허용
-step 5 "kubectl apply -f 02-pod-no-team.yaml"
-rc_is -eq; expect 'pod/web-no-team created'
-step 5b "kubectl delete -f 02-pod-no-team.yaml --wait=true"
-rc_is -eq; expect 'pod "web-no-team" deleted'
-step 6 "kubectl apply -f 01-cpol-require-team.yaml && kubectl wait --for=condition=Ready clusterpolicy/kca01-require-team --timeout=60s"
-rc_is -eq; expect 'condition met'
-step 6b "kubectl apply -f 02-pod-no-team.yaml"
-rc_is -ne; expect 'resource Pod/kca01/web-no-team was blocked'; expect 'team-label'
-step 6c "kubectl apply -f 03-pod-team.yaml"
-rc_is -eq; expect 'pod/web-team created'
-# 소유 표식: 클러스터 ConfigMap id = 로컬 id
-step 7 "kubectl -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.cluster}{\"\\n\"}'"
-expect '^kca01/kca01$'
-step 7b "kubectl -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.id}'"
-[ -n "$out" ] && [ "$out" = "$(cat "$IDF")" ] && ok "id 일치" || ng "id 불일치"
-# 다른 상태 폴더(표식 id 없음)에서는 teardown 거부, 클러스터 유지
-# 새 임시 폴더(mktemp -d)만 사용, 생성에 성공한 경로만 정리
-if ! H="$(mktemp -d "${TMPDIR:-/tmp}/kca01-home.XXXXXX")"; then ng "임시 상태 폴더 생성 실패, 소유 거부 확인 생략"; else
-  export H
-  step 8 "KCA_LAB_HOME=\"\$H\" ./teardown.sh"
-  rc_is -ne; has "소유 확인 실패: kca01 의 kube-system/kca-lab-owner 와 $H/kca01.id 불일치"
-  rm -f "$H/kca01.kubeconfig" && rmdir "$H"
+# 0: 적용 전 기준선(정책 없음): 01·02 Pod 생성 후 삭제
+step 0 "kubectl apply -f 01-pod-no-app.yaml -f 02-pod-app-only.yaml"
+rc_is -eq; expect 'pod/no-app created'; expect 'pod/app-only created'
+step 0b "kubectl delete -f 01-pod-no-app.yaml -f 02-pod-app-only.yaml --wait=true"
+rc_is -eq; expect 'pod "no-app" deleted'
+# 1: validate 규칙 정책 생성·Ready
+step 1 "kubectl apply -f 03-cpol-require-app.yaml && kubectl wait --for=condition=Ready clusterpolicy/kca01-require-app --timeout=60s"
+rc_is -eq; expect 'clusterpolicy.kyverno.io/kca01-require-app created'; expect 'condition met'
+# 2: 같은 Pod 01 거부, 02 허용
+step 2 "kubectl apply -f 01-pod-no-app.yaml"
+rc_is -ne; expect 'resource Pod/kca01/no-app was blocked'; expect 'rule require-app failed at path /metadata/labels/app/'
+step 2b "kubectl apply -f 02-pod-app-only.yaml"
+rc_is -eq; expect 'pod/app-only created'
+# 3: rule 필드 목록
+step 3 "kubectl explain clusterpolicy.spec.rules | grep -E '^  (name|match|exclude|validate|mutate|generate|verifyImages)\b'"
+expect 'match.*-required-'; expect 'name.*-required-'; expect '^  validate'; expect '^  mutate'; expect '^  generate'; expect '^  verifyImages'
+# 4: rule 유형 0개·2개 → Kyverno webhook 거부
+step 4 "kubectl apply -f 04-cpol-no-type.yaml"
+rc_is -ne; expect "$WH"; expect "No operation defined in the rule 'require-app'"
+absent kca01-no-type
+step 4b "kubectl apply -f 05-cpol-two-types.yaml"
+rc_is -ne; expect "$WH"; expect "Multiple operations defined in the rule 'require-app'"
+absent kca01-two-types
+# 5: failureAction 위치 오류 → API 서버 스키마 거부
+step 5 "kubectl apply -f 06-cpol-team-bad-position.yaml"
+rc_is -ne; expect 'strict decoding error: unknown field "spec.rules\[0\].failureAction"'
+absent kca01-require-team
+# 6: validate 아래로 옮긴 정책 생성, 02 Pod 다시 제출 → require-team 거부
+step 6 "kubectl apply -f 07-cpol-team-fixed.yaml && kubectl wait --for=condition=Ready clusterpolicy/kca01-require-team --timeout=60s"
+rc_is -eq; expect 'clusterpolicy.kyverno.io/kca01-require-team created'; expect 'condition met'
+step 6b "kubectl delete -f 02-pod-app-only.yaml --wait=true && kubectl apply -f 02-pod-app-only.yaml"
+rc_is -ne; expect 'pod "app-only" deleted'; expect 'resource Pod/kca01/app-only was blocked'; expect 'rule require-team failed at path /metadata/labels/team/'
+reject 'require-app failed'
+# 7: match 없음 → API 서버 스키마 거부
+step 7 "kubectl apply -f 08-cpol-no-match.yaml"
+rc_is -ne; expect 'The ClusterPolicy "kca01-require-team" is invalid: spec.rules\[0\].match: Required value'
+step 7b "kubectl get clusterpolicy kca01-require-team -o jsonpath='{.spec.rules[0].match.any[0].resources.kinds[0]}{\"\\n\"}'"
+expect '^Pod$'
+# 8: 규칙 이름 중복 → Kyverno webhook 거부
+step 8 "kubectl apply -f 09-cpol-dup-name.yaml"
+rc_is -ne; expect "$WH"; expect "Duplicate rule name: 'require-label'"
+absent kca01-env-tier
+# 9: 이름을 나눈 정책 생성, 규칙 이름 조회
+step 9 "kubectl apply -f 10-cpol-unique-name.yaml && kubectl get clusterpolicy kca01-env-tier -o jsonpath='{.spec.rules[*].name}{\"\\n\"}'"
+rc_is -eq; expect 'clusterpolicy.kyverno.io/kca01-env-tier created'; expect '^require-env require-tier$'
+# 실습형 문항 KCA-D1-008 기준선: owner 없는 Pod가 과제 정책 전에는 서버 dry-run 통과
+step Q008pre "kubectl apply --dry-run=server -f 11-pod-owner-missing.yaml"
+rc_is -eq; expect 'pod/owner-missing created \(server dry run\)'
+# 실습형 문항 KCA-D1-008: 학습자 답안(KCA_Q008_FILE) 또는 풀이 파일 판정
+SOL="${KCA_Q008_FILE:-../../exams/items/KCA-D1-008.solution.yaml}"
+if [ -f "$SOL" ]; then
+  step Q008 "kubectl apply -f \"\$SOL\" && kubectl wait --for=condition=Ready clusterpolicy/kca01-require-owner --timeout=60s"
+  rc_is -eq; expect 'condition met'
+  step Q008b "kubectl get clusterpolicy kca01-require-owner -o jsonpath='{.metadata.labels.lecture\\.kca/lab} {.spec.background} {.spec.rules[0].name} {.spec.rules[0].match.any[0].resources.kinds} {.spec.rules[0].match.any[0].resources.namespaces} {.spec.rules[0].validate.failureAction} {.spec.rules[0].validate.pattern.metadata.labels.owner}{\"\\n\"}'"
+  expect '^kca01 false require-owner \["Pod"\] \["kca01"\] Enforce \?\*$'
+  step Q008c "kubectl apply --dry-run=server -f 11-pod-owner-missing.yaml"
+  rc_is -ne; expect 'resource Pod/kca01/owner-missing was blocked'; expect 'rule require-owner failed at path /metadata/labels/owner/'
+  step Q008d "kubectl apply --dry-run=server -f 12-pod-owner.yaml"
+  rc_is -eq; expect 'pod/owner-ok created \(server dry run\)'
+elif [ -n "${KCA_Q008_FILE:-}" ]; then
+  ng "KCA_Q008_FILE 없음: $KCA_Q008_FILE"
+else
+  echo; echo "SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D1-008 판정 생략"
 fi
-step 8b "kind get clusters | grep -x kca01"
-expect '^kca01$'
-# reset: 실습 라벨 리소스만 삭제
-step 9 "kubectl get clusterpolicy,pod -A -l lecture.kca/lab=kca01"
-expect 'kca01-require-team'; expect 'web-team'
-step 9b "./reset.sh && kubectl get clusterpolicy,pod -A -l lecture.kca/lab=kca01"
-rc_is -eq; expect '초기화 완료: kca01, Namespace kca01 비어 있음'; expect 'No resources found'
-step 9c "kubectl -n kyverno get deploy kyverno-admission-controller"
-expect '^kyverno-admission-controller +1/1 '
-# env.sh: KUBECONFIG 없는 새 셸에서 전용 kubeconfig 지정
-step 10 "env -u KUBECONFIG bash -c 'echo \"KUBECONFIG=\${KUBECONFIG:-unset}\"'"
-expect '^KUBECONFIG=unset$'
-step 10b "env -u KUBECONFIG bash -c 'source ./env.sh >/dev/null && echo \"KUBECONFIG=\$KUBECONFIG\" && kubectl config current-context'"
-rc_is -eq; same "KUBECONFIG=$KCFG
-kind-kca01"
-# 실습형 문항 KCA-D2-007: 검증 명령과 정답 상태
-step Q007a "helm list -n kyverno -o json | grep -oE '\"(chart|app_version)\":\"[^\"]*\"'"
-same '"chart":"kyverno-3.9.2"
-"app_version":"v1.19.2"'
-step Q007b "kubectl -n kyverno get deploy -o jsonpath='{range .items[*]}{.spec.template.spec.containers[0].image}{\"\\n\"}{end}' | sed 's/.*://' | sort -u"
-same 'v1.19.2'
-step Q007c "kubectl config current-context"
-same 'kind-kca01'
 echo; echo "RESULT pass=$pass fail=$fail"
-echo "클러스터는 남겨 둠. 초기화: ./reset.sh, 삭제: ./teardown.sh"
+echo "실습 리소스는 남겨 둠. 초기화: ./reset.sh"
 [ "$fail" -eq 0 ]

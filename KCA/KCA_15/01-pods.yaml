@@ -1,0 +1,65 @@
+# 단계마다 같은 Pod 5개를 서버 dry-run으로 제출(저장 안 함)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tier-only
+  namespace: kca15
+  labels:
+    lecture.kca/lab: kca15
+    tier: web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-app
+  namespace: kca15
+  labels:
+    lecture.kca/lab: kca15
+    app: shop
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-team
+  namespace: kca15
+  labels:
+    lecture.kca/lab: kca15
+    team: infra
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: empty-app
+  namespace: kca15
+  labels:
+    lecture.kca/lab: kca15
+    app: ""
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: latest
+  namespace: kca15
+  labels:
+    lecture.kca/lab: kca15
+    app: shop
+spec:
+  containers:
+    - name: web
+      image: nginx:latest

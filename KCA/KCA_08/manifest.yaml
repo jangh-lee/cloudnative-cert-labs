@@ -1,0 +1,26 @@
+lesson: KCA_08
+verified: {level: L3, date: "2026-12-02", host: "macOS arm64", result: "L3 setup 2회·guide_walk 전 단계 rc 0·verify pass=75 fail=0·reset·teardown, 격리(kubeconfig·context·helm repo) 변경 없음, 가이드 = 실제 출력; L1 bash -n 6개(bash 3.2)·YAML 파싱·helm template 렌더링 = 예상·가이드 UI 17/17, Codex 교차검증 반영"}
+clusters:
+  - {tool: kind, name: kca08, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
+images: []
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+podDeletion: "kyverno Namespace의 reports·admission controller Pod 각 1개(4·8단계, 실습 클러스터 안)"
+files:
+  - {path: 00-namespace.yaml, sha256: 91762623e87c05ac6167a4503679d0db95c9fa1df4c95d010bedfe5833890159}
+  - {path: 01-values-ha.yaml, sha256: 9cd3d960a99f6aea780acfa8cf9937c026335488c0bdda50faff0493102684ef}
+  - {path: 10-cpol-fail.yaml, sha256: ac63bf2c4f1b5668db35a3d6cb340d56d78cc2ed32b17baf11871bd169aa56ea}
+  - {path: 11-cpol-ignore.yaml, sha256: f1dd8a4347217ecfd11621dd6200aebdca0333caa12e274a63e9e12e04754adb}
+  - {path: 20-cm-no-team.yaml, sha256: 3c27add74db4c45b811b3402f3ccd9c45592cdf9c611d3c047eaec3aa6ebe6b9}
+  - {path: 21-cm-team.yaml, sha256: 79967b51f8d9d26b018b03ff9829c90fb699783daed76e6bc94cfab5746a48bb}
+  - {path: README.md, sha256: 8af61d3bc358b5ae585f4d93816190bff3f55244392ba50722ab84c8a7408d6f}
+  - {path: env.sh, sha256: 3df3bd07e77889befa64a1b7a144512d07b65d16b351411f09d2ba360e72415d}
+  - {path: guide.html, sha256: de3e90955c584d91e54f299b2093d60c866406c3bbe5ac564805e38b67d65e92}
+  - {path: lib.sh, sha256: 167a720eff1a72b6bb1a8da727cd824645c49130babfdcaa4105f1a796953608}
+  - {path: reset.sh, sha256: 50bc472e0a56ba1621cbe0f383b866e41cf386bb1f1b5f78ac60b316ef7cb04c}
+  - {path: setup.sh, sha256: 145f4c5f517a5f6f38782f27cf54bffb01fe3da7fcd21f386cc3dfde16b1e6ef}
+  - {path: teardown.sh, sha256: 5d10dd520bcab9f9eb26df7fad4673c2617fd921f737d0dca4d92fb2d239eed0}
+  - {path: verify.sh, sha256: 495692765f2e3e835a734092df43ab79b23af9a4357ddf80dcc8b599b24e8c34}
+sources: [D50, D71, D87, D98, D100, D104, D108, D110, D117, D118, D119, D121, D122]

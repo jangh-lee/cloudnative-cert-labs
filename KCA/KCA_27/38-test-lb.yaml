@@ -1,0 +1,23 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: kca27-lb
+policies:
+  - 22-cpol-lb.yaml
+resources:
+  - 23-svc.yaml
+apiCallResponses:
+  - urlPath: /api/v1/namespaces/kca27/services
+    response:
+      statusCode: 200
+      body:
+        items:
+          - spec:
+              type: LoadBalancer
+results:
+  - policy: kca27-lb
+    rule: one-lb
+    resources:
+      - kca27/edge
+    kind: Service
+    result: fail

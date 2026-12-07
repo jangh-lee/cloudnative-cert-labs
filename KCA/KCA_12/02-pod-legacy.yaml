@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: legacy
+  namespace: kca12
+  labels:
+    lecture.kca/lab: kca12
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27

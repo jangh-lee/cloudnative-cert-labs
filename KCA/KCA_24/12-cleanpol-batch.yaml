@@ -1,0 +1,29 @@
+apiVersion: kyverno.io/v2
+kind: CleanupPolicy
+metadata:
+  name: kca24-batch
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+spec:
+  schedule: "* * * * *"
+  match:
+    any:
+      - resources:
+          kinds:
+            - ConfigMap
+          selector:
+            matchLabels:
+              batch: "true"
+  exclude:
+    any:
+      - resources:
+          kinds:
+            - ConfigMap
+          names:
+            - cm-pinned
+  conditions:
+    all:
+      - key: "{{ target.data.phase }}"
+        operator: Equals
+        value: done

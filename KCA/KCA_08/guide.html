@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 08 실습 · High Availability</title>
+<script>try{var t=localStorage.getItem("kca08-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 08 실습 · High Availability</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 · 고가용성</span><ol><li><a href="#step-6" data-page="step-6" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 기본 values: 컨트롤러마다 1개</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> HA values 렌더링만 하기</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> helm upgrade로 HA 적용</a></li><li><a href="#step-9" data-page="step-9" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> replica 2개, 리더 1개</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> 리더 Pod 지우기 → 리더 교체</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> admission controller는 3개 모두 요청 처리</a></li><li><a href="#step-12" data-page="step-12" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> failurePolicy 생략 = Fail</a></li><li><a href="#step-13" data-page="step-13" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> failurePolicy Ignore 정책 더하기</a></li><li><a href="#step-14" data-page="step-14" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> admission Pod 하나 지워도 정책 판정</a></li><li><a href="#step-15" data-page="step-15" data-k="A-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D2-038</a></li><li><a href="#step-16" data-page="step-16" data-k="A-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-17" data-page="step-17" data-k="A-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>컨트롤러별 replica 의미(admission은 모두 요청 처리, 나머지는 Lease 리더 1개)와 리더 교체, PodDisruptionBudget, 정책 failurePolicy Fail·Ignore가 webhook으로 나뉘는 것을 출력으로 확인</td></tr>
+<tr><td>범위</td><td>단계 0~8 + 과제, 클러스터 <code>kca08</code>(노드 1개: Pod 장애 대응 확인, 노드·가용영역 장애 대응 아님)</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정 · <b>v1.20 이상 설치 금지</b>(ClusterPolicy 미실행), 모든 helm 명령 <code>--version 3.9.2</code></td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상, Kyverno Pod 최대 9개), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+ · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 3분, 실습 약 20분(helm upgrade 2회·Lease 재선출 대기 포함)</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup·helm 명령은 node 이미지·chart 다운로드 필요</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context·helm repo 설정 변경 없음, Pod 삭제는 실습 클러스터 kyverno Namespace 안에서만</td></tr>
+<tr><td>검증</td><td>아래 명령·출력 그대로 실행 확인</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소 릴리스의 KCA_08_lab.zip을 받아 풀면 실습 폴더 KCA_08이 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_08_lab.zip
+shasum -a 256 KCA_08_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_08_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_08_lab.zip
+cd KCA_08 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_08_lab.zip
+   creating: KCA_08/
+  inflating: KCA_08/00-namespace.yaml
+  ...
+00-namespace.yaml
+01-values-ha.yaml
+10-cpol-fail.yaml
+11-cpol-ignore.yaml
+20-cm-no-team.yaml
+21-cm-team.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 아래 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_08 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_08&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-values-ha.yaml
+10-cpol-fail.yaml
+11-cpol-ignore.yaml
+20-cm-no-team.yaml
+21-cm-team.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.XXXXXX: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인 (출력 예시)</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">setup.sh가 kind 클러스터 kca08과 Kyverno v1.19.2(chart 3.9.2, 기본 values)를 설치한다(v1.20 이상은 이 실습 정책 미실행).</p><div class="grp"><div class="cn">클러스터·Kyverno 설치</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca08
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace kca08
+준비 완료: kca08 (Kyverno v1.19.2)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca08.kubeconfig  context=kind-kca08  kubectl=v1.35.8  dir=.../KCA_08</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-0" data-title="기본 values: 컨트롤러마다 1개"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">0</span> 기본 values: 컨트롤러마다 1개 <span class="bd bd-before">적용 전</span><span class="bdt">replica 1</span></h2><span class="sl">슬라이드 S09</span></header><p class="eff">chart 기본 values는 컨트롤러 4개를 1개씩 띄우고, 각 컨트롤러는 kyverno Namespace의 Lease에 자기 Pod 이름을 holder로 적는다.</p><div class="grp"><div class="cn">Deployment replica·Ready</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy -l app.kubernetes.io/instance=kyverno,app.kubernetes.io/part-of=kyverno --sort-by=.metadata.name -o custom-columns=NAME:.metadata.name,REPLICAS:.spec.replicas,READY:.status.readyReplicas</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">NAME                            REPLICAS   READY
+kyverno-admission-controller    1          1
+kyverno-background-controller   1          1
+kyverno-cleanup-controller      1          1
+kyverno-reports-controller      1          1</pre></div><div class="grp"><div class="cn">PodDisruptionBudget</div><div class="cmd"><pre><code>kubectl -n kyverno get pdb</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">No resources found in kyverno namespace.</pre></div><div class="grp"><div class="cn">리더 Lease holder</div><div class="cmd"><pre><code>kubectl -n kyverno get lease kyverno kyverno-background-controller kyverno-cleanup-controller kyverno-reports-controller -o custom-columns=NAME:.metadata.name,HOLDER:.spec.holderIdentity</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">NAME                            HOLDER
+kyverno                         kyverno-admission-controller-74ccfb6869-66gwh
+kyverno-background-controller   kyverno-background-controller-54478495f-2bcbh
+kyverno-cleanup-controller      kyverno-cleanup-controller-597f6857c4-t4zq6
+kyverno-reports-controller      kyverno-reports-controller-86cbfc5499-lb2j2</pre></div><p class="stuck">막힐 때: Error: release: not found나 Lease NotFound면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-1" data-title="HA values 렌더링만 하기"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">1</span> HA values 렌더링만 하기 </h2><span class="sl">슬라이드 S11·S13</span></header><p class="eff">replicas를 2 이상 주면 그 컨트롤러 Deployment의 replicas가 바뀌고 PodDisruptionBudget(minAvailable 1)이 함께 생긴다.</p><div class="grp"><div class="cn">기본 values 렌더링 (replicas 빈 값 = 1)</div><div class="cmd"><pre><code>helm template kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno | grep -E &#x27;^# Source: kyverno/templates/[a-z-]+/(deployment|poddisruptionbudget).yaml|^  (replicas|minAvailable):&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># Source: kyverno/templates/admission-controller/deployment.yaml
+  replicas: 
+# Source: kyverno/templates/background-controller/deployment.yaml
+  replicas: 
+# Source: kyverno/templates/cleanup-controller/deployment.yaml
+  replicas: 
+# Source: kyverno/templates/reports-controller/deployment.yaml
+  replicas:</pre></div><div class="grp has-y"><div class="gl"><div class="cn">01-values-ha.yaml 렌더링</div><div class="cmd"><pre><code>helm template kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno -f 01-values-ha.yaml | grep -E &#x27;^# Source: kyverno/templates/[a-z-]+/(deployment|poddisruptionbudget).yaml|^  (replicas|minAvailable):&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out"># Source: kyverno/templates/admission-controller/poddisruptionbudget.yaml
+  minAvailable: 1
+# Source: kyverno/templates/background-controller/poddisruptionbudget.yaml
+  minAvailable: 1
+# Source: kyverno/templates/reports-controller/poddisruptionbudget.yaml
+  minAvailable: 1
+# Source: kyverno/templates/admission-controller/deployment.yaml
+  replicas: 3
+# Source: kyverno/templates/background-controller/deployment.yaml
+  replicas: 2
+# Source: kyverno/templates/cleanup-controller/deployment.yaml
+  replicas: 
+# Source: kyverno/templates/reports-controller/deployment.yaml
+  replicas: 2</pre></div><div class="gy"><details class="yp" open data-file="01-values-ha.yaml" data-sha="9cd3d960a99f6aea780acfa8cf9937c026335488c0bdda50faff0493102684ef"><summary>YAML 보기 · 01-values-ha.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">admissionController</span>:
+<span class="hl hl-key" data-n="← admission: 3개 모두 webhook 처리">  <span class="yk">replicas</span>:<span class="ys"> 3</span></span>
+<span class="yk">backgroundController</span>:
+<span class="hl hl-key" data-n="← 리더 1 + 대기 1">  <span class="yk">replicas</span>:<span class="ys"> 2</span></span>
+<span class="yk">reportsController</span>:
+<span class="hl hl-key" data-n="← 리더 1 + 대기 1">  <span class="yk">replicas</span>:<span class="ys"> 2</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: helm template이 chart를 못 받으면 네트워크 확인 후 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-2" data-title="helm upgrade로 HA 적용"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">2</span> helm upgrade로 HA 적용 <span class="bd bd-after">적용 후</span><span class="bdt">HA values</span></h2><span class="sl">슬라이드 S15</span></header><p class="eff">admission 3·background 2·reports 2로 올리면 Ready 수가 그대로 따라가고 PDB 3개가 생긴다(cleanup은 1개 그대로).</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>기본 values (0단계)<br><code>kyverno-admission-controller 1 1</code></td><td>01-values-ha.yaml<br><code>kyverno-admission-controller 3 3</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">values 적용·REVISION 확인</div><div class="cmd"><pre><code>helm upgrade kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno -f 01-values-ha.yaml --wait --timeout 10m &gt;/dev/null
+helm list -n kyverno</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">NAME   	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART        	APP VERSION
+kyverno	kyverno  	3       	2026-12-02 03:58:12.403026 +0900 KST	deployed	kyverno-3.9.2	v1.19.2</pre></div><div class="gy"><details class="yp" open data-file="01-values-ha.yaml" data-sha="9cd3d960a99f6aea780acfa8cf9937c026335488c0bdda50faff0493102684ef"><summary>YAML 보기 · 01-values-ha.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">admissionController</span>:
+<span class="hl hl-key" data-n="← admission: 3개 모두 webhook 처리">  <span class="yk">replicas</span>:<span class="ys"> 3</span></span>
+<span class="yk">backgroundController</span>:
+<span class="hl hl-key" data-n="← 리더 1 + 대기 1">  <span class="yk">replicas</span>:<span class="ys"> 2</span></span>
+<span class="yk">reportsController</span>:
+<span class="hl hl-key" data-n="← 리더 1 + 대기 1">  <span class="yk">replicas</span>:<span class="ys"> 2</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">Deployment replica·Ready</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy -l app.kubernetes.io/instance=kyverno,app.kubernetes.io/part-of=kyverno --sort-by=.metadata.name -o custom-columns=NAME:.metadata.name,REPLICAS:.spec.replicas,READY:.status.readyReplicas</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">NAME                            REPLICAS   READY
+kyverno-admission-controller    3          3
+kyverno-background-controller   2          2
+kyverno-cleanup-controller      1          1
+kyverno-reports-controller      2          2</pre></div><div class="grp"><div class="cn">PodDisruptionBudget 최소 가용·허용 중단 수</div><div class="cmd"><pre><code>kubectl -n kyverno get pdb -l app.kubernetes.io/instance=kyverno,app.kubernetes.io/part-of=kyverno --sort-by=.metadata.name -o custom-columns=NAME:.metadata.name,MIN-AVAILABLE:.spec.minAvailable,ALLOWED:.status.disruptionsAllowed</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">NAME                            MIN-AVAILABLE   ALLOWED
+kyverno-admission-controller    1               2
+kyverno-background-controller   1               1
+kyverno-reports-controller      1               1</pre></div><p class="stuck">막힐 때: timeout이면 kubectl -n kyverno get pods로 Pending·메모리 확인(Docker 4GiB 이상), REVISION은 처음 실행 기준(reset 뒤에는 더 큼)</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-3" data-title="replica 2개, 리더 1개"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">3</span> replica 2개, 리더 1개 <span class="bd bd-before">적용 전</span><span class="bdt">리더 유지</span></h2><span class="sl">슬라이드 S17</span></header><p class="eff">reports controller Pod가 2개 Ready여도 Lease holder는 1개이고, Lease 4개의 holder는 각자 자기 컨트롤러 Pod다.</p><div class="grp"><div class="cn">reports controller Pod 2개</div><div class="cmd"><pre><code>kubectl -n kyverno get pods -l app.kubernetes.io/component=reports-controller -o custom-columns=NAME:.metadata.name,READY:.status.containerStatuses[0].ready</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">NAME                                          READY
+kyverno-reports-controller-86cbfc5499-2c4c8   true
+kyverno-reports-controller-86cbfc5499-lb2j2   true</pre></div><div class="grp"><div class="cn">Lease holder → Pod component</div><div class="cmd"><pre><code>for l in kyverno kyverno-background-controller kyverno-cleanup-controller kyverno-reports-controller; do h=$(kubectl -n kyverno get lease &quot;$l&quot; -o jsonpath=&#x27;{.spec.holderIdentity}&#x27;); echo &quot;$l -&gt; $(kubectl -n kyverno get pod &quot;$h&quot; -o jsonpath=&#x27;{.metadata.labels.app\.kubernetes\.io/component}&#x27;)&quot;; done</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">kyverno -&gt; admission-controller
+kyverno-background-controller -&gt; background-controller
+kyverno-cleanup-controller -&gt; cleanup-controller
+kyverno-reports-controller -&gt; reports-controller</pre></div><div class="grp"><div class="cn">Lease 기간(초): holder 갱신이 끊기면 이 시간 뒤 다른 Pod가 차지</div><div class="cmd"><pre><code>kubectl -n kyverno get lease kyverno-reports-controller -o jsonpath=&#x27;{.spec.leaseDurationSeconds}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">12</pre></div><p class="stuck">막힐 때: -&gt; 뒤가 비면 리더 교체 중, 몇 초 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-4" data-title="리더 Pod 지우기 → 리더 교체"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">4</span> 리더 Pod 지우기 → 리더 교체 <span class="bd bd-after">적용 후</span><span class="bdt">리더 Pod 삭제</span></h2><span class="sl">슬라이드 S18</span></header><p class="eff">리더 Pod가 사라지면 Lease가 만료된 뒤 다른 reports controller Pod가 holder가 된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>리더 유지 (3단계)<br><code>holder = Pod &lt;a&gt;</code></td><td>리더 Pod 삭제 후<br><code>holder = Pod &lt;b&gt;</code></td></tr></table><div class="grp"><div class="cn">현재 리더 기록</div><div class="cmd"><pre><code>L=$(kubectl -n kyverno get lease kyverno-reports-controller -o jsonpath=&#x27;{.spec.holderIdentity}&#x27;); echo &quot;before: $L&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">before: kyverno-reports-controller-86cbfc5499-lb2j2</pre></div><div class="grp"><div class="cn">리더 Pod 삭제</div><div class="cmd"><pre><code>kubectl -n kyverno delete pod &quot;$L&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod &quot;kyverno-reports-controller-86cbfc5499-lb2j2&quot; deleted from kyverno namespace</pre></div><div class="grp"><div class="cn">holder가 바뀔 때까지 대기(최대 60초)·새 리더 확인</div><div class="cmd"><pre><code>for i in $(seq 1 30); do N=$(kubectl -n kyverno get lease kyverno-reports-controller -o jsonpath=&#x27;{.spec.holderIdentity}&#x27;); [ -n &quot;$N&quot; ] &amp;&amp; [ &quot;$N&quot; != &quot;$L&quot; ] &amp;&amp; break; sleep 2; done; echo &quot;after: $N&quot;
+kubectl -n kyverno get pod &quot;$N&quot; -o jsonpath=&#x27;{.metadata.labels.app\.kubernetes\.io/component} {.status.phase}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">after: kyverno-reports-controller-86cbfc5499-2c4c8
+reports-controller Running</pre></div><p class="stuck">막힐 때: after가 before와 같으면 Lease 만료(약 12초) 전, 반복문만 다시 실행</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="legacy-5" data-title="admission controller는 3개 모두 요청 처리"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">5</span> admission controller는 3개 모두 요청 처리 </h2><span class="sl">슬라이드 S20</span></header><p class="eff">webhook Service kyverno-svc 뒤에 admission Pod 3개가 모두 Ready로 붙고, Lease kyverno의 리더는 그중 하나다.</p><div class="grp"><div class="cn">kyverno-svc EndpointSlice</div><div class="cmd"><pre><code>kubectl -n kyverno get endpointslice -l kubernetes.io/service-name=kyverno-svc -o jsonpath=&#x27;{range .items[*].endpoints[*]}{.targetRef.name}{&quot; ready=&quot;}{.conditions.ready}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno-admission-controller-74ccfb6869-66gwh ready=true
+kyverno-admission-controller-74ccfb6869-ggzk2 ready=true
+kyverno-admission-controller-74ccfb6869-6v6ng ready=true</pre></div><div class="grp"><div class="cn">admission controller 리더</div><div class="cmd"><pre><code>kubectl -n kyverno get lease kyverno -o jsonpath=&#x27;{.spec.holderIdentity}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno-admission-controller-74ccfb6869-66gwh</pre></div><p class="stuck">막힐 때: ready=false가 있으면 rollout 중, kubectl -n kyverno rollout status deploy/kyverno-admission-controller 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="legacy-6" data-title="failurePolicy 생략 = Fail"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">6</span> failurePolicy 생략 = Fail <span class="bd bd-before">적용 전</span><span class="bdt">Fail 정책만</span></h2><span class="sl">슬라이드 S23</span></header><p class="eff">failurePolicy를 적지 않은 정책은 기본값 Fail로 webhook validate.kyverno.svc-fail에 묶인다(protect-generation-labels는 Kyverno 기본 webhook).</p><div class="grp has-y"><div class="gl"><div class="cn">정책 생성·Ready</div><div class="cmd"><pre><code>kubectl apply -f 10-cpol-fail.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca08-require-team --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca08-require-team created
+clusterpolicy.kyverno.io/kca08-require-team condition met</pre></div><div class="gy"><details class="yp" open data-file="10-cpol-fail.yaml" data-sha="ac63bf2c4f1b5668db35a3d6cb340d56d78cc2ed32b17baf11871bd169aa56ea"><summary>YAML 보기 · 10-cpol-fail.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="hl hl-key" data-n="← failurePolicy 생략 = Fail"><span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca08-require-team</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca08</span>
+<span class="yk">spec</span>:
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> require-team</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:<span class="ys"> [&quot;ConfigMap&quot;]</span>
+              <span class="yk">namespaces</span>:<span class="ys"> [&quot;kca08&quot;]</span>
+      <span class="yk">validate</span>:
+<span class="hl hl-key" data-n="← 위반 거부">        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span></span>
+        <span class="yk">message</span>:<span class="ys"> &quot;kca08 ConfigMap에는 team 라벨이 필요하다.&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">resource webhook 이름=failurePolicy</div><div class="cmd"><pre><code>sleep 3 &amp;&amp; kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name}={.failurePolicy}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">protect-generation-labels.kyverno.svc=Fail
+validate.kyverno.svc-fail=Fail</pre></div><p class="stuck">막힐 때: 출력이 비면 몇 초 뒤 webhook 명령만 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="legacy-7" data-title="failurePolicy Ignore 정책 더하기"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">7</span> failurePolicy Ignore 정책 더하기 <span class="bd bd-after">적용 후</span><span class="bdt">Ignore 정책 추가</span></h2><span class="sl">슬라이드 S25</span></header><p class="eff">webhookConfiguration.failurePolicy: Ignore 정책은 별도 webhook validate.kyverno.svc-ignore로 등록된다(동작 차이는 13강).</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>Fail 정책만 (6단계)<br><code>validate.kyverno.svc-fail=Fail</code></td><td>Ignore 정책 추가<br><code>validate.kyverno.svc-ignore=Ignore</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">Ignore 정책 생성·Ready</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-ignore.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca08-audit-owner --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca08-audit-owner created
+clusterpolicy.kyverno.io/kca08-audit-owner condition met</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-ignore.yaml" data-sha="f1dd8a4347217ecfd11621dd6200aebdca0333caa12e274a63e9e12e04754adb"><summary>YAML 보기 · 11-cpol-ignore.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca08-audit-owner</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca08</span>
+<span class="yk">spec</span>:
+  <span class="yk">webhookConfiguration</span>:
+<span class="hl hl-good" data-n="← → validate.kyverno.svc-ignore">    <span class="yk">failurePolicy</span>:<span class="ys"> Ignore</span></span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> audit-owner</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:<span class="ys"> [&quot;ConfigMap&quot;]</span>
+              <span class="yk">namespaces</span>:<span class="ys"> [&quot;kca08&quot;]</span>
+      <span class="yk">validate</span>:
+<span class="hl hl-key" data-n="← 위반 기록만">        <span class="yk">failureAction</span>:<span class="ys"> Audit</span></span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner 라벨 권장.&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">resource webhook 이름=failurePolicy</div><div class="cmd"><pre><code>sleep 3 &amp;&amp; kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg -o jsonpath=&#x27;{range .webhooks[*]}{.name}={.failurePolicy}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">protect-generation-labels.kyverno.svc=Fail
+validate.kyverno.svc-fail=Fail
+validate.kyverno.svc-ignore=Ignore</pre></div><p class="stuck">막힐 때: ignore 줄이 없으면 11-cpol-ignore.yaml의 spec.webhookConfiguration.failurePolicy 위치 확인</p><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="legacy-8" data-title="admission Pod 하나 지워도 정책 판정"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">8</span> admission Pod 하나 지워도 정책 판정 </h2><span class="sl">슬라이드 S27·S28·S29</span></header><p class="eff">Pod 삭제 직후 잠깐은 webhook 호출이 실패할 수 있고(failurePolicy Fail이라 요청 거부), 곧 남은 Pod 2개가 받아 team 라벨 없는 ConfigMap을 정책으로 거부한다.</p><div class="grp"><div class="cn">admission Pod 1개 골라 삭제(종료 대기 없이)</div><div class="cmd"><pre><code>P=$(kubectl -n kyverno get pod -l app.kubernetes.io/component=admission-controller -o jsonpath=&#x27;{.items[0].metadata.name}&#x27;)
+kubectl -n kyverno delete pod &quot;$P&quot; --wait=false</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod &quot;kyverno-admission-controller-74ccfb6869-66gwh&quot; deleted from kyverno namespace</pre></div><div class="grp"><div class="cn">지운 Pod가 webhook 엔드포인트 Ready에서 빠질 때까지 대기</div><div class="cmd"><pre><code>for i in $(seq 1 30); do kubectl -n kyverno get endpointslice -l kubernetes.io/service-name=kyverno-svc -o jsonpath=&#x27;{range .items[*].endpoints[*]}{.targetRef.name}{&quot; ready=&quot;}{.conditions.ready}{&quot;\n&quot;}{end}&#x27; | grep -q &quot;^$P ready=true&quot; || break; sleep 1; done; kubectl -n kyverno get endpointslice -l kubernetes.io/service-name=kyverno-svc -o jsonpath=&#x27;{range .items[*].endpoints[*]}{.targetRef.name}{&quot; ready=&quot;}{.conditions.ready}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno-admission-controller-74ccfb6869-66gwh ready=false
+kyverno-admission-controller-74ccfb6869-ggzk2 ready=true
+kyverno-admission-controller-74ccfb6869-6v6ng ready=true</pre></div><div class="grp has-y"><div class="gl"><div class="cn">정책 위반 ConfigMap: webhook 호출 실패면 재시도 → 남은 Pod가 판정</div><div class="cmd"><pre><code>for i in 1 2 3 4 5; do o=$(kubectl apply -f 20-cm-no-team.yaml 2&gt;&amp;1); echo &quot;$o&quot; | grep -q &#x27;failed calling webhook&#x27; || break; echo &quot;$i: failed calling webhook, 3초 뒤 재시도&quot;; sleep 3; done; echo &quot;$o&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;20-cm-no-team.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource ConfigMap/kca08/no-team was blocked due to the following policies 
+
+kca08-require-team:
+  require-team: &#x27;validation error: kca08 ConfigMap에는 team 라벨이 필요하다. rule require-team failed at path /metadata/labels/team/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="20-cm-no-team.yaml" data-sha="3c27add74db4c45b811b3402f3ccd9c45592cdf9c611d3c047eaec3aa6ebe6b9"><summary>YAML 보기 · 20-cm-no-team.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-bad" data-n="← team 라벨 없음">  <span class="yk">name</span>:<span class="ys"> no-team</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca08</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca08</span>
+<span class="yk">data</span>:
+  <span class="yk">k</span>:<span class="ys"> v</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">정책 준수 ConfigMap</div><div class="cmd"><pre><code>kubectl apply -f 21-cm-team.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">configmap/with-team created</pre></div><div class="gy"><details class="yp" open data-file="21-cm-team.yaml" data-sha="79967b51f8d9d26b018b03ff9829c90fb699783daed76e6bc94cfab5746a48bb"><summary>YAML 보기 · 21-cm-team.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> with-team</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca08</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca08</span>
+<span class="hl hl-good" data-n="← team 라벨">    <span class="yk">team</span>:<span class="ys"> a</span></span>
+<span class="yk">data</span>:
+  <span class="yk">k</span>:<span class="ys"> v</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">Deployment가 3개로 복구</div><div class="cmd"><pre><code>kubectl -n kyverno rollout status deploy/kyverno-admission-controller --timeout=120s</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Waiting for deployment &quot;kyverno-admission-controller&quot; rollout to finish: 2 of 3 updated replicas are available...
+deployment &quot;kyverno-admission-controller&quot; successfully rolled out</pre></div><p class="stuck">막힐 때: 5회 모두 failed calling webhook이면 kubectl -n kyverno get pods로 남은 admission Pod Running 확인 후 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="A-과제" data-title="실습 과제 KCA-D2-038"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D2-038 </h2><span class="sl">슬라이드 S31</span></header><p class="eff">values 파일 하나로 컨트롤러 replica와 admission PDB를 바꾸고 reports controller 리더를 확인한다.</p><table class="req"><tr><th>파일</th><td><code>d2-038-values.yaml 하나, --set 사용 금지</code></td></tr><tr><th>replica</th><td><code>admission controller 3, background·cleanup·reports controller 각 2</code></td></tr><tr><th>PDB</th><td><code>admission controller minAvailable 2, 나머지는 chart 기본값</code></td></tr><tr><th>적용</th><td><code>helm upgrade --install kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno -f d2-038-values.yaml --wait</code></td></tr><tr><th>확인</th><td><code>Lease kyverno-reports-controller holder = reports controller Pod</code></td></tr></table><div class="grp"><div class="cn">문항 전제: chart 기본 values로 되돌리기</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca08, Namespace kca08 비어 있음</pre></div><div class="grp"><div class="cn">values 파일 하나로 적용</div><div class="cmd"><pre><code>helm upgrade --install kyverno kyverno --repo https://kyverno.github.io/kyverno/ --version 3.9.2 -n kyverno -f d2-038-values.yaml --wait</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Release &quot;kyverno&quot; has been upgraded. Happy Helming!
+NAME: kyverno
+LAST DEPLOYED: Wed Dec  2 04:00:15 2026
+NAMESPACE: kyverno
+STATUS: deployed
+REVISION: 5
+DESCRIPTION: Upgrade complete
+NOTES:
+Chart version: 3.9.2
+Kyverno version: v1.19.2
+
+Thank you for installing kyverno! Your release is named kyverno.
+
+The following components have been installed in your cluster:
+...</pre></div><div class="grp"><div class="cn">확인 1: Ready replica</div><div class="cmd"><pre><code>for d in admission background cleanup reports; do kubectl -n kyverno rollout status deploy/kyverno-$d-controller --timeout=180s &gt;/dev/null; done; kubectl -n kyverno get deploy -l app.kubernetes.io/instance=kyverno,app.kubernetes.io/part-of=kyverno --sort-by=.metadata.name -o jsonpath=&#x27;{range .items[*]}{.metadata.name}={.status.readyReplicas}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno-admission-controller=3
+kyverno-background-controller=2
+kyverno-cleanup-controller=2
+kyverno-reports-controller=2</pre></div><div class="grp"><div class="cn">확인 2: PDB minAvailable</div><div class="cmd"><pre><code>kubectl -n kyverno get pdb -l app.kubernetes.io/instance=kyverno,app.kubernetes.io/part-of=kyverno --sort-by=.metadata.name -o jsonpath=&#x27;{range .items[*]}{.metadata.name}={.spec.minAvailable}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno-admission-controller=2
+kyverno-background-controller=1
+kyverno-cleanup-controller=1
+kyverno-reports-controller=1</pre></div><div class="grp"><div class="cn">확인 3: reports controller 리더</div><div class="cmd"><pre><code>for i in $(seq 1 30); do h=$(kubectl -n kyverno get lease kyverno-reports-controller -o jsonpath=&#x27;{.spec.holderIdentity}&#x27;); c=$(kubectl -n kyverno get pod &quot;$h&quot; -o jsonpath=&#x27;{.metadata.labels.app\.kubernetes\.io/component}&#x27; 2&gt;/dev/null); [ &quot;$c&quot; = reports-controller ] &amp;&amp; break; sleep 2; done; echo &quot;$c&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">reports-controller</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q038_FILE=d2-038-values.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+RESULT pass=&lt;n&gt; fail=0</pre></div><p class="stuck">막힐 때: Pending이면 Docker 메모리, PDB admission 값이 1이면 podDisruptionBudget 위치(admissionController 아래) 확인</p><label class="chk"><input type="checkbox" data-k="A-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="A-판정" data-title="자동 판정(선택)"><p class="crumb">실습 · 고가용성</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~8단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D2-038 판정 생략
+
+RESULT pass=&lt;n&gt; fail=0</pre></div><label class="chk"><input type="checkbox" data-k="A-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="A-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S42</span></header><p class="eff">reset은 실습 리소스와 values만, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스·values 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca08, Namespace kca08 비어 있음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca08&quot; ...
+Deleted nodes: [&quot;kca08-control-plane&quot;]
+정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="A-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>kind 생성 중 control-plane 실패</td><td>메모리 부족, 다른 kind 클러스터 실행 중</td><td><code>kind get clusters</code>, Docker 메모리 4GiB 이상, 필요 없는 클러스터는 소유자가 직접 정리</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca08</code></td></tr>
+<tr><td>setup: <code>WARN: kubectl ... 1.34~1.36 밖</code></td><td>실습용 kubectl 없음, PATH의 다른 버전 사용</td><td>도구 확인 단계로 <code>~/.kca-lab/bin/kubectl</code> v1.35.8 받기, 또는 <code>KCA_KUBECTL=&lt;v1.35 kubectl 경로&gt;</code></td></tr>
+<tr><td>2단계·과제 helm upgrade timeout, Pod <code>Pending</code></td><td>Docker 메모리 부족(Kyverno Pod 최대 9개)</td><td><code>kubectl -n kyverno get pods</code>, <code>kubectl -n kyverno describe pod &lt;Pending Pod&gt;</code> Events, Docker 메모리 4GiB 이상·다른 kind 클러스터 정리</td></tr>
+<tr><td>3단계 <code>-&gt;</code> 뒤가 빔</td><td>holder Pod가 막 교체됨(이전 Pod 이름이 Lease에 남음)</td><td>약 12초(Lease 기간) 뒤 다시 실행</td></tr>
+<tr><td>4단계 <code>after</code>가 <code>before</code>와 같음</td><td>60초 안에 Lease 만료·재선출이 안 끝남</td><td>반복문만 다시 실행, <code>kubectl -n kyverno get pods -l app.kubernetes.io/component=reports-controller</code></td></tr>
+<tr><td>6·7단계 webhook 출력이 비거나 한 줄 모자람</td><td>webhook 구성 갱신 전</td><td>몇 초 뒤 <code>kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg ...</code>만 재실행</td></tr>
+<tr><td>8단계 <code>failed calling webhook</code></td><td>지운 Pod로 요청이 간 순간(엔드포인트 갱신 전)</td><td>몇 초 뒤 apply 재실행, 결과는 거부(denied)여야 정상</td></tr>
+<tr><td>기대 출력과 다름(created/unchanged, REVISION 번호, replica 수)</td><td>이전 실습 잔여 리소스·values</td><td><code>./reset.sh</code>(values 기본값 복구 포함) 후 0단계부터</td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+<tr><td>ClusterPolicy apply가 거부되거나 정책이 동작하지 않음</td><td>Kyverno v1.20 이상 설치(레거시 정책 미실행)</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code>, 모든 helm 명령 <code>--version 3.9.2</code></td></tr>
+</table><p class="note">출력의 Pod 이름·시각은 실행마다 다릅니다. 긴 줄은 ...로 줄였고, kyverno.io deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca08-guide-v1", TOTAL=17;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

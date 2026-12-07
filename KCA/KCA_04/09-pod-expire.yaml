@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch
+  namespace: kca04
+  labels:
+    lecture.kca/lab: kca04
+    expire: "true"
+spec:
+  containers:
+    - name: batch
+      image: nginx:1.27

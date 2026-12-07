@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca03-add-injected
+  labels:
+    lecture.kca/lab: kca03
+spec:
+  rules:
+    - name: add-injected
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca03
+      mutate:
+        patchStrategicMerge:
+          metadata:
+            labels:
+              injected: kyverno

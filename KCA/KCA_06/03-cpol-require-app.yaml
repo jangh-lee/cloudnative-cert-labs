@@ -1,0 +1,24 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca06-require-app
+  labels:
+    lecture.kca/lab: kca06
+spec:
+  background: false
+  rules:
+    - name: require-app
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca06
+      validate:
+        failureAction: Enforce
+        message: "kca06 Namespace의 Pod에는 app 라벨이 필요하다."
+        pattern:
+          metadata:
+            labels:
+              app: "?*"

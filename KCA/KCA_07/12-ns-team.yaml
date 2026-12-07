@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kca07-team-a
+  labels:
+    lecture.kca/lab: kca07
+    lecture.kca/gen: sa

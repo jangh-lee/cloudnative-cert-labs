@@ -1,0 +1,11 @@
+# 과제 KCA-D5-088 시작 상태(setup·reset이 적용), 실습 단계에서는 쓰지 않음
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kca21-limits
+  namespace: kca21
+  labels:
+    lecture.kca/lab: kca21
+data:
+  maxPods: "2"
+  allowedTeams: '["blue","green"]'

@@ -1,0 +1,60 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca14-mix
+  labels:
+    lecture.kca/lab: kca14
+spec:
+  background: true
+  rules:
+    - name: has-version
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca14
+      validate:
+        failureAction: Audit
+        message: "version 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              version: "?*"
+    - name: app-annot
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca14
+      validate:
+        failureAction: Audit
+        message: "app 라벨 = appname 주석"
+        pattern:
+          metadata:
+            labels:
+              app: "{{ request.object.metadata.annotations.appname }}"
+    - name: api-only
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca14
+      preconditions:
+        any:
+          - key: "{{ request.object.metadata.labels.app || '' }}"
+            operator: AnyIn
+            value:
+              - api
+      validate:
+        failureAction: Audit
+        message: "api Pod는 port 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              port: "?*"

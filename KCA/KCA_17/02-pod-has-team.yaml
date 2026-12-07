@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: has-team
+  namespace: kca17
+  labels:
+    lecture.kca/lab: kca17
+    app: sample
+    team: payments
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27

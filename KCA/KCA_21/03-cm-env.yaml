@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kca21-env
+  namespace: kca21
+  labels:
+    lecture.kca/lab: kca21
+data:
+  env: dev
+  allowed: '["dev","stage"]'

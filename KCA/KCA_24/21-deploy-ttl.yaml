@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ttl-bg
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    cleanup.kyverno.io/ttl: 40s
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: ttl-bg
+  template:
+    metadata:
+      labels:
+        lecture.kca/lab: kca24
+        app: ttl-bg
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ttl-orphan
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    cleanup.kyverno.io/ttl: 40s
+  annotations:
+    cleanup.kyverno.io/propagation-policy: Orphan
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: ttl-orphan
+  template:
+    metadata:
+      labels:
+        lecture.kca/lab: kca24
+        app: ttl-orphan
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

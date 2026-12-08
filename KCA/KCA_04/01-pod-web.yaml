@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: kca04
+  labels:
+    lecture.kca/lab: kca04
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27

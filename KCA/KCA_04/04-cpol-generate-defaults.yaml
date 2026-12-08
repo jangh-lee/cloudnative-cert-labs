@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca04-generate-defaults
+  labels:
+    lecture.kca/lab: kca04
+spec:
+  rules:
+    - name: defaults-configmap
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+              names:
+                - kca04-gen
+      generate:
+        apiVersion: v1
+        kind: ConfigMap
+        name: kca04-defaults
+        namespace: "{{request.object.metadata.name}}"
+        synchronize: false
+        data:
+          metadata:
+            labels:
+              lecture.kca/lab: kca04
+          data:
+            owner: platform

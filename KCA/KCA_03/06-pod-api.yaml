@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: kca03
+  labels:
+    lecture.kca/lab: kca03
+    team: platform
+spec:
+  containers:
+    - name: api
+      image: nginx:1.27

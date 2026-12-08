@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca19-images
+  labels:
+    lecture.kca/lab: kca19
+spec:
+  background: false
+  rules:
+    - name: show-images
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca19
+              names:
+                - img-demo
+      mutate:
+        patchStrategicMerge:
+          metadata:
+            annotations:
+              kca19.io/frontend: "registry={{ images.containers.frontend.registry }} path={{ images.containers.frontend.path }} name={{ images.containers.frontend.name }} tag={{ images.containers.frontend.tag }}"
+              kca19.io/helper: "registry={{ images.containers.helper.registry }} path={{ images.containers.helper.path }} name={{ images.containers.helper.name }} tag={{ images.containers.helper.tag }}"

@@ -6,12 +6,12 @@
 | 기준 | Kyverno v1.19.2 (chart 3.9.2) 단일, v1.20 이상은 ClusterPolicy 미실행 |
 | 클러스터 | kind `kca11` |
 | kubeconfig | `~/.kca-lab/kca11.kubeconfig` (`KCA_LAB_HOME`로 변경) |
-| 격리 | `~/.kube/config`·현재 context·helm repo 설정 미변경, 소유 표식 `kube-system/kca-lab-owner` + 로컬 id |
+| 격리 | `~/.kube/config`·현재 context·helm repo 설정 미변경, 소유 표식 `kube-system/kca-lab-owner`(lab·topic·cluster·id, topic이 다르면 setup·reset·teardown 중단) + 로컬 id |
 | 사용자 전환 | `--as=system:serviceaccount:kca11:deployer`, 실습 클러스터 안 실습 ServiceAccount만(`01-rbac.yaml`) |
 | 지원 | macOS(bash 3.2)·Linux, Docker 4GiB 이상 |
 | kubectl | v1.35.x 실습용 `~/.kca-lab/bin/kubectl` (node v1.35.8, 지원 1.34~1.36), 순서 `KCA_KUBECTL` → `~/.kca-lab/bin/kubectl` → PATH, 시스템 kubectl 미변경 |
 | 검증 | `qa/KCA_11_qa.md` |
-| 슬라이드 | 기준 덱 `revised/KCA_11` 25장: S12·S14~S18 (전후 장), S13·S19 (데모), S24 (과제) |
+| 슬라이드 | 기준 덱 `revised/KCA_11` 38장: S04·S05 (자료 받기·준비), S08·S11~S13·S16·S20·S22·S24 (실습 02~09), S36 (과제·정리) |
 
 ## kubectl v1.35
 
@@ -39,17 +39,17 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 
 | 단계 | 파일 | 결과 | 전후 비교 | 슬라이드 |
 |---|---|---|---|---|
-| 0 | 02·03 각각 (정책 없음) | web·db created, 삭제 | 적용 전 | S12 |
-| 1 | 01 RBAC | deployer `can-i create pods` yes | - | S12 |
-| 2 | 11 `match.any` → 02·03 | web·db 거부 | 적용 후 (0 ↔ 2) | S13·S14 |
-| 3 | 12 `match.all` → 02·03 | web 거부, db created | 적용 후 (2 ↔ 3) | S15 |
+| 0 | 02·03 각각 (정책 없음) | web·db created, 삭제 | 적용 전 | S08 |
+| 1 | 01 RBAC | deployer `can-i create pods` yes | - | S08 |
+| 2 | 11 `match.any` → 02·03 | web·db 거부 | 적용 후 (0 ↔ 2) | S11·S12 |
+| 3 | 12 `match.all` → 02·03 | web 거부, db created | 적용 후 (2 ↔ 3) | S13 |
 | 4 | Namespace 라벨 `env` 제거 → 02 | web created, 라벨 복구·삭제 | 적용 후 (3 ↔ 4) | S16 |
-| 5 | 04 (12 유지) | web-exempt 거부 | 적용 전 | S17 |
-| 6 | 13 exclude selector → 04 | web-exempt created | 적용 후 (5 ↔ 6) | S17 |
-| 7 | 02 `--as` deployer (13 유지) | 거부 | 적용 전 | S18 |
-| 8 | 14 exclude subjects → 02 관리자 / deployer | 관리자 거부, deployer created | 적용 후 (7 ↔ 8) | S18 |
-| 9 | 15 subjects + `background: true` | 정책 생성 거부 | - | S19 |
-| 과제 | `exams/items/KCA-D4-017.solution.yaml` → 02·03·04·05 | web·db 거부, web-exempt·cache created | - | S24 |
+| 5 | 04 (12 유지) | web-exempt 거부 | 적용 전 | S20 |
+| 6 | 13 exclude selector → 04 | web-exempt created | 적용 후 (5 ↔ 6) | S20 |
+| 7 | 02 `--as` deployer (13 유지) | 거부 | 적용 전 | S22 |
+| 8 | 14 exclude subjects → 02 관리자 / deployer | 관리자 거부, deployer created | 적용 후 (7 ↔ 8) | S22 |
+| 9 | 15 subjects + `background: true` | 정책 생성 거부 | - | S24 |
+| 과제 | `exams/items/KCA-D4-017.solution.yaml` → 02·03·04·05 | web·db 거부, web-exempt·cache created | - | S36 |
 
 ## 과제 판정
 

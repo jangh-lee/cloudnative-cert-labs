@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployer
+  namespace: kca12
+  labels:
+    lecture.kca/lab: kca12
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pods
+  namespace: kca12
+  labels:
+    lecture.kca/lab: kca12
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "create", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: deployer-pods
+  namespace: kca12
+  labels:
+    lecture.kca/lab: kca12
+subjects:
+  - kind: ServiceAccount
+    name: deployer
+    namespace: kca12
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pods

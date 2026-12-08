@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d-zero
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    tmp: "true"
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: d-zero
+  template:
+    metadata:
+      labels:
+        lecture.kca/lab: kca24
+        app: d-zero
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d-keep
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    tmp: "true"
+    keep: "yes"
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: d-keep
+  template:
+    metadata:
+      labels:
+        lecture.kca/lab: kca24
+        app: d-keep
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d-run
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    tmp: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: d-run
+  template:
+    metadata:
+      labels:
+        lecture.kca/lab: kca24
+        app: d-run
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d-plain
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: d-plain
+  template:
+    metadata:
+      labels:
+        lecture.kca/lab: kca24
+        app: d-plain
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d-other
+  namespace: kca24-other
+  labels:
+    lecture.kca/lab: kca24
+    tmp: "true"
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: d-other
+  template:
+    metadata:
+      labels:
+        lecture.kca/lab: kca24
+        app: d-other
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

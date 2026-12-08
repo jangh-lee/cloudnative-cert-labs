@@ -1,0 +1,16 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: kca27-cm-admin
+policies:
+  - 12-cpol-cm-guard.yaml
+resources:
+  - 13-cm.yaml
+userinfo: 14-userinfo-admin.yaml
+results:
+  - policy: kca27-cm-guard
+    rule: admin-only
+    resources:
+      - kca27/app-cfg
+    kind: ConfigMap
+    result: fail

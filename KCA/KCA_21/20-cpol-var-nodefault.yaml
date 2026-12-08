@@ -1,0 +1,30 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca21-ctx
+  labels:
+    lecture.kca/lab: kca21
+spec:
+  background: false
+  rules:
+    - name: env-variable
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca21
+      context:
+        - name: env
+          variable:
+            jmesPath: request.object.metadata.labels.env
+      validate:
+        failureAction: Enforce
+        message: "env={{ env }}"
+        deny:
+          conditions:
+            any:
+              - key: "{{ env }}"
+                operator: NotEquals
+                value: dev

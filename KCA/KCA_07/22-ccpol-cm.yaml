@@ -1,0 +1,18 @@
+apiVersion: kyverno.io/v2
+kind: ClusterCleanupPolicy
+metadata:
+  name: kca07-clean-tmp
+  labels:
+    lecture.kca/lab: kca07
+spec:
+  schedule: "*/1 * * * *"
+  match:
+    any:
+      - resources:
+          kinds:
+            - ConfigMap
+          namespaces:
+            - kca07
+          selector:
+            matchLabels:
+              lecture.kca/tmp: "true"

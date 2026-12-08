@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca13-scan
+  labels:
+    lecture.kca/lab: kca13
+spec:
+  admission: false
+  background: false
+  rules:
+    - name: need-team
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca13-prod
+      validate:
+        failureAction: Enforce
+        message: "team 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              team: "?*"

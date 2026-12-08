@@ -1,0 +1,30 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca21-ctx
+  labels:
+    lecture.kca/lab: kca21
+spec:
+  background: false
+  rules:
+    - name: image-user
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca21
+      context:
+        - name: imageData
+          imageRegistry:
+            reference: "{{ request.object.spec.containers[0].image }}"
+      validate:
+        failureAction: Enforce
+        message: "user= image={{ request.object.spec.containers[0].image }}"
+        deny:
+          conditions:
+            any:
+              - key: "{{ imageData.configData.config.User || '' }}"
+                operator: Equals
+                value: ""

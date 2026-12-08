@@ -1,0 +1,26 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca20-show-request
+  labels:
+    lecture.kca/lab: kca20
+spec:
+  background: false
+  rules:
+    - name: show-request
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca20
+      preconditions:
+        all:
+          - key: "{{ request.object.metadata.labels.show || '' }}"
+            operator: Equals
+            value: "yes"
+      validate:
+        failureAction: Enforce
+        message: "op={{ request.operation }} ns={{ request.namespace }} user={{ request.userInfo.username }} sa={{ serviceAccountName }} old={{ request.oldObject.metadata.labels.tier || '-' }} new={{ request.object.metadata.labels.tier || '-' }}"
+        deny: {}

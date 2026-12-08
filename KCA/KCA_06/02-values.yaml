@@ -1,0 +1,8 @@
+# 01 + 서브차트 kyverno-api(policies.kyverno.io CRD)에도 같은 라벨
+crds:
+  install: true
+  customLabels:
+    lecture.kca/lab: kca06
+kyverno-api:
+  labels:
+    lecture.kca/lab: kca06

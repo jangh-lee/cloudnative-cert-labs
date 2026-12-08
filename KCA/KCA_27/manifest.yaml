@@ -1,0 +1,42 @@
+lesson: KCA_27
+verified: {level: L3, date: "2026-12-02", host: "macOS arm64", result: "L3 fail 0(클러스터 없음): setup·env.sh·guide_walk 11단계(5단계 0/0 rc=0 재현)·verify 풀이 104·답안 95·zip 안 84(과제 SKIP)·reset·teardown, 로그 qa/KCA_27_L3_*.log, 가이드 출력 = guide_walk 수집본. L1: bash -n 6개·zsh -n env.sh·YAML 24개+풀이·steps.json = verify·과제 명령·정답 상태 = 문항 원문·오답 4종·변조 3종 FAIL·STOP 3종, UI 17/17, Codex 1회(일치 7·지적 7 반영)"}
+clusters: []
+tools: {kyverno-cli: "v1.19.2 (release tarball, checksums.txt sha256, Git commit e63308f)"}
+charts: []
+images: []
+podSubmit: "없음(kyverno test 로컬 파일만, 클러스터 미사용)"
+kubeconfig: "사용 안 함"
+files:
+  - {path: 10-cpol-owner.yaml, sha256: 9e3c6b8977ee5f697250754f0ed99f0788083a6c4e7457104284688ec56313f4}
+  - {path: 11-pods.yaml, sha256: 581b34458e38e8831da6b95e71a3089dd868f2abcb4f5eb71546cf45569f45df}
+  - {path: 12-cpol-cm-guard.yaml, sha256: 41806250806acf0b608df2742bec02ee143b508a7cdc591ac149123f83a50e61}
+  - {path: 13-cm.yaml, sha256: edb8147ab522d5e7aaf3716cc88c8780b5ddebfc75453f5114c288b5985835e8}
+  - {path: 14-userinfo-admin.yaml, sha256: 17f81e3c54cfe104f22643d08e439a4583dadc3bd52520d7fc304dde34aa0565}
+  - {path: 15-cpol-cc.yaml, sha256: 3b62d34ca3de94f3e3c2fb7e4f4189f51a892719ba8e81fba7e1d9f26cf6581f}
+  - {path: 16-values.yaml, sha256: 5e5bd26662544df540e08fdb178707c0a2f0939e96f7a81af8290e56ed54c5a4}
+  - {path: 17-app1-patched.yaml, sha256: 4cad65923b4e99e6f6fe6d0b10f0a001e952003ac3202570c9ba369a21cdfe7c}
+  - {path: 18-cpol-gen.yaml, sha256: c3ee7f7a65ef9db45c141cb1360a3d3053d45ec09a1036868a73dabb36f1c682}
+  - {path: 19-ns.yaml, sha256: a1700ffc731a1b32efd143ab7d1f7e62d641e88ac4a493583ac13dbb5f689bd7}
+  - {path: 20-src-cm.yaml, sha256: 4ffee2f7bd0b4d6e49a49279f4a22b3af989ef228df71c867b1e17164934e82e}
+  - {path: 21-gen-cm.yaml, sha256: 8f13e7a685db90e549c2b16dcd148d3b5ea35a8857d315626bdf2138bd7c6a72}
+  - {path: 22-cpol-lb.yaml, sha256: 075162f6431cc4045a1cec1989dc2abdf7f8f71e2e059c020e980ce4ba6890c2}
+  - {path: 23-svc.yaml, sha256: 752da9d3ebe72694a2be3aa35d4996fde8e497858ad7fff0854af5ae793db7a7}
+  - {path: 30-test-owner.yaml, sha256: 70fe4613c17e7ffe31dc45a986ed620e179ee11d55bce800cbc798abb92fcf10}
+  - {path: 31-test-deny-skip.yaml, sha256: 0e800eab0b125e47a49cdc6bc1a4da64b87e52b214b771103a4e9bf7dcb3db76}
+  - {path: 32-test-regress.yaml, sha256: 86123dd567d575c4cfe4c791ca1a4dad4a97ca9f3d649c772de9b9c3fdc365db}
+  - {path: 33-test-cm.yaml, sha256: b0ee6b2356bcf19690fe488388f6dd92ee99a79ac6f9c6eb7d558a7690256e2a}
+  - {path: 34-test-cm-admin.yaml, sha256: 5b9a6070b1dbfe37d109e8d2f6e751531b8652435f1d706386521cff6ee799d3}
+  - {path: 35-test-mutate.yaml, sha256: 238ab662f197be6a6a13414a257f81db79091de85947800564143573adde6fb0}
+  - {path: 36-test-mutate-novars.yaml, sha256: 2054d001d5046546fcbeb05fdfd2ef52dafb452e0b9e23a75de8710fd1474cee}
+  - {path: 37-test-gen.yaml, sha256: 2cf861c1688199f32e35de44e477bdd905359733ddec9680c50137cedb820258}
+  - {path: 38-test-lb.yaml, sha256: c977bc145122998d529f56c2e4063145b8df74ddfcfceb355128bbdf75c74042}
+  - {path: 39-test-lb-noapi.yaml, sha256: db2798cae6e819aa1cc517863b66a68557596038e8ffdcb3be65ffb336049dba}
+  - {path: README.md, sha256: 66ee2abc33b76bb4ec940c36da66145f64e2e2f7b691bf451fa00a2de4273baf}
+  - {path: env.sh, sha256: 6d6fd696c92e268bfe196afb8b676cd10d8b4c8a2107fb11ec8e8ec83a62cd5b}
+  - {path: guide.html, sha256: f3571887fc984e8c2408c540557dca7f7ce86b508ffa78cf2dd9e1c2f95462f2}
+  - {path: lib.sh, sha256: dd9ed51a4c9ebc6321b6d63e4e1092a3609702753df892b58c731e4b56e87fff}
+  - {path: reset.sh, sha256: 16b1999e258feb796cfc05bcf64adcb999ee646745c02b123c52727535c9066c}
+  - {path: setup.sh, sha256: 28771062c2a1dbc2b3bb255530c235e78a04e313adb4137926b1b53158f37f60}
+  - {path: teardown.sh, sha256: 4c27edd6ac6959a4d785e29480e006391ed7af71668d0ef385fdd4d351f30b48}
+  - {path: verify.sh, sha256: 021481dea44d857caf3784cc98491ed17c02d11e31eb6081e915fba8cd465154}
+sources: [D227, D191, D236, D234, D235, D238, D229, D148, D233]

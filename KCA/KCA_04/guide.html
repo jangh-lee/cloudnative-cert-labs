@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 04 실습 · Kyverno 컨트롤러</title>
+<script>try{var t=localStorage.getItem("kca04-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 04 실습 · Kyverno 컨트롤러</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 · 컨트롤러 4개</span><ol><li><a href="#step-6" data-page="step-6" data-k="lab-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 컨트롤러 Deployment 4개</a></li><li><a href="#step-7" data-page="step-7" data-k="lab-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> webhook 요청을 받는 Deployment</a></li><li><a href="#step-8" data-page="step-8" data-k="lab-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> 정책 없이 web Pod 만들기</a></li><li><a href="#step-9" data-page="step-9" data-k="lab-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> Audit 정책 → 기존 Pod 보고 (reports)</a></li><li><a href="#step-10" data-page="step-10" data-k="lab-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> 새 Pod 제출 (admission)</a></li><li><a href="#step-11" data-page="step-11" data-k="lab-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> generate 정책 (background)</a></li><li><a href="#step-12" data-page="step-12" data-k="lab-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> 권한 없이 CleanupPolicy</a></li><li><a href="#step-13" data-page="step-13" data-k="lab-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> 권한 추가 → 예약 삭제 (cleanup)</a></li><li><a href="#step-14" data-page="step-14" data-k="lab-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> 컨트롤러 이미지 참조 (05강 준비)</a></li><li><a href="#step-15" data-page="step-15" data-k="lab-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D1-036</a></li><li><a href="#step-16" data-page="step-16" data-k="lab-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-17" data-page="step-17" data-k="lab-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>admission·background·cleanup·reports 컨트롤러 Deployment 4개를 확인하고, 정책 유형별로 어느 컨트롤러가 일했는지 이벤트·로그·상태 출력으로 구분</td></tr>
+<tr><td>범위</td><td>validate(Audit) → admission·reports, generate → background, CleanupPolicy → cleanup, 컨트롤러 이미지 참조(05강 준비), 단계 0~8 + 과제, 클러스터 <code>kca04</code>. background scan 상세 12강, PolicyReport 14강, generate 18강, Cleanup 24강, HA 08강</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정</td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+ · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 3분, 실습 약 12분(7단계·과제 예약 삭제 대기 최대 2분씩)</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart·nginx 이미지 다운로드 필요</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context 변경 없음, ClusterRole은 이 클러스터 안에만 생성</td></tr>
+<tr><td>커리큘럼</td><td>KCA_Curriculum.pdf fff366a0 (2024-11-28)</td></tr>
+<tr><td>검증</td><td>2026-11-28 L3: 준비·0~8단계·과제(제공 풀이) 명령·출력 실행 확인, 자료 받기 출력은 예시, kubectl 설치 출력은 2026-11-28 KCA_00 L3</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2></header><p class="eff">공개 저장소 릴리스의 KCA_04_lab.zip을 받아 풀면 실습 폴더 KCA_04이 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_04_lab.zip
+shasum -a 256 KCA_04_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_04_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_04_lab.zip
+cd KCA_04 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_04_lab.zip
+   creating: KCA_04/
+  inflating: KCA_04/00-namespace.yaml
+  ...
+00-namespace.yaml
+01-pod-web.yaml
+02-cpol-require-team.yaml
+03-pod-api.yaml
+04-cpol-generate-defaults.yaml
+05-namespace-gen.yaml
+06-clusterrole-cleanup.yaml
+07-configmap-temp.yaml
+08-cleanpol-temp.yaml
+09-pod-expire.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 다음 단계 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_04 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_04&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-pod-web.yaml
+02-cpol-require-team.yaml
+03-pod-api.yaml
+04-cpol-generate-defaults.yaml
+05-namespace-gen.yaml
+06-clusterrole-cleanup.yaml
+07-configmap-temp.yaml
+08-cleanpol-temp.yaml
+09-pod-expire.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.FIvRo9: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2></header><p class="eff">setup.sh가 kind 클러스터 kca04과 Kyverno v1.19.2(chart 3.9.2)를 설치한다(v1.20 이상은 이 실습 정책 미실행).</p><div class="grp"><div class="cn">클러스터·Kyverno 설치</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca04
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace kca04
+준비 완료: kca04 (Kyverno v1.19.2)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca04.kubeconfig  context=kind-kca04  kubectl=v1.35.8  dir=.../KCA_04</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="lab-0" data-title="컨트롤러 Deployment 4개"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">0</span> 컨트롤러 Deployment 4개 </h2><span class="sl">슬라이드 S11</span></header><p class="eff">Kyverno v1.19.2는 admission·background·cleanup·reports 컨트롤러를 Deployment 4개로 나눠 실행한다.</p><div class="grp"><div class="cn">Deployment 목록</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+kyverno-admission-controller    1/1     1            1           17m
+kyverno-background-controller   1/1     1            1           17m
+kyverno-cleanup-controller      1/1     1            1           17m
+kyverno-reports-controller      1/1     1            1           17m</pre></div><div class="grp"><div class="cn">컴포넌트 라벨·ServiceAccount</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy -o custom-columns=&#x27;NAME:.metadata.name,COMPONENT:.metadata.labels.app\.kubernetes\.io/component,SA:.spec.template.spec.serviceAccountName&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">NAME                            COMPONENT               SA
+kyverno-admission-controller    admission-controller    kyverno-admission-controller
+kyverno-background-controller   background-controller   kyverno-background-controller
+kyverno-cleanup-controller      cleanup-controller      kyverno-cleanup-controller
+kyverno-reports-controller      reports-controller      kyverno-reports-controller</pre></div><p class="stuck">막힐 때: 1/1이 아니면 1~2분 뒤 재조회, 계속이면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="lab-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="lab-1" data-title="webhook 요청을 받는 Deployment"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">1</span> webhook 요청을 받는 Deployment </h2><span class="sl">슬라이드 S12</span></header><p class="eff">리소스 webhook은 kyverno-svc(admission controller)로, CleanupPolicy webhook은 cleanup controller로 간다.</p><div class="grp"><div class="cn">webhook 구성 → Service</div><div class="cmd"><pre><code>kubectl get validatingwebhookconfiguration kyverno-resource-validating-webhook-cfg kyverno-cleanup-validating-webhook-cfg -o custom-columns=&#x27;WEBHOOKCONFIG:.metadata.name,SERVICE:.webhooks[0].clientConfig.service.name&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">WEBHOOKCONFIG                             SERVICE
+kyverno-resource-validating-webhook-cfg   kyverno-svc
+kyverno-cleanup-validating-webhook-cfg    kyverno-cleanup-controller</pre></div><div class="grp"><div class="cn">Service → 컴포넌트</div><div class="cmd"><pre><code>kubectl -n kyverno get svc kyverno-svc kyverno-cleanup-controller -o custom-columns=&#x27;SERVICE:.metadata.name,SELECTOR:.spec.selector.app\.kubernetes\.io/component&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">SERVICE                      SELECTOR
+kyverno-svc                  admission-controller
+kyverno-cleanup-controller   cleanup-controller</pre></div><p class="stuck">막힐 때: NotFound면 ./setup.sh 재실행(webhook 대기 포함)</p><label class="chk"><input type="checkbox" data-k="lab-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="lab-2" data-title="정책 없이 web Pod 만들기"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">2</span> 정책 없이 web Pod 만들기 <span class="bd bd-before">적용 전</span><span class="bdt">정책 없음 · 3단계의 비교 기준</span></h2><span class="sl">슬라이드 S15</span></header><p class="eff">정책이 없을 때 만든 web Pod에는 보고서가 없다.</p><div class="grp has-y"><div class="gl"><div class="cn">Pod 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 01-pod-web.yaml
+kubectl -n kca04 wait --for=condition=Ready pod/web --timeout=120s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/web created
+pod/web condition met</pre></div><div class="gy"><details class="yp" open data-file="01-pod-web.yaml" data-sha="84079c8062835815b732c6e202c6d31bcd522763939f44bed6826805231d29d7"><summary>YAML 보기 · 01-pod-web.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> web</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca04</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="hl hl-bad" data-n="← team 라벨 없음, 정책 전에 생성">    <span class="yk">app</span>:<span class="ys"> web</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">보고서 조회</div><div class="cmd"><pre><code>kubectl -n kca04 get polr</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">No resources found in kca04 namespace.</pre></div><p class="stuck">막힐 때: Ready 시간 초과면 이미지 받기 대기, 같은 명령 재실행</p><label class="chk"><input type="checkbox" data-k="lab-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="lab-3" data-title="Audit 정책 → 기존 Pod 보고 (reports)"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">3</span> Audit 정책 → 기존 Pod 보고 (reports) <span class="bd bd-after">적용 후</span><span class="bdt">Audit 정책</span></h2><span class="sl">슬라이드 S16</span></header><p class="eff">정책보다 먼저 있던 web Pod는 reports controller의 background scan이 검사해 보고서 FAIL 1로 남긴다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (2단계) · 보고서 없음<br><code>No resources found in kca04 namespace.</code></td><td>Audit 정책 후 · web FAIL 1<br><code>web kyverno-scan</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">Audit 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 02-cpol-require-team.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca04-require-team --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca04-require-team created
+clusterpolicy.kyverno.io/kca04-require-team condition met</pre></div><div class="gy"><details class="yp" open data-file="02-cpol-require-team.yaml" data-sha="73bf69088c0783529161eaf437ea8e6103e176a2043fbcfc74db92948b7a8b09"><summary>YAML 보기 · 02-cpol-require-team.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca04-require-team</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="yk">spec</span>:
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> team-label</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca04
+      <span class="yk">validate</span>:
+<span class="hl hl-key" data-n="← 핵심: 거부 없이 보고">        <span class="yk">failureAction</span>:<span class="ys"> Audit</span></span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← team 라벨 필요">              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">보고서·위반 이벤트를 남긴 컴포넌트</div><div class="cmd"><pre><code>sleep 20; kubectl -n kca04 get polr
+kubectl -n kca04 get events --field-selector reason=PolicyViolation -o custom-columns=&#x27;POD:.involvedObject.name,COMPONENT:.reportingComponent&#x27; --no-headers | sort -u</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">NAME                                   KIND   NAME   PASS   FAIL   WARN   ERROR   SKIP   AGE
+f53de212-3f57-47ec-bc8a-e4a06eb5b58b   Pod    web    0      1      0      0       0      8s
+web   kyverno-scan</pre></div><p class="stuck">막힐 때: No resources found면 10초 뒤 재조회(보고서는 비동기)</p><label class="chk"><input type="checkbox" data-k="lab-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="lab-4" data-title="새 Pod 제출 (admission)"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">4</span> 새 Pod 제출 (admission) <span class="bd bd-after">적용 후</span><span class="bdt">Audit 정책</span></h2><span class="sl">슬라이드 S18</span></header><p class="eff">정책 뒤에 제출한 api Pod는 admission controller가 요청 시점에 판정하고, Audit라 생성은 허용한다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>기존 Pod (3단계) · background scan<br><code>web kyverno-scan</code></td><td>새 Pod · admission<br><code>api kyverno-admission</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">새 Pod 제출·위반 이벤트를 남긴 컴포넌트</div><div class="cmd"><pre><code>kubectl apply -f 03-pod-api.yaml
+sleep 5; kubectl -n kca04 get events --field-selector reason=PolicyViolation -o custom-columns=&#x27;POD:.involvedObject.name,COMPONENT:.reportingComponent&#x27; --no-headers | sort -u</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/api created
+api   kyverno-admission
+web   kyverno-scan</pre></div><div class="gy"><details class="yp" open data-file="03-pod-api.yaml" data-sha="bb96284cd86c169b9ab2ed5c50bdb96ac39487d3e58943d7d268d1b4f159e09c"><summary>YAML 보기 · 03-pod-api.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> api</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca04</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="hl hl-bad" data-n="← team 라벨 없음, 정책 뒤에 제출">    <span class="yk">app</span>:<span class="ys"> api</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> api</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: api 줄이 없으면 5초 뒤 재조회</p><label class="chk"><input type="checkbox" data-k="lab-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="lab-5" data-title="generate 정책 (background)"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">5</span> generate 정책 (background) <span class="bd bd-after">적용 후</span><span class="bdt">generate 정책</span></h2><span class="sl">슬라이드 S20·S21</span></header><p class="eff">generate 규칙은 admission controller가 만든 UpdateRequest를 background controller가 처리해 ConfigMap을 만든다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 전 Namespace kca04<br><code>kube-root-ca.crt</code></td><td>정책 후 Namespace kca04-gen<br><code>kca04-defaults</code></td></tr></table><div class="grp"><div class="cn">정책 전에 만든 Namespace의 ConfigMap</div><div class="cmd"><pre><code>kubectl -n kca04 get configmap</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">NAME               DATA   AGE
+kube-root-ca.crt   1      34s</pre></div><div class="grp has-y"><div class="gl"><div class="cn">generate 정책 생성·트리거 Namespace 생성</div><div class="cmd"><pre><code>kubectl apply -f 04-cpol-generate-defaults.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca04-generate-defaults --timeout=60s
+kubectl apply -f 05-namespace-gen.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca04-generate-defaults created
+clusterpolicy.kyverno.io/kca04-generate-defaults condition met
+namespace/kca04-gen created</pre></div><div class="gy"><details class="yp" open data-file="04-cpol-generate-defaults.yaml" data-sha="6b5a9b46fc26cc16f732c7d3e9bbe24aa06778a5cb6ff96d9973ac4a6238f0e2"><summary>YAML 보기 · 04-cpol-generate-defaults.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca04-generate-defaults</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="yk">spec</span>:
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> defaults-configmap</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Namespace
+              <span class="yk">names</span>:
+<span class="hl hl-key" data-n="← 트리거 Namespace 이름">                - kca04-gen</span>
+<span class="hl hl-key" data-n="← 핵심: background controller가 처리">      <span class="yk">generate</span>:</span>
+        <span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+        <span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+        <span class="yk">name</span>:<span class="ys"> kca04-defaults</span>
+        <span class="yk">namespace</span>:<span class="ys"> &quot;{{request.object.metadata.name}}&quot;</span>
+        <span class="yk">synchronize</span>:<span class="ys"> false</span>
+        <span class="yk">data</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+          <span class="yk">data</span>:
+            <span class="yk">owner</span>:<span class="ys"> platform</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="05-namespace-gen.yaml" data-sha="2aba30f3c4a1eb5e63baee2817146bedab23a16a1f09fa33b70fd8fe07d99bc6"><summary>YAML 보기 · 05-namespace-gen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Namespace</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← generate 트리거">  <span class="yk">name</span>:<span class="ys"> kca04-gen</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">생성된 ConfigMap·라벨</div><div class="cmd"><pre><code>sleep 5; kubectl -n kca04-gen get configmap
+kubectl -n kca04-gen get configmap kca04-defaults -o jsonpath=&#x27;{.metadata.labels.app\.kubernetes\.io/managed-by} {.metadata.labels.generate\.kyverno\.io/policy-name} {.data.owner}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">NAME               DATA   AGE
+kca04-defaults     1      5s
+kube-root-ca.crt   1      6s
+kyverno kca04-generate-defaults platform</pre></div><div class="grp"><div class="cn">background controller 로그</div><div class="cmd"><pre><code>kubectl -n kyverno logs deploy/kyverno-background-controller --since=5m | tr -d &#x27;\033&#x27; | sed -E &#x27;s/\[[0-9;]*m//g&#x27; | grep &#x27;policy=kca04-generate-defaults&#x27; | sed -E &#x27;s/.*T([0-9:]+)Z .* &gt; (.*) logger=background .*/\1 · \2/&#x27; | tail -n 2</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">17:30:42 · start processing UR
+17:30:43 · created generate target resource</pre></div><p class="stuck">막힐 때: kca04-defaults가 없으면 5초 뒤 재조회, 04 정책 Ready 확인</p><label class="chk"><input type="checkbox" data-k="lab-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="lab-6" data-title="권한 없이 CleanupPolicy"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">6</span> 권한 없이 CleanupPolicy <span class="bd bd-before">적용 전</span><span class="bdt">권한 없음 · 7단계의 비교 기준</span></h2><span class="sl">슬라이드 S23</span></header><p class="eff">cleanup controller가 ConfigMap 삭제 권한이 없으면 자기 webhook에서 CleanupPolicy를 거부한다.</p><div class="grp has-y"><div class="gl"><div class="cn">삭제 대상 ConfigMap·CleanupPolicy 생성</div><div class="cmd"><pre><code>kubectl apply -f 07-configmap-temp.yaml
+kubectl apply -f 08-cleanpol-temp.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">configmap/temp created
+Error from server: error when creating &quot;08-cleanpol-temp.yaml&quot;: admission webhook &quot;kyverno-cleanup-controller.kyverno.svc&quot; denied the request: cleanup controller &quot;system:serviceaccount:kyverno:kyverno-cleanup-controller&quot; has no permission to delete kind ConfigMap</pre></div><div class="gy"><details class="yp" open data-file="07-configmap-temp.yaml" data-sha="2c75016cc8481df984c60dd56680b779cb25df6068fb7f2bbd8bb59ec3185a4f"><summary>YAML 보기 · 07-configmap-temp.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> temp</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca04</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="hl hl-key" data-n="← 삭제 대상 표시">    <span class="yk">kca04-cleanup</span>:<span class="ys"> &quot;yes&quot;</span></span>
+<span class="yk">data</span>:
+  <span class="yk">note</span>:<span class="ys"> cleanup target</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="08-cleanpol-temp.yaml" data-sha="251075383003f925e5bed567c1684e20c46842513881bee92ebdd75f386a275a"><summary>YAML 보기 · 08-cleanpol-temp.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> CleanupPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca04-cleanup-temp</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca04</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="yk">spec</span>:
+<span class="hl hl-key" data-n="← 핵심: 매분 실행">  <span class="yk">schedule</span>:<span class="ys"> &quot;*/1 * * * *&quot;</span></span>
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - ConfigMap
+          <span class="yk">selector</span>:
+            <span class="yk">matchLabels</span>:
+<span class="hl hl-key" data-n="← 이 라벨만 삭제">              <span class="yk">kca04-cleanup</span>:<span class="ys"> &quot;yes&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: created가 나오면 이전 실습의 ClusterRole이 남은 상태, ./reset.sh 후 다시</p><label class="chk"><input type="checkbox" data-k="lab-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="lab-7" data-title="권한 추가 → 예약 삭제 (cleanup)"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">7</span> 권한 추가 → 예약 삭제 (cleanup) <span class="bd bd-after">적용 후</span><span class="bdt">cleanup 권한</span></h2><span class="sl">슬라이드 S24</span></header><p class="eff">cleanup controller에 ConfigMap 삭제 권한을 더하면 CleanupPolicy가 만들어지고, 다음 분 실행 때 temp가 삭제된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>권한 없음 (6단계) · 거부<br><code>has no permission to delete kind ConfigMap</code></td><td>권한 추가 · 생성·삭제<br><code>cleanuppolicy.kyverno.io/kca04-cleanup-temp created</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">집계 ClusterRole 추가·CleanupPolicy 다시 생성</div><div class="cmd"><pre><code>kubectl apply -f 06-clusterrole-cleanup.yaml
+sleep 5; kubectl apply -f 08-cleanpol-temp.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterrole.rbac.authorization.k8s.io/kca04-cleanup-configmaps created
+cleanuppolicy.kyverno.io/kca04-cleanup-temp created</pre></div><div class="gy"><details class="yp" open data-file="06-clusterrole-cleanup.yaml" data-sha="c7b8c031401258582d5447746ac6876de63b808e6ea489d0a33d97602dab3c73"><summary>YAML 보기 · 06-clusterrole-cleanup.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> rbac.authorization.k8s.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterRole</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca04-cleanup-configmaps</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="hl hl-good" data-n="← 해결: cleanup controller 권한에 합쳐짐">    <span class="yk">rbac.kyverno.io/aggregate-to-cleanup-controller</span>:<span class="ys"> &quot;true&quot;</span></span>
+<span class="yk">rules</span>:
+  - <span class="yk">apiGroups</span>:<span class="ys"> [&quot;&quot;]</span>
+    <span class="yk">resources</span>:<span class="ys"> [&quot;configmaps&quot;]</span>
+<span class="hl hl-good" data-n="← ConfigMap 삭제 권한">    <span class="yk">verbs</span>:<span class="ys"> [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;, &quot;delete&quot;]</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="08-cleanpol-temp.yaml" data-sha="251075383003f925e5bed567c1684e20c46842513881bee92ebdd75f386a275a"><summary>YAML 보기 · 08-cleanpol-temp.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> CleanupPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca04-cleanup-temp</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca04</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="yk">spec</span>:
+<span class="hl hl-key" data-n="← 핵심: 매분 실행">  <span class="yk">schedule</span>:<span class="ys"> &quot;*/1 * * * *&quot;</span></span>
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - ConfigMap
+          <span class="yk">selector</span>:
+            <span class="yk">matchLabels</span>:
+<span class="hl hl-key" data-n="← 이 라벨만 삭제">              <span class="yk">kca04-cleanup</span>:<span class="ys"> &quot;yes&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">삭제 대기(최대 90초)·마지막 실행 시각</div><div class="cmd"><pre><code>kubectl -n kca04 wait --for=delete configmap/temp --timeout=90s
+kubectl -n kca04 get cleanpol kca04-cleanup-temp -o jsonpath=&#x27;{.status.lastExecutionTime}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">configmap/temp condition met
+2026-11-28T17:31:00Z</pre></div><p class="stuck">막힐 때: denied면 5초 뒤 08 다시 apply(권한 집계 반영 대기)</p><label class="chk"><input type="checkbox" data-k="lab-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="lab-8" data-title="컨트롤러 이미지 참조 (05강 준비)"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">8</span> 컨트롤러 이미지 참조 (05강 준비) </h2><span class="sl">슬라이드 S25</span></header><p class="eff">네 컨트롤러는 같은 레지스트리·같은 tag v1.19.2의 다른 저장소 이미지를 쓰고, 참조에 digest는 없다.</p><div class="grp"><div class="cn">Deployment별 이미지 참조</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy -o custom-columns=&#x27;NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">NAME                            IMAGE
+kyverno-admission-controller    reg.kyverno.io/kyverno/kyverno:v1.19.2
+kyverno-background-controller   reg.kyverno.io/kyverno/background-controller:v1.19.2
+kyverno-cleanup-controller      reg.kyverno.io/kyverno/cleanup-controller:v1.19.2
+kyverno-reports-controller      reg.kyverno.io/kyverno/reports-controller:v1.19.2</pre></div><p class="stuck">막힐 때: v1.19.2가 아니면 ./teardown.sh 후 ./setup.sh</p><label class="chk"><input type="checkbox" data-k="lab-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="lab-과제" data-title="실습 과제 KCA-D1-036"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D1-036 <span class="bd bd-after">적용 후</span><span class="bdt">cleanup 권한</span></h2><span class="sl">슬라이드 S28</span></header><p class="eff">my-cleanup-expired.yaml 하나에 권한과 CleanupPolicy를 써서 expire 라벨 Pod만 매분 지운다.</p><table class="req"><tr><th>ClusterRole</th><td><code>kca04-cleanup-pods, 라벨 lecture.kca/lab: kca04 + rbac.kyverno.io/aggregate-to-cleanup-controller: &quot;true&quot;, pods get·list·watch·delete</code></td></tr><tr><th>CleanupPolicy</th><td><code>kca04-cleanup-expired (kyverno.io/v2, Namespace kca04), 라벨 lecture.kca/lab: kca04</code></td></tr><tr><th>schedule</th><td><code>*/1 * * * *</code></td></tr><tr><th>대상</th><td><code>kinds Pod, selector expire: &quot;true&quot;</code></td></tr><tr><th>결과</th><td><code>batch만 삭제, web·api 유지</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">삭제 대상 Pod 생성</div><div class="cmd"><pre><code>kubectl apply -f 09-pod-expire.yaml
+kubectl -n kca04 wait --for=condition=Ready pod/batch --timeout=120s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/batch created
+pod/batch condition met</pre></div><div class="gy"><details class="yp" open data-file="09-pod-expire.yaml" data-sha="7a94d48b28da15588683029bf04e7bb612aa848679ccc1a5baecbe001b561e2b"><summary>YAML 보기 · 09-pod-expire.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> batch</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca04</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca04</span>
+<span class="hl hl-key" data-n="← 과제 삭제 대상">    <span class="yk">expire</span>:<span class="ys"> &quot;true&quot;</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> batch</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">내 파일 적용 (denied면 5초 뒤 다시)</div><div class="cmd"><pre><code>kubectl apply -f my-cleanup-expired.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterrole.rbac.authorization.k8s.io/kca04-cleanup-pods created
+cleanuppolicy.kyverno.io/kca04-cleanup-expired created</pre></div><div class="grp"><div class="cn">삭제 대기·다른 Pod 확인</div><div class="cmd"><pre><code>kubectl -n kca04 wait --for=delete pod/batch --timeout=120s
+kubectl -n kca04 get pod web api -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/batch condition met
+pod/web
+pod/api</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q036_FILE=my-cleanup-expired.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">...
+PASS: ^pod/api$
+...
+RESULT pass=66 fail=0</pre></div><p class="stuck">막힐 때: denied면 ClusterRole 라벨·verbs 확인 후 다시 apply, 2분 넘게 남으면 selector 확인</p><label class="chk"><input type="checkbox" data-k="lab-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="lab-판정" data-title="자동 판정(선택)"><p class="crumb">실습 · 컨트롤러 4개</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2></header><p class="eff">0~8단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D1-036 판정 생략
+RESULT pass=56 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="lab-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="lab-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2></header><p class="eff">reset은 실습 리소스만, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">I1129 02:32:54.781581   22589 reflector.go:578] &quot;Warning: watch ended with error&quot; reflector=&quot;k8s.io/client-go/tools/watch/informerwatcher.go:162&quot; type=&quot;*unstructured.Unstructured&quot; err=&quot;an error on the server (\&quot;unable to decode an event from the watch stream: http2: client connection lost\&quot;) has prevented the request from succeeding&quot;
+초기화 완료: kca04, Namespace kca04 비어 있음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca04&quot; ...
+Deleted nodes: [&quot;kca04-control-plane&quot;]
+정리 완료
+No kind clusters found.</pre></div><label class="chk"><input type="checkbox" data-k="lab-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>kind 생성 중 control-plane 실패, 실습 중 <code>connection refused</code></td><td>메모리·CPU 부족(control-plane 재시작), 다른 kind 클러스터 실행 중</td><td><code>kubectl get pods -A</code>로 재시작 확인, 1~2분 뒤 재실행, Docker 메모리 4GiB 이상</td></tr>
+<tr><td>정책 apply 시 <code>failed calling webhook</code></td><td>Kyverno webhook 준비 전 또는 admission controller 재시작 중</td><td><code>kubectl -n kyverno get pods</code> 1/1 확인 후 재실행</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca04</code></td></tr>
+<tr><td>setup: <code>WARN: kubectl ... 1.34~1.36 밖</code></td><td>실습용 kubectl 없음, PATH의 다른 버전 사용</td><td>도구 확인 단계로 <code>~/.kca-lab/bin/kubectl</code> v1.35.8 받기, 또는 <code>KCA_KUBECTL=&lt;v1.35 kubectl 경로&gt;</code></td></tr>
+<tr><td>3단계 보고서·이벤트가 비어 있음</td><td>background scan은 비동기(이 실습 약 10~20초)</td><td>10초 뒤 재조회</td></tr>
+<tr><td>5단계 kca04-defaults 없음</td><td>정책 Ready 전에 Namespace 생성, 또는 이전 실습의 kca04-gen이 남음</td><td><code>./reset.sh</code> 후 5단계부터</td></tr>
+<tr><td>7단계 08 apply가 아직 denied</td><td>ClusterRole 집계(aggregation) 반영 전</td><td>5초 뒤 다시 apply</td></tr>
+<tr><td>7단계 temp가 90초 안에 지워지지 않음</td><td>schedule은 매분 0초, 컨트롤러 재시작 중</td><td>같은 wait 명령 재실행, <code>kubectl -n kyverno get pods</code> 확인</td></tr>
+<tr><td>기대 출력과 다름(created/unchanged/AlreadyExists)</td><td>이전 실습 잔여 리소스</td><td><code>./reset.sh</code> 후 해당 단계부터</td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌, 회차 재편 전 kca04 클러스터(topic 다름)</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+<tr><td>ClusterPolicy apply가 거부되거나 정책이 동작하지 않음</td><td>Kyverno v1.20 이상 설치(레거시 정책 미실행)</td><td>8단계 이미지 tag <code>v1.19.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+</table><p class="note">출력의 AGE·로그 시각·실행 시각은 실행마다 다릅니다. 긴 줄은 ...로 줄였고, ClusterPolicy·CleanupPolicy deprecated 경고 줄(v1.19.2에서 apply·조회마다 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca04-guide-v1", TOTAL=17;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

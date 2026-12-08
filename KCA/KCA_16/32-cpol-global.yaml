@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca16-check
+  labels:
+    lecture.kca/lab: kca16
+spec:
+  background: false
+  rules:
+    - name: check
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca16
+      validate:
+        failureAction: Enforce
+        message: "사내 이미지면 pull secret 필요"
+        pattern:
+          spec:
+            containers:
+              - name: "*"
+                <(image): "registry.example.com/*"
+            imagePullSecrets:
+              - name: kca16-pull

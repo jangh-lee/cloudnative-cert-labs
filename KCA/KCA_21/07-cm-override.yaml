@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kca21-override
+  namespace: kca21
+  labels:
+    lecture.kca/lab: kca21
+data:
+  env: stage

@@ -1,13 +1,12 @@
 lesson: KCA_23
-verified: {level: L3, date: "2026-11-26", host: "macOS arm64, Docker 29.5.2 (4 CPU, 5.8GiB)", result: "Kyverno v1.19.2 단일, 5차 번호 개편(22→23) 재실행: 클러스터 kca23 setup→setup(재실행)→verify→env→guide 명령→reset·재실행→teardown·재실행, 실패 경로 재실행, pass=48 fail=0, UI 17/17, 공개 점검 fail=0; 2026-11-26 실습용 kubectl v1.35.8 재실행 setup→setup(재실행)→env→verify→reset→teardown pass=48 fail=0"}
+verified: {level: L3, date: "2026-12-02", host: "macOS arm64, colima Docker 29.5.2 (4 CPU, 5.8GiB)", result: "2026-12-02 결과 표 12·13단계 server dry run 표기만 수정(명령·판정 변경 없음, L3 재실행 불필요). Kyverno v1.19.2 단일: setup → guide_walk 15단계 → verify pass=125 fail=0 WARN 0 → 패키지 zip 안 verify pass=111 fail=0(과제 SKIP) → reset·teardown, 로그 qa/KCA_23_L3_r2_*.log; L1 bash -n 6개(bash 3.2)·YAML 15개+풀이·steps.json 명령 = verify 명령·과제 명령 3개 = 문항 원문·음성 모의 2종 FAIL 검출·Kyverno CLI v1.19.2 apply, 가이드 출력 = L3 실제 출력, UI 17/17, Codex 1회(일치 5·지적 반영 2)"}
 clusters:
   - {tool: kind, name: kca23, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
-tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2, kyverno-cli: v1.19.2}
 charts:
   - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
-images:
-  - nginx:latest  # 0단계 기준선 실행, 이후 거부 대상
-  - nginx:1.27
+images: ["nginx:latest (0단계 기준선 실행, 이후 거부 대상)", "nginx:1.27"]
+podSubmit: "0·4·6단계 실제 생성, 12·13단계 kubectl apply --dry-run=server"
 kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
 files:
   - {path: 00-namespace.yaml, sha256: fdaf1296aa5e8cbc17af10c7ac904f156c36905626c0d994667ebee7f98e2deb}
@@ -19,12 +18,18 @@ files:
   - {path: 06-cpol-namespace.yaml, sha256: 585324d603d5144893ffca63e899b0dc6c94b16456afbeaa09adca2e94238ae7}
   - {path: 07-deploy-ns.yaml, sha256: f86ee78da3cbc34164595d15cd1f6bc71918a30144b605cabaaec12e5e9654ff}
   - {path: 08-pod-latest.yaml, sha256: f2cb3ab9537de316c4bfdf9fc22d3bff29379721c333e58617b26f65be5e6f2a}
-  - {path: README.md, sha256: 1c26d231af583f7f5de6fdf9a9dd732631f4c0bc0ed2cc481d87dc606b02b55e}
-  - {path: env.sh, sha256: 4b1b905c499ca4ab55dc13a757c649a058980f70ce5851e9f269c9f101c5f320}
-  - {path: guide.html, sha256: 98e8aaa498b69e568a4f651c85fb16ea7e18909a0c08b9ddd322da9d109cddd8}
-  - {path: lib.sh, sha256: 5c9ab1fa48983b2b49a91c5ff71a7c40d05a3501e36ffe8c58cb725532b842ce}
-  - {path: reset.sh, sha256: 50bc472e0a56ba1621cbe0f383b866e41cf386bb1f1b5f78ac60b316ef7cb04c}
-  - {path: setup.sh, sha256: 8e42a8303235a54956cc3bd0c252c9d82700ac8471ed50413d203894cff51d47}
-  - {path: teardown.sh, sha256: 5d10dd520bcab9f9eb26df7fad4673c2617fd921f737d0dca4d92fb2d239eed0}
-  - {path: verify.sh, sha256: 3172edbdd3555cab3c95819ac57a21d9eac0497bf9a40c4c2d43423a4a43bad5}
-sources: [D14, D29, D17, D16, D03, D46, D28, D30, D47]
+  - {path: 09-cpol-ann-dcj.yaml, sha256: feca61f94dc97577cbe5884f01d23015e02bb0e2e7d1db4c5b0bb86607534bbc}
+  - {path: 10-cpol-ann-cj.yaml, sha256: f57edba6c05b649b2ff858207129370d615e5b2605143b6c7e620c8d3874f029}
+  - {path: 11-cpol-sel2-ann.yaml, sha256: d86e29e6b71a1d89d399b7ccc50c2758cfc3f072584b18857fa996cf6126595a}
+  - {path: 12-deploy-web-sel.yaml, sha256: 9dbbacb52fa7d0a3c59998ae8fc282c41fb5f785cd76fd54a9494f099c58123d}
+  - {path: 13-cpol-team-deny.yaml, sha256: 3afb883692d783a7336e4032d8f353266bf8f7caa18c5849bcd10792e04dfa17}
+  - {path: 14-team-workloads.yaml, sha256: fb3fcac964fe920b067435cfdd6723a676f7c69257f4f27e484661c0eb80f60c}
+  - {path: README.md, sha256: 9bea0ec312eceea775c3ecf32156d18abf980784b2a36c90132321dd2b414166}
+  - {path: env.sh, sha256: 19c855936ee5782b1b069f177c6960c9e3de3d7f9223c516f51dfec758745c38}
+  - {path: guide.html, sha256: 240aaf07281425b9c8c4cdf669700621434e7538a3c9ed647e43203a98040bfe}
+  - {path: lib.sh, sha256: 7c93612b9e1949d0eb77071f88a084617b6c7222745a4b22a2d8001b83382e36}
+  - {path: reset.sh, sha256: feadf41df961809df0f89fec57cd9a52fc306ca25f8738ffdfac6dcbac35b209}
+  - {path: setup.sh, sha256: 04aa076779632c71275dcf168beca7fc2769e6346f74f8a1190be069e5e61398}
+  - {path: teardown.sh, sha256: f2fdc2145a282756fc1d61049c93a91458fef3fb4b8809aacf59766478460eb4}
+  - {path: verify.sh, sha256: 6ce168bcbf45d9b18b6f726a5da7b9f0e53ec9c561d88659610d7454d78937ae}
+sources: [D14, D97, D137, D199, D200]

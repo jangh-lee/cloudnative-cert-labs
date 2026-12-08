@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d-top
+  namespace: kca23
+  labels:
+    lecture.kca/lab: kca23
+    team: a
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: d-top
+  template:
+    metadata:
+      labels:
+        app: d-top
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: d-tpl
+  namespace: kca23
+  labels:
+    lecture.kca/lab: kca23
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: d-tpl
+  template:
+    metadata:
+      labels:
+        app: d-tpl
+        team: a
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cj-top
+  namespace: kca23
+  labels:
+    lecture.kca/lab: kca23
+    team: a
+spec:
+  schedule: "0 0 * * *"
+  jobTemplate:
+    metadata:
+      labels:
+        team: a
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36

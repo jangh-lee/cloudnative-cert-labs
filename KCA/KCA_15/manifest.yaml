@@ -1,0 +1,27 @@
+lesson: KCA_15
+verified: {level: L3, date: "2026-12-02", host: "macOS arm64 (colima)", result: "setup rc 0, guide_walk 6단계(0~4·과제), verify pass=148 fail=0, 패키지 verify pass=98 fail=0(과제 SKIP), teardown rc 0, ~/.kube/config·current-context·helm repo 변경 없음, 가이드 = L3 실제 출력, 가이드 UI 17/17, 로그 qa/KCA_15_L3_{setup,walk,verify,verify_pkg,teardown}.log; L1 bash -n(bash 3.2)·YAML·CLI v1.19.2 판정"}
+clusters:
+  - {tool: kind, name: kca15, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
+images: []
+podSubmit: "kubectl apply|create --dry-run=server (저장·이미지 받기 없음)"
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+files:
+  - {path: 00-namespace.yaml, sha256: 2d2260557db23daf85a48e3806386b8d95fdecc29a4039de820b8b84499f7c5d}
+  - {path: 01-pods.yaml, sha256: e6915a2a9977a03a5136f7f13b0f35972561dd874bdc9723098f5ffad488c3e8}
+  - {path: 02-pod-sidecar.yaml, sha256: 815a33bc85d59e40bf5b33180d832e9dc3211658a6cdd6791093b9dfb8463037}
+  - {path: 11-cpol-pattern.yaml, sha256: ec9fd87525fc52a7d89b4cad12871705130d938908b3b4b1459f49e49b7a67d8}
+  - {path: 12-cpol-anypattern.yaml, sha256: 9dae335b26e6fa6ad87fe30a7336e7ffc57cb5168b1b46469a4217e527733fdc}
+  - {path: 13-cpol-deny.yaml, sha256: 2dd8f2dd017d14c5dd7e26039df6663882765744ca488dc5b0157eaa23c203c3}
+  - {path: 14-cpol-deny-reversed.yaml, sha256: 1fce7f8975f13390ce24c67187e173b310ece77d894b7302fc9d383e96b39629}
+  - {path: README.md, sha256: 41d78affb1d0163bfb461d6a732c11f2950d035f818b04573cd3dd8549e1b37c}
+  - {path: env.sh, sha256: c4d75df292bf6fc5f4aefe4214f0f5ecfa3939eb8252237a9f4b5ae3b4b069f8}
+  - {path: guide.html, sha256: 674d192ed41e963716b796c0bdc16873e3349e94ff43b5829de3aeccfcfbcdbc}
+  - {path: lib.sh, sha256: 5f9af5213ff5c8592c89c9f888569fa3b21e5f82f9811b7ffeabe60488f83e6c}
+  - {path: reset.sh, sha256: 0a86239b5ebb705914951955fe7430affb926f62940c1dbf604e967fb03d9305}
+  - {path: setup.sh, sha256: a355af4098d42fd8c56b87349b604be14239e32f4528af3a1778d5a59cad7c93}
+  - {path: teardown.sh, sha256: 5d10dd520bcab9f9eb26df7fad4673c2617fd921f737d0dca4d92fb2d239eed0}
+  - {path: verify.sh, sha256: ce3a0afc6c8dbeacdc01d815e7160355724e8b0c656de24a00f372049bfd6a08}
+sources: [D38, D61, D90, D145, D146, D147, D148]

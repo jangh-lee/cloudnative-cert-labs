@@ -1,0 +1,22 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca17-json-patch
+  labels:
+    lecture.kca/lab: kca17
+spec:
+  background: false
+  rules:
+    - name: patch-json-demo
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca17
+      mutate:
+        patchesJson6902: |-
+          - op: add
+            path: /metadata/labels/kca17.io/patched
+            value: "true"

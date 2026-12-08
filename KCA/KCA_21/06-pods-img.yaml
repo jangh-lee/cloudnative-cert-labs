@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: img-nonroot
+  namespace: kca21
+  labels:
+    lecture.kca/lab: kca21
+spec:
+  containers:
+    - name: app
+      image: kca21-registry:5000/kca21/app:nonroot
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: img-root
+  namespace: kca21
+  labels:
+    lecture.kca/lab: kca21
+spec:
+  containers:
+    - name: app
+      image: kca21-registry:5000/kca21/app:root

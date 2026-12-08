@@ -1,0 +1,22 @@
+# 시작 상태(setup·reset): clone 원본 Namespace, 과제용 라벨 Namespace, 라벨 없는 Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kca18-src
+  labels:
+    lecture.kca/lab: kca18
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kca18-old
+  labels:
+    lecture.kca/lab: kca18
+    lecture.kca/clone: "true"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kca18-plain
+  labels:
+    lecture.kca/lab: kca18

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: with-team
+  namespace: kca08
+  labels:
+    lecture.kca/lab: kca08
+    team: a
+data:
+  k: v

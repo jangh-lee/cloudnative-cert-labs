@@ -47,7 +47,7 @@ else
   rm -f "$KCFG" "$IDF"
   kind create cluster --name "$CLUSTER" --image "$NODE_IMAGE" --kubeconfig "$KCFG" --wait 180s
   id="$(date +%s)-$$-$RANDOM"
-  k -n kube-system create configmap kca-lab-owner --from-literal=lab="$LAB" \
+  k -n kube-system create configmap kca-lab-owner --from-literal=lab="$LAB" --from-literal=topic="$TOPIC" \
     --from-literal=cluster="$CLUSTER" --from-literal=id="$id" >/dev/null \
     || die "소유 표식 기록 실패. 'kind delete cluster --name $CLUSTER' 후 재실행"
   printf '%s\n' "$id" > "$IDF"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# usage: ./setup.sh   도구 점검 → kind 클러스터 → Kyverno → webhook 대기 → 실습 Namespace
-# 여러 번 실행해도 같은 결과(멱등). 기존 다른 클러스터·~/.kube/config 는 건드리지 않음.
+# usage: ./setup.sh   도구 점검 → kind 클러스터 → Kyverno → webhook 대기 → reset과 같은 처음 상태(Namespace kca23만, 정책·Deployment·Pod 없음)
+# 여러 번 실행해도 같은 상태(멱등). 기존 다른 클러스터·~/.kube/config 는 건드리지 않음.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 mode_init "${1:-}"
@@ -44,10 +44,10 @@ if cluster_exists; then
   owned || die "$(owner_hint)"
   echo "    기존 실습 클러스터 재사용"
 else
-  rm -f "$KCFG" "$IDF"
+  rm -f "${KCFG:?}" "${IDF:?}"
   kind create cluster --name "$CLUSTER" --image "$NODE_IMAGE" --kubeconfig "$KCFG" --wait 180s
   id="$(date +%s)-$$-$RANDOM"
-  k -n kube-system create configmap kca-lab-owner --from-literal=lab="$LAB" \
+  k -n kube-system create configmap kca-lab-owner --from-literal=lab="$LAB" --from-literal=topic="$TOPIC" \
     --from-literal=cluster="$CLUSTER" --from-literal=id="$id" >/dev/null \
     || die "소유 표식 기록 실패. 'kind delete cluster --name $CLUSTER' 후 재실행"
   printf '%s\n' "$id" > "$IDF"
@@ -55,17 +55,29 @@ fi
 
 STEP="Kyverno $APP 설치"; info "$STEP (chart $CHART)"
 # --repo 직접 지정: 사용자 helm repo 설정 미변경
-h upgrade --install kyverno kyverno --repo https://kyverno.github.io/kyverno/ \
-  -n kyverno --create-namespace --version "$CHART" --wait --timeout 10m >/dev/null
+# 부하로 API 서버가 일시 재시작하면 helm이 forbidden·EOF로 실패할 수 있음: 30초 뒤 최대 2회 재시도(멱등)
+for try in 1 2 3; do
+  if hout="$(h upgrade --install kyverno kyverno --repo https://kyverno.github.io/kyverno/ \
+      -n kyverno --create-namespace --version "$CHART" --wait --timeout 10m 2>&1)"; then break; fi
+  [ "$try" -lt 3 ] || die "helm 설치 실패: $(printf '%s' "$hout" | tail -1)"
+  warn "helm 설치 재시도 $try/2 (API 서버 응답 대기 30초): $(printf '%s' "$hout" | tail -1 | cut -c1-160)"
+  sleep 30
+done
 img="$(k -n kyverno get deploy kyverno-admission-controller -o jsonpath='{.spec.template.spec.containers[0].image}')"
 case "$img" in *":$APP") echo "    $img" ;; *) die "Kyverno 이미지 $img, 기대 $APP" ;; esac
 
 STEP="정책 webhook 대기"; info "$STEP"
+# 서버 dry-run 전용 정책(저장 안 함): Kyverno 정책 webhook이 응답하면 성공
+probe_policy() { printf '%s\n' 'apiVersion: kyverno.io/v1' 'kind: ClusterPolicy' 'metadata:' '  name: kca23-probe' 'spec:' '  rules:' \
+  '    - name: probe' '      match:' '        any:' '          - resources:' '              kinds: ["ConfigMap"]' \
+  '      validate:' '        failureAction: Audit' '        message: probe' '        pattern:' '          metadata:' '            name: "?*"'; }
 # 전체 120초 마감(SECONDS 기준): 요청마다 남은 시간(1초 이상) 안에서 최대 10초, 남은 시간 3초 이하면 중단
 okp=0; last=""; end=$((SECONDS+120))
 while :; do
   rt=$((end-SECONDS)); [ "$rt" -ge 1 ] || break; [ "$rt" -le 10 ] || rt=10
-  if last="$(k apply --dry-run=server --request-timeout=${rt}s -f "$LAB_DIR/$PROBE" 2>&1)"; then okp=1; break; fi
+  # 정책 검증 webhook 구성이 등록된 뒤의 서버 dry-run 성공만 인정
+  if last="$(k get validatingwebhookconfiguration kyverno-policy-validating-webhook-cfg -o name --request-timeout=${rt}s 2>&1)" \
+     && last="$(probe_policy | k apply --dry-run=server --request-timeout=${rt}s -f - 2>&1)"; then okp=1; break; fi
   [ $((end-SECONDS)) -gt 3 ] || break
   sleep 3
 done
@@ -74,7 +86,7 @@ done
 
 STEP="실습 Namespace"; info "$STEP $LAB"
 ns_check
-k apply -f "$LAB_DIR/00-namespace.yaml" >/dev/null
+lab_reset || die "실습 Namespace 준비 실패"
 trap - ERR
 echo
 echo "준비 완료: $CLUSTER (Kyverno $APP)"

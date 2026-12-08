@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: prod-a
+  namespace: kca13-prod
+  labels:
+    lecture.kca/lab: kca13
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27

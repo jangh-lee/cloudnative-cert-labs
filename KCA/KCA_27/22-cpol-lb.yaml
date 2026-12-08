@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca27-lb
+spec:
+  background: false
+  rules:
+    - name: one-lb
+      match:
+        any:
+          - resources:
+              kinds:
+                - Service
+      context:
+        - name: lbcount
+          apiCall:
+            urlPath: "/api/v1/namespaces/{{ request.namespace }}/services"
+            jmesPath: "items[?spec.type == 'LoadBalancer'] | length(@)"
+      validate:
+        failureAction: Enforce
+        message: "LoadBalancer already exists: {{ lbcount }}"
+        deny:
+          conditions:
+            any:
+              - key: "{{ lbcount }}"
+                operator: GreaterThanOrEquals
+                value: 1

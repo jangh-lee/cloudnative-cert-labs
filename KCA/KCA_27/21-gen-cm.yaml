@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shared-cfg
+  namespace: team-x
+data:
+  region: kr-1

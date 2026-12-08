@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca03-require-injected
+  labels:
+    lecture.kca/lab: kca03
+spec:
+  rules:
+    - name: injected-label
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca03
+      validate:
+        failureAction: Enforce
+        message: "injected=kyverno 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              injected: kyverno

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temp
+  namespace: kca04
+  labels:
+    lecture.kca/lab: kca04
+    kca04-cleanup: "yes"
+data:
+  note: cleanup target

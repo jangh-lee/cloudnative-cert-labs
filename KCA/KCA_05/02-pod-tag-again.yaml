@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-tag2
+  namespace: kca05
+  labels:
+    lecture.kca/lab: kca05
+spec:
+  containers:
+    - name: web
+      image: localhost:5001/kca05/web:stable
+      imagePullPolicy: Always

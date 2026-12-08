@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v2
+kind: ClusterCleanupPolicy
+metadata:
+  name: kca24-batch-other
+  labels:
+    lecture.kca/lab: kca24
+spec:
+  schedule: "0 * * * * *"
+  match:
+    any:
+      - resources:
+          kinds:
+            - ConfigMap
+          namespaces:
+            - kca24-other
+          selector:
+            matchLabels:
+              batch: "true"
+  conditions:
+    any:
+      - key: "{{ target.data.phase }}"
+        operator: Equals
+        value: done

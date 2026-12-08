@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCA 23 실습 · Autogen</title>
-<script>try{var t=localStorage.getItem("kca23-guide-v4"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script>try{var t=localStorage.getItem("kca23-guide-v5"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <style>
 :root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
@@ -93,7 +93,7 @@ details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
 <nav id="nav" aria-label="실습 단계">
   <ul>
     <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
-    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 · v1.19 레거시 ClusterPolicy</span><ol><li><a href="#step-6" data-page="step-6" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 정책 없이 02·08·07 제출</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> 정책 적용 · 08 Pod 제출</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> 자동 생성 규칙 확인</a></li><li><a href="#step-9" data-page="step-9" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> 02 Deployment 제출</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> 고정 태그 Deployment 허용</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> 주석 none</a></li><li><a href="#step-12" data-page="step-12" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> none 상태에서 02 제출</a></li><li><a href="#step-13" data-page="step-13" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> web-latest 상태</a></li><li><a href="#step-14" data-page="step-14" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> selector 생략 조건</a></li><li><a href="#step-15" data-page="step-15" data-k="legacy-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> metadata 패턴 변환</a></li><li><a href="#step-16" data-page="step-16" data-k="legacy-10"><span class="mk" aria-hidden="true"></span><span class="nn">10</span> 07 Deployment 제출</a></li><li><a href="#step-17" data-page="step-17" data-k="A-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D5-009</a></li><li><a href="#step-18" data-page="step-18" data-k="A-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-19" data-page="step-19" data-k="A-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 A · 기본 자동 규칙</span><ol><li><a href="#step-6" data-page="step-6" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 정책 없이 02·08·07 제출</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> 정책 적용 · 08 Pod 제출</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> 자동 생성 규칙 확인</a></li><li><a href="#step-9" data-page="step-9" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> 02 Deployment 제출</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> 고정 태그 Deployment 허용</a></li></ol></li><li class="sec"><span>실습 B · 주석 none · selector</span><ol><li><a href="#step-11" data-page="step-11" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> 주석 none</a></li><li><a href="#step-12" data-page="step-12" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> none 상태에서 02 제출</a></li><li><a href="#step-13" data-page="step-13" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> web-latest 상태</a></li><li><a href="#step-14" data-page="step-14" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> selector 생략 조건</a></li></ol></li><li class="sec"><span>실습 C · 경로 변환</span><ol><li><a href="#step-15" data-page="step-15" data-k="legacy-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> metadata 패턴 변환</a></li><li><a href="#step-16" data-page="step-16" data-k="legacy-10"><span class="mk" aria-hidden="true"></span><span class="nn">10</span> 07 Deployment 제출</a></li></ol></li><li class="sec"><span>실습 D · 주석 값 · 생략 범위 · 변수</span><ol><li><a href="#step-17" data-page="step-17" data-k="legacy-11"><span class="mk" aria-hidden="true"></span><span class="nn">11</span> 주석 값별 자동 규칙</a></li><li><a href="#step-18" data-page="step-18" data-k="legacy-12"><span class="mk" aria-hidden="true"></span><span class="nn">12</span> selector 규칙 하나 + 주석</a></li><li><a href="#step-19" data-page="step-19" data-k="legacy-13"><span class="mk" aria-hidden="true"></span><span class="nn">13</span> deny 변수 경로 변환</a></li><li><a href="#step-20" data-page="step-20" data-k="D-결과"><span class="mk" aria-hidden="true"></span><span class="nn">결과</span> 결과 비교</a></li><li><a href="#step-21" data-page="step-21" data-k="D-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D5-009</a></li><li><a href="#step-22" data-page="step-22" data-k="D-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-23" data-page="step-23" data-k="E-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
     <li class="sec"><span>마무리</span><ol class="extra">
       <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
       <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
@@ -104,20 +104,20 @@ details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
 <p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
 <section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
 <tr><th>항목</th><th>값</th></tr>
-<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.27</code></td></tr>
-<tr><td>목표</td><td>같은 latest Deployment가 정책 없음 · 주석 none · 기본값에서 실행 · Pod 0개 · 거부로 바뀌는 것을 출력으로 확인</td></tr>
-<tr><td>범위</td><td>v1.19 레거시 ClusterPolicy, 단계 0~10 + 과제, 클러스터 <code>kca23</code></td></tr>
-<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정</td></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td>Pod 규칙에서 자동 생성되는 규칙의 이름·대상 kind·경로를 status와 거부 메시지로 확인하고, 주석·selector로 생성 범위가 어떻게 바뀌는지 비교</td></tr>
+<tr><td>범위</td><td>단계 0~13 + 과제, 클러스터 <code>kca23</code>, 12·13단계 제출은 <code>--dry-run=server</code>(저장 안 함)</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정 · <b>v1.20 이상 설치 금지</b>(ClusterPolicy 미실행)</td></tr>
 <tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+ · macOS 또는 Linux</td></tr>
-<tr><td>시간</td><td>준비 약 2분, 실습 약 15분</td></tr>
-<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart 다운로드 필요</td></tr>
-<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context 변경 없음</td></tr>
-<tr><td>검증</td><td>2026-11-25 아래 명령·출력 그대로 실행 확인, 도구 확인·setup·env 출력은 2026-11-26 실습용 kubectl v1.35.8 재실행</td></tr>
+<tr><td>시간</td><td>준비 약 4분, 실습 약 20분</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart 다운로드, 0·4단계는 nginx 이미지 받기</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context·helm repo 설정 변경 없음</td></tr>
+<tr><td>검증</td><td>2026-12-02 아래 명령·출력 그대로 실행 확인(kind kca23, Kyverno v1.19.2)</td></tr>
 </table></section>
-<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2></header><p class="eff">공개 저장소 릴리스의 KCA_23_lab.zip을 받아 풀면 실습 폴더 KCA_23가 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.27&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_23_lab.zip
-shasum -a 256 KCA_23_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_23_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동</div><div class="cmd"><pre><code>unzip KCA_23_lab.zip
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소 릴리스의 KCA_23_lab.zip을 받아 풀면 실습 폴더 KCA_23이 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_23_lab.zip
+shasum -a 256 KCA_23_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_23_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_23_lab.zip
 cd KCA_23 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_23_lab.zip
-   creating: KCA_23
+   creating: KCA_23/
   inflating: KCA_23/00-namespace.yaml
   ...
 00-namespace.yaml
@@ -129,6 +129,12 @@ cd KCA_23 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</but
 06-cpol-namespace.yaml
 07-deploy-ns.yaml
 08-pod-latest.yaml
+09-cpol-ann-dcj.yaml
+10-cpol-ann-cj.yaml
+11-cpol-sel2-ann.yaml
+12-deploy-web-sel.yaml
+13-cpol-team-deny.yaml
+14-team-workloads.yaml
 README.md
 env.sh
 guide.html
@@ -138,7 +144,7 @@ reset.sh
 setup.sh
 teardown.sh
 verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 아래 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
-<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_23 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_23 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
 cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_23&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
 00-namespace.yaml
 01-cpol-disallow-latest.yaml
@@ -149,6 +155,12 @@ cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_23&quot; &amp;&amp; ls</code>
 06-cpol-namespace.yaml
 07-deploy-ns.yaml
 08-pod-latest.yaml
+09-cpol-ann-dcj.yaml
+10-cpol-ann-cj.yaml
+11-cpol-sel2-ann.yaml
+12-deploy-web-sel.yaml
+13-cpol-team-deny.yaml
+14-team-workloads.yaml
 README.md
 env.sh
 guide.html
@@ -158,8 +170,8 @@ reset.sh
 setup.sh
 teardown.sh
 verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
-<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
-mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.JRGDwU: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+<section class="page step" id="step-3" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.XXXXXX: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인 (출력 예시)</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
 kind version
 ~/.kca-lab/bin/kubectl version --client
 helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
@@ -167,7 +179,7 @@ kind v0.33.0 go1.27.1 darwin/arm64
 Client Version: v1.35.8
 Kustomize Version: v5.7.1
 v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
-<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2></header><p class="eff">setup.sh가 kind 클러스터 kca23와 Kyverno v1.19.2(chart 3.9.2)를 설치한다(v1.20 이상은 이 실습 정책 미실행).</p><div class="grp"><div class="cn">클러스터·Kyverno 설치</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+<section class="page step" id="step-4" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">setup.sh가 kind 클러스터 kca23, Kyverno v1.19.2(chart 3.9.2), 빈 Namespace kca23을 준비한다(v1.20 이상은 이 실습 정책 미실행).</p><div class="grp"><div class="cn">클러스터·Kyverno·Namespace 준비</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
     kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
 ==&gt; inotify 점검
     max_user_instances=512
@@ -179,13 +191,13 @@ v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, ki
 준비 완료: kca23 (Kyverno v1.19.2)
 다음: source ./env.sh
 주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
-<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca23.kubeconfig  context=kind-kca23  kubectl=v1.35.8  dir=.../KCA_23</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
-<section class="page step" id="step-6" data-k="legacy-0" data-title="정책 없이 02·08·07 제출"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">0</span> 정책 없이 02·08·07 제출 <span class="bd bd-before">적용 전</span><span class="bdt">정책 없음</span></h2><span class="sl">슬라이드 S04</span></header><p class="eff">정책이 없으면 같은 예제 파일 3개(02·08·07)가 모두 생성된다.</p><div class="grp has-y"><div class="gl"><div class="cn">정책 없이 Deployment 생성·상태 확인</div><div class="cmd"><pre><code>kubectl apply -f 02-deploy-latest.yaml
+<section class="page step" id="step-5" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca23.kubeconfig  context=kind-kca23  kubectl=v1.35.8  dir=.../KCA_23</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-0" data-title="정책 없이 02·08·07 제출"><p class="crumb">실습 A · 기본 자동 규칙</p><header><h2 tabindex="-1"><span class="no">0</span> 정책 없이 02·08·07 제출 <span class="bd bd-before">적용 전</span><span class="bdt">정책 없음</span></h2><span class="sl">슬라이드 S09</span></header><p class="eff">정책이 없으면 같은 예제 파일 3개(02·08·07)가 모두 생성된다.</p><div class="grp has-y"><div class="gl"><div class="cn">정책 없이 Deployment 생성·상태 확인</div><div class="cmd"><pre><code>kubectl apply -f 02-deploy-latest.yaml
 kubectl -n kca23 rollout status deploy/web-latest --timeout=180s
 kubectl -n kca23 get deploy web-latest</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">deployment.apps/web-latest created
 deployment &quot;web-latest&quot; successfully rolled out
 NAME         READY   UP-TO-DATE   AVAILABLE   AGE
-web-latest   1/1     1            1           3s</pre></div><div class="gy"><details class="yp" open data-file="02-deploy-latest.yaml" data-sha="296ff68b4d2fccca0f10b612ed255bbf4359caa53425fbb041af66dcacd4e70a"><summary>YAML 보기 · 02-deploy-latest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+web-latest   1/1     1            1           12s</pre></div><div class="gy"><details class="yp" open data-file="02-deploy-latest.yaml" data-sha="296ff68b4d2fccca0f10b612ed255bbf4359caa53425fbb041af66dcacd4e70a"><summary>YAML 보기 · 02-deploy-latest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
 <span class="yk">kind</span>:<span class="ys"> Deployment</span>
 <span class="yk">metadata</span>:
   <span class="yk">name</span>:<span class="ys"> web-latest</span>
@@ -204,7 +216,7 @@ web-latest   1/1     1            1           3s</pre></div><div class="gy"><det
     <span class="yk">spec</span>:
       <span class="yk">containers</span>:
         - <span class="yk">name</span>:<span class="ys"> web</span>
-<span class="hl hl-bad" data-n="← 문제: latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+<span class="hl hl-bad" data-n="← latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">정책 없이 Pod 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 08-pod-latest.yaml
 kubectl -n kca23 wait --for=condition=Ready pod/bare-latest --timeout=120s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/bare-latest created
 pod/bare-latest condition met</pre></div><div class="gy"><details class="yp" open data-file="08-pod-latest.yaml" data-sha="f2cb3ab9537de316c4bfdf9fc22d3bff29379721c333e58617b26f65be5e6f2a"><summary>YAML 보기 · 08-pod-latest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
@@ -217,7 +229,7 @@ pod/bare-latest condition met</pre></div><div class="gy"><details class="yp" ope
 <span class="yk">spec</span>:
   <span class="yk">containers</span>:
     - <span class="yk">name</span>:<span class="ys"> web</span>
-<span class="hl hl-bad" data-n="← 문제: latest 태그">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+<span class="hl hl-bad" data-n="← latest 태그">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">정책 없이 web-ns Deployment 생성</div><div class="cmd"><pre><code>kubectl apply -f 07-deploy-ns.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">deployment.apps/web-ns created</pre></div><div class="gy"><details class="yp" open data-file="07-deploy-ns.yaml" data-sha="f86ee78da3cbc34164595d15cd1f6bc71918a30144b605cabaaec12e5e9654ff"><summary>YAML 보기 · 07-deploy-ns.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
 <span class="yk">kind</span>:<span class="ys"> Deployment</span>
 <span class="yk">metadata</span>:
@@ -259,7 +271,7 @@ deployment.apps &quot;web-ns&quot; deleted from kca23 namespace</pre></div><div 
     <span class="yk">spec</span>:
       <span class="yk">containers</span>:
         - <span class="yk">name</span>:<span class="ys"> web</span>
-<span class="hl hl-bad" data-n="← 문제: latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+<span class="hl hl-bad" data-n="← latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="08-pod-latest.yaml" data-sha="f2cb3ab9537de316c4bfdf9fc22d3bff29379721c333e58617b26f65be5e6f2a"><summary>YAML 보기 · 08-pod-latest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
 <span class="yk">kind</span>:<span class="ys"> Pod</span>
 <span class="yk">metadata</span>:
@@ -270,7 +282,7 @@ deployment.apps &quot;web-ns&quot; deleted from kca23 namespace</pre></div><div 
 <span class="yk">spec</span>:
   <span class="yk">containers</span>:
     - <span class="yk">name</span>:<span class="ys"> web</span>
-<span class="hl hl-bad" data-n="← 문제: latest 태그">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+<span class="hl hl-bad" data-n="← latest 태그">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="07-deploy-ns.yaml" data-sha="f86ee78da3cbc34164595d15cd1f6bc71918a30144b605cabaaec12e5e9654ff"><summary>YAML 보기 · 07-deploy-ns.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
 <span class="yk">kind</span>:<span class="ys"> Deployment</span>
 <span class="yk">metadata</span>:
@@ -292,7 +304,7 @@ deployment.apps &quot;web-ns&quot; deleted from kca23 namespace</pre></div><div 
         - <span class="yk">name</span>:<span class="ys"> web</span>
           <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: rollout 시간 초과면 같은 명령 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
-<section class="page step" id="step-7" data-k="legacy-1" data-title="정책 적용 · 08 Pod 제출"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">1</span> 정책 적용 · 08 Pod 제출 <span class="bd bd-after">적용 후</span><span class="bdt">정책 적용</span></h2><span class="sl">슬라이드 S04</span></header><p class="eff">정책을 적용하면 kca23에서 latest 이미지 Pod의 생성 요청이 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계) · 생성됨<br><code>pod/bare-latest created</code></td><td>정책 적용 · 거부됨<br><code>resource Pod/kca23/bare-latest was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 01-cpol-disallow-latest.yaml
+<section class="page step" id="step-7" data-k="legacy-1" data-title="정책 적용 · 08 Pod 제출"><p class="crumb">실습 A · 기본 자동 규칙</p><header><h2 tabindex="-1"><span class="no">1</span> 정책 적용 · 08 Pod 제출 <span class="bd bd-after">적용 후</span><span class="bdt">정책 적용</span></h2><span class="sl">슬라이드 S12·S13</span></header><p class="eff">정책을 적용하면 kca23에서 latest 이미지 Pod의 생성 요청이 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계) · 생성됨<br><code>pod/bare-latest created</code></td><td>정책 적용 · 거부됨<br><code>resource Pod/kca23/bare-latest was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 01-cpol-disallow-latest.yaml
 kubectl wait --for=condition=Ready clusterpolicy/kca23-disallow-latest --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-disallow-latest created
 clusterpolicy.kyverno.io/kca23-disallow-latest condition met</pre></div><div class="gy"><details class="yp" open data-file="01-cpol-disallow-latest.yaml" data-sha="96467a060c71bf255a9174ba085817e9419ebb2fda101b35ff5ed8036f0ac627"><summary>YAML 보기 · 01-cpol-disallow-latest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
 <span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
@@ -308,16 +320,16 @@ clusterpolicy.kyverno.io/kca23-disallow-latest condition met</pre></div><div cla
         <span class="yk">any</span>:
           - <span class="yk">resources</span>:
               <span class="yk">kinds</span>:
-<span class="hl hl-key" data-n="← 핵심: 검사 대상 Pod">                - Pod</span>
+<span class="hl hl-key" data-n="← 검사 대상 Pod">                - Pod</span>
               <span class="yk">namespaces</span>:
                 - kca23
       <span class="yk">validate</span>:
-<span class="hl hl-key" data-n="← 핵심: 위반 시 거부">        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span></span>
+<span class="hl hl-key" data-n="← 위반 시 거부">        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span></span>
         <span class="yk">message</span>:<span class="ys"> &quot;latest 태그 금지&quot;</span>
         <span class="yk">pattern</span>:
           <span class="yk">spec</span>:
             <span class="yk">containers</span>:
-<span class="hl hl-key" data-n="← 핵심: latest 금지">              - <span class="yk">image</span>:<span class="ys"> &quot;!*:latest&quot;</span></span>
+<span class="hl hl-key" data-n="← latest 금지">              - <span class="yk">image</span>:<span class="ys"> &quot;!*:latest&quot;</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">latest Pod 다시 제출</div><div class="cmd"><pre><code>kubectl apply -f 08-pod-latest.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;08-pod-latest.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
 
 resource Pod/kca23/bare-latest was blocked due to the following policies 
@@ -333,11 +345,11 @@ kca23-disallow-latest:
 <span class="yk">spec</span>:
   <span class="yk">containers</span>:
     - <span class="yk">name</span>:<span class="ys"> web</span>
-<span class="hl hl-bad" data-n="← 문제: latest 태그">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+<span class="hl hl-bad" data-n="← latest 태그">      <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: condition met가 없으면 kubectl -n kyverno get pods 확인</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
-<section class="page step" id="step-8" data-k="legacy-2" data-title="자동 생성 규칙 확인"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">2</span> 자동 생성 규칙 확인 <span class="bd bd-after">적용 후</span><span class="bdt">정책 적용</span></h2><span class="sl">슬라이드 S09</span></header><p class="eff">status.autogen.rules에서 Kyverno가 만든 자동 규칙의 이름과 대상을 확인한다.</p><div class="grp"><div class="cn">자동 생성된 규칙 조회</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca23-disallow-latest -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}{&quot;  &quot;}{.match.any[0].resources.kinds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">autogen-image-tag  [&quot;apps/v1/DaemonSet&quot;,&quot;apps/v1/Deployment&quot;,&quot;batch/v1/Job&quot;,&quot;apps/v1/ReplicaSet&quot;,&quot;v1/ReplicationController&quot;,&quot;apps/v1/StatefulSet&quot;]
+<section class="page step" id="step-8" data-k="legacy-2" data-title="자동 생성 규칙 확인"><p class="crumb">실습 A · 기본 자동 규칙</p><header><h2 tabindex="-1"><span class="no">2</span> 자동 생성 규칙 확인 <span class="bd bd-after">적용 후</span><span class="bdt">정책 적용</span></h2><span class="sl">슬라이드 S15</span></header><p class="eff">status.autogen.rules에서 Kyverno가 만든 자동 규칙의 이름과 대상을 확인한다.</p><div class="grp"><div class="cn">자동 생성된 규칙 조회</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca23-disallow-latest -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}{&quot;  &quot;}{.match.any[0].resources.kinds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">autogen-image-tag  [&quot;apps/v1/DaemonSet&quot;,&quot;apps/v1/Deployment&quot;,&quot;batch/v1/Job&quot;,&quot;apps/v1/ReplicaSet&quot;,&quot;v1/ReplicationController&quot;,&quot;apps/v1/StatefulSet&quot;]
 autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]</pre></div><p class="stuck">막힐 때: 출력이 비면 몇 초 뒤 재조회</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
-<section class="page step" id="step-9" data-k="legacy-3" data-title="02 Deployment 제출"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">3</span> 02 Deployment 제출 <span class="bd bd-after">적용 후</span><span class="bdt">Autogen 기본값</span></h2><span class="sl">슬라이드 S06</span></header><p class="eff">이 정책에서 Autogen 기본값이면 web-latest Deployment 생성 요청부터 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계) · 생성됨<br><code>deployment.apps/web-latest created</code></td><td>기본값 · 거부됨<br><code>resource Deployment/kca23/web-latest was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">latest Deployment 제출</div><div class="cmd"><pre><code>kubectl apply -f 02-deploy-latest.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;02-deploy-latest.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+<section class="page step" id="step-9" data-k="legacy-3" data-title="02 Deployment 제출"><p class="crumb">실습 A · 기본 자동 규칙</p><header><h2 tabindex="-1"><span class="no">3</span> 02 Deployment 제출 <span class="bd bd-after">적용 후</span><span class="bdt">Autogen 기본값</span></h2><span class="sl">슬라이드 S17</span></header><p class="eff">이 정책에서 Autogen 기본값이면 web-latest Deployment 생성 요청부터 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계) · 생성됨<br><code>deployment.apps/web-latest created</code></td><td>기본값 · 거부됨<br><code>resource Deployment/kca23/web-latest was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">latest Deployment 제출</div><div class="cmd"><pre><code>kubectl apply -f 02-deploy-latest.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;02-deploy-latest.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
 
 resource Deployment/kca23/web-latest was blocked due to the following policies 
 
@@ -361,9 +373,9 @@ kca23-disallow-latest:
     <span class="yk">spec</span>:
       <span class="yk">containers</span>:
         - <span class="yk">name</span>:<span class="ys"> web</span>
-<span class="hl hl-bad" data-n="← 문제: latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+<span class="hl hl-bad" data-n="← latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: created가 나오면 1단계 정책 Ready 확인, 잔여물이면 ./reset.sh</p><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
-<section class="page step" id="step-10" data-k="legacy-4" data-title="고정 태그 Deployment 허용"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">4</span> 고정 태그 Deployment 허용 <span class="bd bd-after">적용 후</span><span class="bdt">정책 적용</span></h2><span class="sl">슬라이드 S06</span></header><p class="eff">이 정책에서 nginx:1.27 Deployment 생성 요청은 통과한다.</p><div class="grp has-y"><div class="gl"><div class="cn">nginx:1.27 Deployment 제출</div><div class="cmd"><pre><code>kubectl apply -f 03-deploy-pinned.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/web-pinned created</pre></div><div class="gy"><details class="yp" open data-file="03-deploy-pinned.yaml" data-sha="2e805a3b046ea96aeb17cf3f94f858ab7f203dd7a4c12ed877a9efbc7f4d3ff8"><summary>YAML 보기 · 03-deploy-pinned.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<section class="page step" id="step-10" data-k="legacy-4" data-title="고정 태그 Deployment 허용"><p class="crumb">실습 A · 기본 자동 규칙</p><header><h2 tabindex="-1"><span class="no">4</span> 고정 태그 Deployment 허용 <span class="bd bd-after">적용 후</span><span class="bdt">정책 적용</span></h2><span class="sl">슬라이드 S18</span></header><p class="eff">이 정책에서 nginx:1.27 Deployment 생성 요청은 통과한다.</p><div class="grp has-y"><div class="gl"><div class="cn">nginx:1.27 Deployment 제출</div><div class="cmd"><pre><code>kubectl apply -f 03-deploy-pinned.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/web-pinned created</pre></div><div class="gy"><details class="yp" open data-file="03-deploy-pinned.yaml" data-sha="2e805a3b046ea96aeb17cf3f94f858ab7f203dd7a4c12ed877a9efbc7f4d3ff8"><summary>YAML 보기 · 03-deploy-pinned.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
 <span class="yk">kind</span>:<span class="ys"> Deployment</span>
 <span class="yk">metadata</span>:
   <span class="yk">name</span>:<span class="ys"> web-pinned</span>
@@ -382,10 +394,10 @@ kca23-disallow-latest:
     <span class="yk">spec</span>:
       <span class="yk">containers</span>:
         - <span class="yk">name</span>:<span class="ys"> web</span>
-<span class="hl hl-good" data-n="← 해결: 고정 태그">          <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+<span class="hl hl-good" data-n="← 고정 태그">          <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: unchanged면 이미 만든 상태</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
-<section class="page step" id="step-11" data-k="legacy-5" data-title="주석 none"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">5</span> 주석 none <span class="bd bd-before">적용 전</span><span class="bdt">Autogen 끔(none)</span></h2><span class="sl">슬라이드 S06</span></header><p class="eff">주석 none을 붙이면 컨트롤러용 자동 규칙이 0개가 된다(Pod 규칙은 유지).</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>주석 없음 (2단계) · 규칙 2개<br><code>autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]</code></td><td>none · 규칙 0개<br><code>{}</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">주석 none 적용·status 확인</div><div class="cmd"><pre><code>kubectl apply -f 04-cpol-autogen-none.yaml
-sleep 5; kubectl get clusterpolicy kca23-disallow-latest -o jsonpath=&#x27;{.status.autogen}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-disallow-latest configured
+<section class="page step" id="step-11" data-k="legacy-5" data-title="주석 none"><p class="crumb">실습 B · 주석 none · selector</p><header><h2 tabindex="-1"><span class="no">5</span> 주석 none <span class="bd bd-before">적용 전</span><span class="bdt">Autogen 끔(none)</span></h2><span class="sl">슬라이드 S20</span></header><p class="eff">주석 none을 붙이면 컨트롤러용 자동 규칙이 0개가 된다(Pod 규칙은 유지).</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>주석 없음 (2단계) · 규칙 2개<br><code>autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]</code></td><td>none · 규칙 0개<br><code>{}</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">주석 none 적용·status 확인</div><div class="cmd"><pre><code>kubectl apply -f 04-cpol-autogen-none.yaml
+kubectl get clusterpolicy kca23-disallow-latest -o jsonpath=&#x27;{.status.autogen}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-disallow-latest configured
 {}</pre></div><div class="gy"><details class="yp" open data-file="04-cpol-autogen-none.yaml" data-sha="7fdd27dc21199474ec18bdb509ff6866b7d0562dad51bff960a1b8545089ae6d"><summary>YAML 보기 · 04-cpol-autogen-none.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
 <span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
 <span class="yk">metadata</span>:
@@ -393,7 +405,7 @@ sleep 5; kubectl get clusterpolicy kca23-disallow-latest -o jsonpath=&#x27;{.sta
   <span class="yk">labels</span>:
     <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
   <span class="yk">annotations</span>:
-<span class="hl hl-key" data-n="← 핵심: 자동 규칙 끔">    <span class="yk">pod-policies.kyverno.io/autogen-controllers</span>:<span class="ys"> none</span></span>
+<span class="hl hl-key" data-n="← 자동 규칙 끔">    <span class="yk">pod-policies.kyverno.io/autogen-controllers</span>:<span class="ys"> none</span></span>
 <span class="yk">spec</span>:
   <span class="yk">background</span>:<span class="ys"> false</span>
   <span class="yk">rules</span>:
@@ -413,7 +425,7 @@ sleep 5; kubectl get clusterpolicy kca23-disallow-latest -o jsonpath=&#x27;{.sta
             <span class="yk">containers</span>:
               - <span class="yk">image</span>:<span class="ys"> &quot;!*:latest&quot;</span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 규칙이 보이면 몇 초 뒤 재조회</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
-<section class="page step" id="step-12" data-k="legacy-6" data-title="none 상태에서 02 제출"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">6</span> none 상태에서 02 제출 <span class="bd bd-before">적용 전</span><span class="bdt">Autogen 끔(none)</span></h2><span class="sl">슬라이드 S06</span></header><p class="eff">none이면 web-latest Deployment는 생성되고 Pod 생성 요청만 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>기본값 (3단계) · Deployment 거부<br><code>resource Deployment/kca23/web-latest was blocked</code></td><td>none · Deployment 생성, Pod 거부<br><code>deployment.apps/web-latest created</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">latest Deployment 다시 제출</div><div class="cmd"><pre><code>kubectl apply -f 02-deploy-latest.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">deployment.apps/web-latest created</pre></div><div class="gy"><details class="yp" open data-file="02-deploy-latest.yaml" data-sha="296ff68b4d2fccca0f10b612ed255bbf4359caa53425fbb041af66dcacd4e70a"><summary>YAML 보기 · 02-deploy-latest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<section class="page step" id="step-12" data-k="legacy-6" data-title="none 상태에서 02 제출"><p class="crumb">실습 B · 주석 none · selector</p><header><h2 tabindex="-1"><span class="no">6</span> none 상태에서 02 제출 <span class="bd bd-before">적용 전</span><span class="bdt">Autogen 끔(none)</span></h2><span class="sl">슬라이드 S22</span></header><p class="eff">none이면 web-latest Deployment는 생성되고 Pod 생성 요청만 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>기본값 (3단계) · Deployment 거부<br><code>resource Deployment/kca23/web-latest was blocked</code></td><td>none · Deployment 생성, Pod 거부<br><code>deployment.apps/web-latest created</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">latest Deployment 다시 제출</div><div class="cmd"><pre><code>kubectl apply -f 02-deploy-latest.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">deployment.apps/web-latest created</pre></div><div class="gy"><details class="yp" open data-file="02-deploy-latest.yaml" data-sha="296ff68b4d2fccca0f10b612ed255bbf4359caa53425fbb041af66dcacd4e70a"><summary>YAML 보기 · 02-deploy-latest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
 <span class="yk">kind</span>:<span class="ys"> Deployment</span>
 <span class="yk">metadata</span>:
   <span class="yk">name</span>:<span class="ys"> web-latest</span>
@@ -432,22 +444,22 @@ sleep 5; kubectl get clusterpolicy kca23-disallow-latest -o jsonpath=&#x27;{.sta
     <span class="yk">spec</span>:
       <span class="yk">containers</span>:
         - <span class="yk">name</span>:<span class="ys"> web</span>
-<span class="hl hl-bad" data-n="← 문제: latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
-</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">ReplicaSet 거부 이벤트 조회</div><div class="cmd"><pre><code>sleep 10; kubectl -n kca23 get events --field-selector reason=FailedCreate,involvedObject.kind=ReplicaSet
+<span class="hl hl-bad" data-n="← latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">ReplicaSet 거부 이벤트 조회</div><div class="cmd"><pre><code>kubectl -n kca23 get events --field-selector reason=FailedCreate,involvedObject.kind=ReplicaSet
 kubectl -n kca23 get events --field-selector reason=FailedCreate,involvedObject.kind=ReplicaSet -o jsonpath=&#x27;{.items[0].message}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">LAST SEEN   TYPE      REASON         OBJECT                             MESSAGE
-11s         Warning   FailedCreate   replicaset/web-latest-7b647dc898   Error creating: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: ...
-11s         Warning   FailedCreate   replicaset/web-latest-7b647dc898   Error creating: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: ...
+10s         Warning   FailedCreate   replicaset/web-latest-7b647dc898   Error creating: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: ...
+10s         Warning   FailedCreate   replicaset/web-latest-7b647dc898   Error creating: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: ...
 ...
 Error creating: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
 
-resource Pod/kca23/web-latest-7b647dc898-c2p7z was blocked due to the following policies 
+resource Pod/kca23/web-latest-7b647dc898-qkvjr was blocked due to the following policies 
 
 kca23-disallow-latest:
   image-tag: &#x27;validation error: latest 태그 금지. rule image-tag failed at path /spec/containers/0/image/&#x27;</pre></div><p class="stuck">막힐 때: 이벤트가 없으면 10초 뒤 재조회</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
-<section class="page step" id="step-13" data-k="legacy-7" data-title="web-latest 상태"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">7</span> web-latest 상태 <span class="bd bd-before">적용 전</span><span class="bdt">Autogen 끔(none)</span></h2><span class="sl">슬라이드 S06</span></header><p class="eff">none에서는 Pod 생성 요청이 막혀 준비된 복제본이 0/1이다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계) · 1개 준비<br><code>web-latest   1/1</code></td><td>none · 준비 0개<br><code>web-latest   0/1</code></td></tr></table><div class="grp"><div class="cn">Deployment 상태 확인</div><div class="cmd"><pre><code>kubectl -n kca23 get deploy web-latest</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">NAME         READY   UP-TO-DATE   AVAILABLE   AGE
-web-latest   0/1     0            0           11s</pre></div><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
-<section class="page step" id="step-14" data-k="legacy-8" data-title="selector 생략 조건"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">8</span> selector 생략 조건 <span class="bd bd-after">적용 후</span><span class="bdt">selector</span></h2><span class="sl">슬라이드 S12</span></header><p class="eff">Pod 규칙에 selector(tier: web)를 넣으면 이 정책의 자동 규칙은 생기지 않는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>selector 없음 (2단계) · 규칙 2개<br><code>autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]</code></td><td>selector · 규칙 0개<br><code>{}</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">selector 정책 생성·자동 규칙 조회</div><div class="cmd"><pre><code>kubectl apply -f 05-cpol-selector.yaml
-sleep 5; kubectl get clusterpolicy kca23-selector -o jsonpath=&#x27;{.status.autogen}{&quot;\n&quot;}&#x27;
+<section class="page step" id="step-13" data-k="legacy-7" data-title="web-latest 상태"><p class="crumb">실습 B · 주석 none · selector</p><header><h2 tabindex="-1"><span class="no">7</span> web-latest 상태 <span class="bd bd-before">적용 전</span><span class="bdt">Autogen 끔(none)</span></h2><span class="sl">슬라이드 S23</span></header><p class="eff">none에서는 Pod 생성 요청이 막혀 준비된 복제본이 0/1이다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계) · 1개 준비<br><code>web-latest   1/1</code></td><td>none · 준비 0개<br><code>web-latest   0/1</code></td></tr></table><div class="grp"><div class="cn">Deployment 상태 확인</div><div class="cmd"><pre><code>kubectl -n kca23 get deploy web-latest</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+web-latest   0/1     0            0           10s</pre></div><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="legacy-8" data-title="selector 생략 조건"><p class="crumb">실습 B · 주석 none · selector</p><header><h2 tabindex="-1"><span class="no">8</span> selector 생략 조건 <span class="bd bd-after">적용 후</span><span class="bdt">selector</span></h2><span class="sl">슬라이드 S25</span></header><p class="eff">Pod 규칙에 selector(tier: web)를 넣으면 이 정책의 자동 규칙은 생기지 않는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>selector 없음 (2단계) · 규칙 2개<br><code>autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]</code></td><td>selector · 규칙 0개<br><code>{}</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">selector 정책 생성·자동 규칙 조회</div><div class="cmd"><pre><code>kubectl apply -f 05-cpol-selector.yaml
+kubectl get clusterpolicy kca23-selector -o jsonpath=&#x27;{.status.autogen}{&quot;\n&quot;}&#x27;
 kubectl get clusterpolicy kca23-selector -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}{&quot;  &quot;}{.match.any[0].resources.kinds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-selector created
 {}</pre></div><div class="gy"><details class="yp" open data-file="05-cpol-selector.yaml" data-sha="f4fd6c62aa247d9718c05180be88ee8c1b5578a0021f828eac3cc6436606d40e"><summary>YAML 보기 · 05-cpol-selector.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
 <span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
@@ -466,7 +478,7 @@ kubectl get clusterpolicy kca23-selector -o jsonpath=&#x27;{range .status.autoge
                 - Pod
               <span class="yk">namespaces</span>:
                 - kca23
-<span class="hl hl-key" data-n="← 핵심: 자동 생성 생략 조건">              <span class="yk">selector</span>:</span>
+<span class="hl hl-key" data-n="← 자동 생성 생략 조건">              <span class="yk">selector</span>:</span>
                 <span class="yk">matchLabels</span>:
 <span class="hl hl-key" data-n="← Pod 라벨 조건">                  <span class="yk">tier</span>:<span class="ys"> web</span></span>
       <span class="yk">validate</span>:
@@ -477,9 +489,9 @@ kubectl get clusterpolicy kca23-selector -o jsonpath=&#x27;{range .status.autoge
             <span class="yk">containers</span>:
               - <span class="yk">image</span>:<span class="ys"> &quot;!*:latest&quot;</span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><label class="chk"><input type="checkbox" data-k="legacy-8"> 이 단계 완료</label></section>
-<section class="page step" id="step-15" data-k="legacy-9" data-title="metadata 패턴 변환"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">9</span> metadata 패턴 변환 <span class="bd bd-after">적용 후</span><span class="bdt">namespace 패턴</span></h2><span class="sl">슬라이드 S13</span></header><p class="eff">metadata.namespace 패턴은 Deployment용 자동 규칙에서 spec.template 안으로 옮겨진다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>원래 Pod 규칙<br><code>{&quot;metadata&quot;:{&quot;namespace&quot;:&quot;!default&quot;}}</code></td><td>Deployment용 자동 복사본<br><code>{&quot;spec&quot;:{&quot;template&quot;:{&quot;metadata&quot;:{&quot;namespace&quot;:&quot;!default&quot;}}}}</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">정책 생성·원래 패턴과 자동 규칙 패턴 조회</div><div class="cmd"><pre><code>kubectl apply -f 06-cpol-namespace.yaml
+<section class="page step" id="step-15" data-k="legacy-9" data-title="metadata 패턴 변환"><p class="crumb">실습 C · 경로 변환</p><header><h2 tabindex="-1"><span class="no">9</span> metadata 패턴 변환 <span class="bd bd-after">적용 후</span><span class="bdt">namespace 패턴</span></h2><span class="sl">슬라이드 S27·S28</span></header><p class="eff">metadata.namespace 패턴은 Deployment용 자동 규칙에서 spec.template 안으로 옮겨진다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>원래 Pod 규칙<br><code>{&quot;metadata&quot;:{&quot;namespace&quot;:&quot;!default&quot;}}</code></td><td>Deployment용 자동 복사본<br><code>{&quot;spec&quot;:{&quot;template&quot;:{&quot;metadata&quot;:{&quot;namespace&quot;:&quot;!default&quot;}}}}</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">정책 생성·원래 패턴과 자동 규칙 패턴 조회</div><div class="cmd"><pre><code>kubectl apply -f 06-cpol-namespace.yaml
 kubectl get clusterpolicy kca23-no-default-ns -o jsonpath=&#x27;{.spec.rules[0].validate.pattern}{&quot;\n&quot;}&#x27;
-sleep 5; kubectl get clusterpolicy kca23-no-default-ns -o jsonpath=&#x27;{.status.autogen.rules[0].validate.pattern}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-no-default-ns created
+kubectl get clusterpolicy kca23-no-default-ns -o jsonpath=&#x27;{.status.autogen.rules[0].validate.pattern}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-no-default-ns created
 {&quot;metadata&quot;:{&quot;namespace&quot;:&quot;!default&quot;}}
 {&quot;spec&quot;:{&quot;template&quot;:{&quot;metadata&quot;:{&quot;namespace&quot;:&quot;!default&quot;}}}}</pre></div><div class="gy"><details class="yp" open data-file="06-cpol-namespace.yaml" data-sha="585324d603d5144893ffca63e899b0dc6c94b16456afbeaa09adca2e94238ae7"><summary>YAML 보기 · 06-cpol-namespace.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
 <span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
@@ -503,9 +515,9 @@ sleep 5; kubectl get clusterpolicy kca23-no-default-ns -o jsonpath=&#x27;{.statu
         <span class="yk">message</span>:<span class="ys"> &quot;default Namespace 금지&quot;</span>
         <span class="yk">pattern</span>:
           <span class="yk">metadata</span>:
-<span class="hl hl-key" data-n="← 핵심: Pod metadata 조건">            <span class="yk">namespace</span>:<span class="ys"> &quot;!default&quot;</span></span>
+<span class="hl hl-key" data-n="← Pod metadata 조건">            <span class="yk">namespace</span>:<span class="ys"> &quot;!default&quot;</span></span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 출력이 비면 몇 초 뒤 재조회</p><label class="chk"><input type="checkbox" data-k="legacy-9"> 이 단계 완료</label></section>
-<section class="page step" id="step-16" data-k="legacy-10" data-title="07 Deployment 제출"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">10</span> 07 Deployment 제출 <span class="bd bd-after">적용 후</span><span class="bdt">namespace 패턴</span></h2><span class="sl">슬라이드 S13</span></header><p class="eff">web-ns는 kca23에 있어도 Pod 템플릿에 namespace가 없어 생성 요청이 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계) · 생성됨<br><code>deployment.apps/web-ns created</code></td><td>정책 적용 · 거부됨<br><code>resource Deployment/kca23/web-ns was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">web-ns Deployment 제출</div><div class="cmd"><pre><code>kubectl apply -f 07-deploy-ns.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;07-deploy-ns.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+<section class="page step" id="step-16" data-k="legacy-10" data-title="07 Deployment 제출"><p class="crumb">실습 C · 경로 변환</p><header><h2 tabindex="-1"><span class="no">10</span> 07 Deployment 제출 <span class="bd bd-after">적용 후</span><span class="bdt">namespace 패턴</span></h2><span class="sl">슬라이드 S29</span></header><p class="eff">web-ns는 kca23에 있어도 Pod 템플릿에 namespace가 없어 생성 요청이 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계) · 생성됨<br><code>deployment.apps/web-ns created</code></td><td>정책 적용 · 거부됨<br><code>resource Deployment/kca23/web-ns was blocked</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">web-ns Deployment 제출</div><div class="cmd"><pre><code>kubectl apply -f 07-deploy-ns.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;07-deploy-ns.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
 
 resource Deployment/kca23/web-ns was blocked due to the following policies 
 
@@ -531,35 +543,286 @@ kca23-no-default-ns:
         - <span class="yk">name</span>:<span class="ys"> web</span>
           <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
 </code></pre><button class="cp" type="button">복사</button></div></details></div></div><label class="chk"><input type="checkbox" data-k="legacy-10"> 이 단계 완료</label></section>
-<section class="page step" id="step-17" data-k="A-과제" data-title="실습 과제 KCA-D5-009"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D5-009 <span class="bd bd-after">적용 후</span><span class="bdt">주석 Deployment</span></h2></header><p class="eff">아래 조건의 my-deploy-only.yaml을 직접 써서 Deployment용 자동 규칙 하나만 만든다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>주석 없음 (2단계) · 규칙 2개<br><code>autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]</code></td><td>Deployment · 규칙 1개<br><code>autogen-image-tag  [&quot;apps/v1/Deployment&quot;]</code></td></tr></table><table class="req"><tr><th>이름</th><td><code>kca23-deploy-only</code></td></tr><tr><th>라벨</th><td><code>lecture.kca/lab: kca23</code></td></tr><tr><th>규칙</th><td><code>image-tag, kinds Pod, namespaces kca23</code></td></tr><tr><th>패턴</th><td><code>spec.containers[].image &quot;!*:latest&quot;</code></td></tr><tr><th>동작</th><td><code>failureAction Enforce, background false</code></td></tr><tr><th>자동 규칙</th><td><code>Deployment만</code></td></tr></table><div class="grp"><div class="cn">내 정책 생성·자동 규칙과 설정 조회</div><div class="cmd"><pre><code>kubectl apply -f my-deploy-only.yaml
-sleep 5; kubectl get clusterpolicy kca23-deploy-only -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}{&quot;  &quot;}{.match.any[0].resources.kinds}{&quot;\n&quot;}{end}&#x27;
-kubectl get clusterpolicy kca23-deploy-only -o jsonpath=&#x27;{.spec.rules[0].validate.failureAction} {.spec.rules[0].match.any[0].resources.namespaces[0]} {.spec.rules[0].validate.pattern.spec.containers[0].image} {.spec.background} {.metadata.labels.lecture\.kca/lab}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-deploy-only created
+<section class="page step" id="step-17" data-k="legacy-11" data-title="주석 값별 자동 규칙"><p class="crumb">실습 D · 주석 값 · 생략 범위 · 변수</p><header><h2 tabindex="-1"><span class="no">11</span> 주석 값별 자동 규칙 <span class="bd bd-after">적용 후</span><span class="bdt">주석 값</span></h2><span class="sl">슬라이드 S31·S32</span></header><p class="eff">주석에 적은 컨트롤러만 자동 규칙 대상이 되고, CronJob은 autogen-cronjob- 규칙으로 따로 생긴다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>주석 없음 (2단계) · 6종 규칙 + CronJob 규칙<br><code>autogen-image-tag  [&quot;apps/v1/DaemonSet&quot;,&quot;apps/v1/Deployment&quot;,...]</code></td><td>Deployment,CronJob · Deployment 규칙 + CronJob 규칙<br><code>autogen-image-tag  [&quot;apps/v1/Deployment&quot;]</code></td></tr></table><div class="grp"><div class="cn">10단계 정책 정리 (kca23의 모든 Deployment를 막음)</div><div class="cmd"><pre><code>kubectl delete clusterpolicy kca23-no-default-ns</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca23-no-default-ns&quot; deleted</pre></div><div class="grp has-y"><div class="gl"><div class="cn">주석 Deployment,CronJob · CronJob 정책 생성</div><div class="cmd"><pre><code>kubectl apply -f 09-cpol-ann-dcj.yaml -f 10-cpol-ann-cj.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca23-ann-dcj clusterpolicy/kca23-ann-cj --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-ann-dcj created
+clusterpolicy.kyverno.io/kca23-ann-cj created
 Warning: Policies that match Pods apply to all Pods including those created and managed by controllers excluded from autogen. Use preconditions to exclude the Pods managed by controllers which are excluded from autogen. Refer to https://kyverno.io/docs/policy-types/cluster-policy/autogen/ for details.
+clusterpolicy.kyverno.io/kca23-ann-dcj condition met
+clusterpolicy.kyverno.io/kca23-ann-cj condition met</pre></div><div class="gy"><details class="yp" open data-file="09-cpol-ann-dcj.yaml" data-sha="feca61f94dc97577cbe5884f01d23015e02bb0e2e7d1db4c5b0bb86607534bbc"><summary>YAML 보기 · 09-cpol-ann-dcj.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca23-ann-dcj</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
+  <span class="yk">annotations</span>:
+<span class="hl hl-key" data-n="← Deployment + CronJob">    <span class="yk">pod-policies.kyverno.io/autogen-controllers</span>:<span class="ys"> Deployment,CronJob</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> image-tag</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca23
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;latest 태그 금지&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">spec</span>:
+            <span class="yk">containers</span>:
+              - <span class="yk">image</span>:<span class="ys"> &quot;!*:latest&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="10-cpol-ann-cj.yaml" data-sha="f57edba6c05b649b2ff858207129370d615e5b2605143b6c7e620c8d3874f029"><summary>YAML 보기 · 10-cpol-ann-cj.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca23-ann-cj</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
+  <span class="yk">annotations</span>:
+<span class="hl hl-key" data-n="← CronJob만">    <span class="yk">pod-policies.kyverno.io/autogen-controllers</span>:<span class="ys"> CronJob</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> image-tag</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca23
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;latest 태그 금지&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">spec</span>:
+            <span class="yk">containers</span>:
+              - <span class="yk">image</span>:<span class="ys"> &quot;!*:latest&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">정책별 자동 규칙 · CronJob 규칙 패턴</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca23-ann-dcj -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}{&quot;  &quot;}{.match.any[0].resources.kinds}{&quot;\n&quot;}{end}&#x27;
+kubectl get clusterpolicy kca23-ann-cj -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}{&quot;  &quot;}{.match.any[0].resources.kinds}{&quot;\n&quot;}{end}&#x27;
+kubectl get clusterpolicy kca23-ann-dcj -o jsonpath=&#x27;{.status.autogen.rules[1].validate.pattern}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">autogen-image-tag  [&quot;apps/v1/Deployment&quot;]
+autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]
+autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]
+{&quot;spec&quot;:{&quot;jobTemplate&quot;:{&quot;spec&quot;:{&quot;template&quot;:{&quot;spec&quot;:{&quot;containers&quot;:[{&quot;image&quot;:&quot;!*:latest&quot;}]}}}}}}</pre></div><div class="grp"><div class="cn">두 정책 삭제 (다음 단계 Deployment 결과에 섞이지 않게)</div><div class="cmd"><pre><code>kubectl delete clusterpolicy kca23-ann-dcj kca23-ann-cj</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca23-ann-dcj&quot; deleted
+clusterpolicy.kyverno.io &quot;kca23-ann-cj&quot; deleted</pre></div><p class="stuck">막힐 때: 규칙이 안 보이면 몇 초 뒤 같은 get 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-11"> 이 단계 완료</label></section>
+<section class="page step" id="step-18" data-k="legacy-12" data-title="selector 규칙 하나 + 주석"><p class="crumb">실습 D · 주석 값 · 생략 범위 · 변수</p><header><h2 tabindex="-1"><span class="no">12</span> selector 규칙 하나 + 주석 <span class="bd bd-after">적용 후</span><span class="bdt">selector + 주석</span></h2><span class="sl">슬라이드 S34·S35</span></header><p class="eff">규칙 하나라도 selector를 쓰면 주석이 Deployment여도 이 정책의 자동 규칙은 0개라 latest Deployment가 통과한다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>주석 Deployment,CronJob (11단계) · 자동 규칙 있음<br><code>autogen-image-tag  [&quot;apps/v1/Deployment&quot;]</code></td><td>selector 규칙 + 주석 Deployment · 자동 규칙 0개<br><code>{}</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">규칙 2개(하나만 selector) · 주석 Deployment 정책 생성</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-sel2-ann.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca23-sel2 --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-sel2 created
+Warning: Policies that match Pods apply to all Pods including those created and managed by controllers excluded from autogen. Use preconditions to exclude the Pods managed by controllers which are excluded from autogen. Refer to https://kyverno.io/docs/policy-types/cluster-policy/autogen/ for details.
+clusterpolicy.kyverno.io/kca23-sel2 condition met</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-sel2-ann.yaml" data-sha="d86e29e6b71a1d89d399b7ccc50c2758cfc3f072584b18857fa996cf6126595a"><summary>YAML 보기 · 11-cpol-sel2-ann.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca23-sel2</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
+  <span class="yk">annotations</span>:
+<span class="hl hl-key" data-n="← Deployment만 지정">    <span class="yk">pod-policies.kyverno.io/autogen-controllers</span>:<span class="ys"> Deployment</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+<span class="hl hl-key" data-n="← 생략 조건 없는 규칙">    - <span class="yk">name</span>:<span class="ys"> image-tag</span></span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca23
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;latest 태그 금지&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">spec</span>:
+            <span class="yk">containers</span>:
+              - <span class="yk">image</span>:<span class="ys"> &quot;!*:latest&quot;</span>
+    - <span class="yk">name</span>:<span class="ys"> team-label</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+<span class="hl hl-bad" data-n="← 이 규칙 하나로 정책 전체 생략">              <span class="yk">selector</span>:</span>
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">tier</span>:<span class="ys"> web</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team 라벨 필요&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+              <span class="yk">team</span>:<span class="ys"> &quot;?*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">자동 규칙 조회</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca23-sel2 -o jsonpath=&#x27;{.status.autogen}{&quot;\n&quot;}&#x27;
+kubectl get clusterpolicy kca23-sel2 -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}{&quot;  &quot;}{.match.any[0].resources.kinds}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">{}</pre></div><div class="grp has-y"><div class="gl"><div class="cn">latest Deployment 서버 dry-run (저장 안 함)</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 12-deploy-web-sel.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/web-sel created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="12-deploy-web-sel.yaml" data-sha="9dbbacb52fa7d0a3c59998ae8fc282c41fb5f785cd76fd54a9494f099c58123d"><summary>YAML 보기 · 12-deploy-web-sel.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<span class="yk">kind</span>:<span class="ys"> Deployment</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> web-sel</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca23</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
+<span class="yk">spec</span>:
+  <span class="yk">replicas</span>:<span class="ys"> 1</span>
+  <span class="yk">selector</span>:
+    <span class="yk">matchLabels</span>:
+      <span class="yk">app</span>:<span class="ys"> web</span>
+  <span class="yk">template</span>:
+    <span class="yk">metadata</span>:
+      <span class="yk">labels</span>:
+        <span class="yk">app</span>:<span class="ys"> web</span>
+    <span class="yk">spec</span>:
+      <span class="yk">containers</span>:
+        - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-bad" data-n="← latest 태그">          <span class="yk">image</span>:<span class="ys"> nginx:latest</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: web-sel이 거부되면 11단계 마지막 삭제 명령 확인</p><label class="chk"><input type="checkbox" data-k="legacy-12"> 이 단계 완료</label></section>
+<section class="page step" id="step-19" data-k="legacy-13" data-title="deny 변수 경로 변환"><p class="crumb">실습 D · 주석 값 · 생략 범위 · 변수</p><header><h2 tabindex="-1"><span class="no">13</span> deny 변수 경로 변환 <span class="bd bd-after">적용 후</span><span class="bdt">deny 변수</span></h2><span class="sl">슬라이드 S37·S38</span></header><p class="eff">자동 규칙의 request.object.metadata는 Pod 템플릿 metadata로 바뀌어, 컨트롤러 자신의 라벨은 보지 않는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>원래 Pod 규칙 key<br><code>{{ request.object.metadata.labels.team || &#x27;&#x27; }}</code></td><td>Deployment용 자동 규칙 key<br><code>{{ request.object.spec.template.metadata.labels.team || &#x27;&#x27; }}</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">team 라벨 deny 정책 생성</div><div class="cmd"><pre><code>kubectl apply -f 13-cpol-team-deny.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca23-team --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-team created
+clusterpolicy.kyverno.io/kca23-team condition met</pre></div><div class="gy"><details class="yp" open data-file="13-cpol-team-deny.yaml" data-sha="3afb883692d783a7336e4032d8f353266bf8f7caa18c5849bcd10792e04dfa17"><summary>YAML 보기 · 13-cpol-team-deny.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca23-team</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> team-label</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca23
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team label required&quot;</span>
+        <span class="yk">deny</span>:
+          <span class="yk">conditions</span>:
+            <span class="yk">any</span>:
+<span class="hl hl-key" data-n="← 자동 규칙에서 경로가 바뀜">              - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.team || &#x27;&#x27; }}&quot;</span></span>
+                <span class="yk">operator</span>:<span class="ys"> Equals</span>
+                <span class="yk">value</span>:<span class="ys"> &quot;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">자동 규칙의 바뀐 key</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca23-team -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}  {.validate.deny.conditions.any[0].key}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">autogen-team-label  {{ request.object.spec.template.metadata.labels.team || &#x27;&#x27; }}
+autogen-cronjob-team-label  {{ request.object.spec.jobTemplate.spec.template.metadata.labels.team || &#x27;&#x27; }}</pre></div><div class="grp has-y"><div class="gl"><div class="cn">d-top(겉면 라벨) · d-tpl(템플릿 라벨) · cj-top(겉면·jobTemplate 라벨) 서버 dry-run</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 14-team-workloads.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/d-tpl created (server dry run)
+Error from server: error when creating &quot;14-team-workloads.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca23/d-top was blocked due to the following policies 
+
+kca23-team:
+  autogen-team-label: team label required
+
+Error from server: error when creating &quot;14-team-workloads.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource CronJob/kca23/cj-top was blocked due to the following policies 
+
+kca23-team:
+  autogen-cronjob-team-label: team label required</pre></div><div class="gy"><details class="yp" open data-file="14-team-workloads.yaml" data-sha="fb3fcac964fe920b067435cfdd6723a676f7c69257f4f27e484661c0eb80f60c"><summary>YAML 보기 · 14-team-workloads.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<span class="yk">kind</span>:<span class="ys"> Deployment</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 겉면 라벨만">  <span class="yk">name</span>:<span class="ys"> d-top</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca23</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
+<span class="hl hl-key" data-n="← team 라벨">    <span class="yk">team</span>:<span class="ys"> a</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">replicas</span>:<span class="ys"> 1</span>
+  <span class="yk">selector</span>:
+    <span class="yk">matchLabels</span>:
+      <span class="yk">app</span>:<span class="ys"> d-top</span>
+  <span class="yk">template</span>:
+    <span class="yk">metadata</span>:
+      <span class="yk">labels</span>:
+        <span class="yk">app</span>:<span class="ys"> d-top</span>
+    <span class="yk">spec</span>:
+      <span class="yk">containers</span>:
+        - <span class="yk">name</span>:<span class="ys"> web</span>
+          <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<span class="yk">kind</span>:<span class="ys"> Deployment</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 템플릿 라벨만">  <span class="yk">name</span>:<span class="ys"> d-tpl</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca23</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
+<span class="yk">spec</span>:
+  <span class="yk">replicas</span>:<span class="ys"> 1</span>
+  <span class="yk">selector</span>:
+    <span class="yk">matchLabels</span>:
+      <span class="yk">app</span>:<span class="ys"> d-tpl</span>
+  <span class="yk">template</span>:
+    <span class="yk">metadata</span>:
+      <span class="yk">labels</span>:
+        <span class="yk">app</span>:<span class="ys"> d-tpl</span>
+<span class="hl hl-key" data-n="← team 라벨">        <span class="yk">team</span>:<span class="ys"> a</span></span>
+    <span class="yk">spec</span>:
+      <span class="yk">containers</span>:
+        - <span class="yk">name</span>:<span class="ys"> web</span>
+          <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> batch/v1</span>
+<span class="yk">kind</span>:<span class="ys"> CronJob</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 겉면·jobTemplate 라벨, Pod 템플릿에는 없음">  <span class="yk">name</span>:<span class="ys"> cj-top</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca23</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca23</span>
+<span class="hl hl-key" data-n="← team 라벨">    <span class="yk">team</span>:<span class="ys"> a</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">schedule</span>:<span class="ys"> &quot;0 0 * * *&quot;</span>
+  <span class="yk">jobTemplate</span>:
+    <span class="yk">metadata</span>:
+      <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← team 라벨">        <span class="yk">team</span>:<span class="ys"> a</span></span>
+    <span class="yk">spec</span>:
+      <span class="yk">template</span>:
+        <span class="yk">spec</span>:
+          <span class="yk">restartPolicy</span>:<span class="ys"> Never</span>
+          <span class="yk">containers</span>:
+            - <span class="yk">name</span>:<span class="ys"> job</span>
+              <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: d-top·cj-top이 created면 몇 초 뒤 dry-run 재실행</p><label class="chk"><input type="checkbox" data-k="legacy-13"> 이 단계 완료</label></section>
+<section class="page step" id="step-20" data-k="D-결과" data-title="결과 비교"><p class="crumb">실습 D · 주석 값 · 생략 범위 · 변수</p><header><h2 tabindex="-1"><span class="no">결과</span> 결과 비교 </h2><span class="sl">슬라이드 S39</span></header><p class="eff">정책마다 생긴 자동 규칙과 Deployment 결과를 한 표로 모은다.</p><table>
+<tr><th>정책</th><th>주석·조건</th><th>자동 규칙</th><th>Deployment 결과</th><th>단계</th></tr>
+<tr><td><code>kca23-disallow-latest</code></td><td>주석 없음</td><td><code>autogen-image-tag</code> 6종 + <code>autogen-cronjob-image-tag</code></td><td>latest 거부</td><td>2~3</td></tr>
+<tr><td><code>kca23-disallow-latest</code></td><td><code>none</code></td><td>없음</td><td>생성, Pod 0/1</td><td>5~7</td></tr>
+<tr><td><code>kca23-selector</code></td><td>selector</td><td>없음</td><td>-</td><td>8</td></tr>
+<tr><td><code>kca23-no-default-ns</code></td><td>metadata 패턴</td><td>패턴이 <code>spec.template.metadata</code>로 이동</td><td>거부</td><td>9~10</td></tr>
+<tr><td><code>kca23-ann-dcj</code></td><td><code>Deployment,CronJob</code></td><td>Deployment 1종 + CronJob</td><td>-</td><td>11</td></tr>
+<tr><td><code>kca23-ann-cj</code></td><td><code>CronJob</code></td><td>CronJob만</td><td>-</td><td>11</td></tr>
+<tr><td><code>kca23-sel2</code></td><td>규칙 하나 selector + <code>Deployment</code></td><td>없음(정책 전체)</td><td>latest 생성(server dry run)</td><td>12</td></tr>
+<tr><td><code>kca23-team</code></td><td>deny <code>request.object.metadata</code></td><td>key가 템플릿 metadata로 이동</td><td>d-top 거부 · d-tpl 생성(server dry run)</td><td>13</td></tr>
+</table><label class="chk"><input type="checkbox" data-k="D-결과"> 이 단계 완료</label></section>
+<section class="page step" id="step-21" data-k="D-과제" data-title="실습 과제 KCA-D5-009"><p class="crumb">실습 D · 주석 값 · 생략 범위 · 변수</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D5-009 <span class="bd bd-after">적용 후</span><span class="bdt">주석 Deployment</span></h2><span class="sl">슬라이드 S40·S41</span></header><p class="eff">아래 조건의 my-deploy-only.yaml을 직접 써서 Deployment용 자동 규칙 하나만 만든다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>주석 없음 (2단계) · 규칙 2개<br><code>autogen-cronjob-image-tag  [&quot;batch/v1/CronJob&quot;]</code></td><td>Deployment · 규칙 1개<br><code>autogen-image-tag  [&quot;apps/v1/Deployment&quot;]</code></td></tr></table><table class="req"><tr><th>파일</th><td><code>my-deploy-only.yaml 하나, ClusterPolicy kca23-deploy-only, 라벨 lecture.kca/lab: kca23</code></td></tr><tr><th>규칙</th><td><code>image-tag, kinds Pod, namespaces kca23</code></td></tr><tr><th>패턴</th><td><code>spec.containers[].image &quot;!*:latest&quot;</code></td></tr><tr><th>동작</th><td><code>failureAction Enforce, background false</code></td></tr><tr><th>자동 규칙</th><td><code>Deployment용만, CronJob용 없음</code></td></tr></table><div class="grp"><div class="cn">내 정책 적용</div><div class="cmd"><pre><code>kubectl apply -f my-deploy-only.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-deploy-only created
+Warning: Policies that match Pods apply to all Pods including those created and managed by controllers excluded from autogen. Use preconditions to exclude the Pods managed by controllers which are excluded from autogen. Refer to https://kyverno.io/docs/policy-types/cluster-policy/autogen/ for details.</pre></div><div class="grp"><div class="cn">Ready 대기 · 자동 규칙 · 설정 확인</div><div class="cmd"><pre><code>kubectl wait --for=condition=Ready clusterpolicy/kca23-deploy-only --timeout=60s
+kubectl get clusterpolicy kca23-deploy-only -o jsonpath=&#x27;{range .status.autogen.rules[*]}{.name}{&quot;  &quot;}{.match.any[0].resources.kinds}{&quot;\n&quot;}{end}&#x27;
+kubectl get clusterpolicy kca23-deploy-only -o jsonpath=&#x27;{.spec.rules[0].validate.failureAction} {.spec.rules[0].match.any[0].resources.namespaces[0]} {.spec.rules[0].validate.pattern.spec.containers[0].image} {.spec.background} {.metadata.labels.lecture\.kca/lab}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca23-deploy-only condition met
 autogen-image-tag  [&quot;apps/v1/Deployment&quot;]
-Enforce kca23 !*:latest false kca23</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q009_FILE=my-deploy-only.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">...
-PASS: 규칙 1개(Deployment만)
-...
-RESULT pass=48 fail=0</pre></div><p class="stuck">막힐 때: 규칙이 2개 이상이면 주석 값 확인</p><label class="chk"><input type="checkbox" data-k="A-과제"> 이 단계 완료</label></section>
-<section class="page step" id="step-18" data-k="A-판정" data-title="자동 판정(선택)"><p class="crumb">실습 · v1.19 레거시 ClusterPolicy</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2></header><p class="eff">0~10단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+Enforce kca23 !*:latest false kca23</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q009_FILE=my-deploy-only.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+RESULT pass=120 fail=0</pre></div><p class="stuck">막힐 때: autogen-cronjob 줄이 보이면 주석 값, 규칙이 6종이면 주석 키 철자 확인</p><label class="chk"><input type="checkbox" data-k="D-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-22" data-k="D-판정" data-title="자동 판정(선택)"><p class="crumb">실습 D · 주석 값 · 생략 범위 · 변수</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~13단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
 SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D5-009 판정 생략
 
-RESULT pass=&lt;n&gt; fail=0</pre></div><label class="chk"><input type="checkbox" data-k="A-판정"> 이 단계 완료</label></section>
-<section class="page step" id="step-19" data-k="A-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2></header><p class="eff">reset은 실습 리소스만, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca23, Namespace kca23 비어 있음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca23&quot; ...
+RESULT pass=111 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="D-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-23" data-k="E-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S57</span></header><p class="eff">reset은 실습·과제 정책과 Namespace 안 Deployment·Pod를 지우고 빈 Namespace를 다시 만들고, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca23, Namespace kca23 만 있음, 실습 정책 없음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca23&quot; ...
 Deleted nodes: [&quot;kca23-control-plane&quot;]
-정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="A-정리"> 이 단계 완료</label></section>
+정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="E-정리"> 이 단계 완료</label></section>
 <section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
 <section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
 <tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
 <tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
 <tr><td>kind 생성 중 control-plane 실패</td><td>메모리 부족, 다른 kind 클러스터 실행 중</td><td><code>kind get clusters</code>, Docker 메모리 4GiB 이상, 필요 없는 클러스터는 소유자가 직접 정리</td></tr>
-<tr><td>정책 apply 시 <code>failed calling webhook "mutate-policy.kyverno.svc"</code></td><td>Kyverno webhook 준비 전</td><td><code>./setup.sh</code> 재실행(멱등, webhook 대기 포함)</td></tr>
 <tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca23</code></td></tr>
 <tr><td>setup: <code>WARN: kubectl ... 1.34~1.36 밖</code></td><td>실습용 kubectl 없음, PATH의 다른 버전 사용</td><td>도구 확인 단계로 <code>~/.kca-lab/bin/kubectl</code> v1.35.8 받기, 또는 <code>KCA_KUBECTL=&lt;v1.35 kubectl 경로&gt;</code></td></tr>
-<tr><td>기대 출력과 다름(created/unchanged)</td><td>이전 실습 잔여 리소스</td><td><code>./reset.sh</code> 후 해당 파트 1단계부터</td></tr>
+<tr><td>정책 적용 직후 결과가 이전 단계와 같음</td><td>webhook·status에 새 정책이 아직 반영 전</td><td>몇 초 뒤 그 단계의 마지막 조회·제출 명령만 다시 실행</td></tr>
+<tr><td>12단계 web-sel이 거부됨</td><td>11단계 마지막 삭제를 건너뛰어 <code>kca23-ann-dcj</code>가 남음</td><td><code>kubectl delete clusterpolicy kca23-ann-dcj kca23-ann-cj</code> 후 다시</td></tr>
+<tr><td>13단계 d-tpl도 거부됨</td><td>10단계 정책 <code>kca23-no-default-ns</code>가 남음(11단계 첫 명령 건너뜀)</td><td><code>kubectl delete clusterpolicy kca23-no-default-ns</code> 후 다시</td></tr>
+<tr><td>기대 출력과 다름(created/unchanged)</td><td>이전 실습 잔여 리소스</td><td><code>./reset.sh</code> 후 0단계부터</td></tr>
+<tr><td>reset: <code>실습 외 리소스 존재</code></td><td>kca23에 실습 라벨 없이 직접 만든 리소스</td><td>출력된 리소스를 확인해 직접 정리 후 <code>./reset.sh</code></td></tr>
 <tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
-<tr><td>ClusterPolicy apply가 거부되거나, 이미 있던 정책이 latest Deployment를 막지 않음</td><td>Kyverno v1.20 이상 설치(새 레거시 정책 생성 거부, 기존 정책 미실행)</td><td><code>kubectl -n kyverno get deploy kyverno-admission-controller -o jsonpath='{.spec.template.spec.containers[0].image}'</code> = <code>...:v1.19.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
-<tr><td>Pod 이름·시간이 출력과 다름</td><td>실행마다 생성</td><td>정상</td></tr>
-</table><p class="note">출력의 Pod 이름 해시·시각은 실행마다 다릅니다. 긴 줄은 ...로 줄였고, ClusterPolicy deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+<tr><td>ClusterPolicy apply가 거부되거나 latest Deployment가 막히지 않음</td><td>Kyverno v1.20 이상 설치(레거시 정책 미실행)</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+<tr><td>ReplicaSet·Pod 이름·시간이 출력과 다름</td><td>실행마다 생성</td><td>정상</td></tr>
+</table><p class="note">출력의 ReplicaSet·Pod 이름 해시·시각은 실행마다 다릅니다. 긴 줄은 ...로 줄였고, kyverno.io deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
 </main>
 <div class="pager">
   <button type="button" id="prev">이전</button>
@@ -569,7 +832,7 @@ Deleted nodes: [&quot;kca23-control-plane&quot;]
 <script>
 (function(){
   try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
-  var KEY="kca23-guide-v4", TOTAL=19;
+  var KEY="kca23-guide-v5", TOTAL=23;
   var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
   var known=order.concat(['trouble']);
   var st={cur:'overview',done:{}};

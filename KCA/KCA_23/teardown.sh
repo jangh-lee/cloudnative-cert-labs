@@ -11,5 +11,5 @@ if cluster_exists; then
 else
   echo "클러스터 $CLUSTER 없음"
 fi
-rm -f "$KCFG" "$IDF"
+rm -f "${KCFG:?}" "${IDF:?}"
 echo "정리 완료"

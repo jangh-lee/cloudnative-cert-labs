@@ -1,0 +1,33 @@
+lesson: KCA_24
+verified: {level: L3, date: "2026-12-08", host: "macOS arm64, colima Docker 29.5.2", result: "setup rc 0, guide_walk 13단계(과제 문항 개정본 명령), verify 풀이 143/0 WARN 0(음성 2개 FAIL 3·5건), 패키지 verify 112/0(과제 SKIP), 학습자 답안 verify 135/0, teardown; L1 bash -n 6개·YAML 13개·명령 일치·CLI v1.19.2·가이드 UI 17/17·publish_check; Codex 2차 지적 반영; 2026-12-08 덱 51장 data-id 대조·슬라이드 장 표기"}
+clusters:
+  - {tool: kind, name: kca24, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2, kyverno-cli: v1.19.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
+images: ["registry.k8s.io/pause:3.10 (과제 Deployment d-run만 실행, 나머지 replicas 0)"]
+podSubmit: "실제 생성(ConfigMap·Secret·Deployment), 매분 실행·TTL 대기 명령마다 최대 150초"
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+files:
+  - {path: 00-namespace.yaml, sha256: 2c5b32967c80aa6998c78baec83274d46f67a796ede2ce2a1af17527d6f4e8f0}
+  - {path: 01-clusterrole-cleanup-deploy.yaml, sha256: 683244758e3394915c99696595b4af2fc18877c0fdbbfb5f8646672fb69a2dd1}
+  - {path: 02-deploy-task.yaml, sha256: 1782c92568ea4d65b10a3489574fa0490d8dfd84c43a0dfad27ed88ade9efbfc}
+  - {path: 03-cms.yaml, sha256: 2168edd36cce98582d3441b283f6a3bf2486acf7e6a213de08abb7abe04a4979}
+  - {path: 10-cleanpol-batch-reqobj.yaml, sha256: 526c75395ef30e13ca5eab91daed4f1faeb68206a99d13346995b4d5281f4247}
+  - {path: 11-clusterrole-cleanup-cm.yaml, sha256: f7933f805a1dd63d1fd6ede8261df96cd7e43df987547edb838ad28b1827728c}
+  - {path: 12-cleanpol-batch.yaml, sha256: 6815633eedbea51737f676d1ac4e7f17d90d1918f6e1e0a5af7208907e4ea15e}
+  - {path: 13-ccpol-6field.yaml, sha256: 8fe8a53d884287fa6ccf6f55f566931a3d5d06fcce931419507be06bb8e834ce}
+  - {path: 14-ccpol-batch-other.yaml, sha256: fc98acc5e77c7572cec96208f6649ec7db7a87725b52db21871ff255bf481305}
+  - {path: 20-cm-ttl.yaml, sha256: 006e7c7c779a1e6248dce1fd3c2b20b70d63b0a54c656a384d8f42f6ad248bb2}
+  - {path: 21-deploy-ttl.yaml, sha256: a21ee040a02819c7578ab97f7f0929793e22f744fc55d2d8b8ed915f6247b5e3}
+  - {path: 22-cm-ttl-bad.yaml, sha256: 61f8d6a19ed918a87ea930f8feab153f409b4dd068dc8721f53b8ba30ad549ba}
+  - {path: 23-secret-ttl.yaml, sha256: 3a295610eb0eaebe8a3443d3dbf152191c22cb890aa6d43f04862b7d475926dc}
+  - {path: README.md, sha256: f2586f7f24dd02801bbb26754b07b5445bdf8474b00ac6f53a26c471cc6b12ee}
+  - {path: env.sh, sha256: ff7ec2f356c4381300dfb3bf6a32ab1316e87a351dbb73891439dbdb18175682}
+  - {path: guide.html, sha256: faae7a6e3d82de7777b383921a4c982731898d5f2ba125f1d6ca8aeaf943bc5e}
+  - {path: lib.sh, sha256: 47c56e5638e69a08aa1e9e8f42c3426c17e4e4363d2ed8c1972d79233d4d5061}
+  - {path: reset.sh, sha256: 88953c266f8c7075161739cbe90e5486bc17f48b3349f43800794ab3064f827b}
+  - {path: setup.sh, sha256: 7d4b56bd9afa927236a38b7dc480f60a620db81dc85b5b21d04327232743d931}
+  - {path: teardown.sh, sha256: f2fdc2145a282756fc1d61049c93a91458fef3fb4b8809aacf59766478460eb4}
+  - {path: verify.sh, sha256: 911f354228a681aae36daef3301caf3382a1caff1567276676c32270bfd5fe47}
+sources: [D31, D33, D86, D114, D116, D205, D206, D207, D208, D209, D210, D211, D212, D213, D214]

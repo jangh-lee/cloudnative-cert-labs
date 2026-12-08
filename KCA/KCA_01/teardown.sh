@@ -3,7 +3,7 @@
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 require_docker
-mode_init "$@"
+mode_init "${1:-}"
 if cluster_exists; then
   ensure_kubeconfig
   owned || die "$(owner_hint)"

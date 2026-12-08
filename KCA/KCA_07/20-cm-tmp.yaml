@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tmp-cm
+  namespace: kca07
+  labels:
+    lecture.kca/lab: kca07
+    lecture.kca/tmp: "true"
+data:
+  note: delete-me

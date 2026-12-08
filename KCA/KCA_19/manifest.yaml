@@ -1,0 +1,31 @@
+lesson: KCA_19
+verified: {level: L3, date: "2026-12-02", host: "macOS arm64, Docker 29.5.2 (Colima)", result: "L3 재실행(r2, Codex 후속 settle_all·5·7단계 image·주석 비교·거부 리터럴·과제 app-extra·음성 6개 반영): setup rc 0 → guide_walk 0~9·과제(실행 출력 = 예상 출력, digest 제외) → verify(풀이) pass=154 fail=0 → verify(KCA_Q068_FILE=풀이) pass=113 fail=0 → zip 해제본 verify pass=79 fail=0(과제 SKIP) → teardown(클러스터·레지스트리·실습 태그·키 폴더 삭제), 로그 qa/KCA_19_L3_r2_*.log. 1차 L3: 추가 확인 C1~C8(OCI index·allowInsecureRegistry·Secret 권한·클러스터 안 이름 해석·서명 이름과 검증 이름·서버 dry-run verifyImages·reset .sig 삭제·키 권한), verify 118·zip 76, 로그 qa/KCA_19_L3_*.log"}
+clusters:
+  - {tool: kind, name: kca19, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2, cosign: v3.1.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2, set: "features.registryClient.allowInsecure=true"}
+images:
+  - registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+labImages: "setup build: registry:2.8.3 + LABEL → localhost:5019/kca19/{app:signed,app:unsigned,app:other,tools:1.0,web:v1,web:v2}"
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+registry: {container: kca19-registry, host: "localhost:5019", cluster: "kca19-registry:5000", node: "certs.d/kca19-registry:5000/hosts.toml → http://kca19-registry:5000", delete: enabled}
+keys: {path: "~/.kca-lab/kca19/", created: "setup마다 새로", secret: "kyverno/kca19-cosign (cosign.pub만)", repo: "키 파일 없음"}
+files:
+  - {path: 00-namespace.yaml, sha256: 5c21910d7523a6917383d71945609b829e85b7a3e66709574059215178682292}
+  - {path: 01-pod-images.yaml, sha256: 6b78a545034bea5aba2e602153a2ed6f89368c5726febf8ac3f589fe2bf4d370}
+  - {path: 11-cpol-web-rekor.yaml, sha256: 97045a11af7df0064d64646cd31fe4b5696041a4870bae09d8e4ea481b54df0c}
+  - {path: 12-cpol-web.yaml, sha256: 3dcc193ccaaf1820d1c21914c9bf5107b2c1eedfa4ce3f8c46b07bb9a38c4ed4}
+  - {path: 13-cpol-web-nomutate.yaml, sha256: 81d9bffa3b601293ece9f86bb818db39af19873f3a0163b99eaa31678994190d}
+  - {path: 14-cpol-web-tagok.yaml, sha256: ffaceb13e88046afd06061ec1a8013a1002d54aa3a26d7e950347c71234b0536}
+  - {path: 15-cpol-web-audit.yaml, sha256: a34848ff4976742b1dbd6ef3504d6d2818cf91150bf57e5a33469be579c889eb}
+  - {path: 16-cpol-images.yaml, sha256: ee4b3d19fdbacd99acea5ff901c1c7736d43d3977e82192a14e41e11c6793509}
+  - {path: README.md, sha256: 8658c8558b1c308459ee9393441401d0c384f8ba065e85d438b998b5173f40ad}
+  - {path: env.sh, sha256: 20ee31e0c5eb6d16f47491cd353d0d17b3cc1bd7e042298b1a3a01074100a1ee}
+  - {path: guide.html, sha256: 121da0dba32902c50708bd12b364a8f904baaf6251d9ca0135696af1670bd9c2}
+  - {path: lib.sh, sha256: e2448da4124d42c5a77990486fd10410a5aed87c7a0d93432119f47a34f97f7c}
+  - {path: reset.sh, sha256: eaa921e48c42927cabf16685458d7e5c1335c760ff192e2b1ea29737bf9554a8}
+  - {path: setup.sh, sha256: fecc842f1bae5ce45f9cb623b6e94be8be089c984ec216fbb6349d0b6ea8f923}
+  - {path: teardown.sh, sha256: 6528f7e8eb7ee79477dafb09fed185eec1a21ceb461bb2ca81f8674776dd366f}
+  - {path: verify.sh, sha256: d8d5119d89ff4846649b8366feb5fe0cdb182652559e0cf46ce2314e418c9c27}
+sources: [D164, D64, D165, D166, D167, D168, D169, D170, D171, D172, D111, D173, D201]

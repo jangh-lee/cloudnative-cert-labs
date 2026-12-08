@@ -1,0 +1,31 @@
+lesson: KCA_14
+verified: {level: L3, date: "2026-12-02", host: "macOS arm64 colima", result: "setup → guide_walk(46 명령, 7단계 거부 1개 rc=1 의도) → verify pass 125 fail 0 → 패키지 zip verify(과제 SKIP) → teardown, 격리(~/.kube/config·helm repo·current-context) 변화 없음, 로그 qa/KCA_14_L3_setup·walk·verify·verify_pkg·teardown.log, 가이드 출력 = L3 실제 출력; L1 bash -n(bash 3.2)·YAML·steps.json 파싱·과제 명령 6개 = 문항 원문·가이드 UI"}
+clusters:
+  - {tool: kind, name: kca14, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
+images:
+  - nginx:1.27
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+disruption: "4단계 kyverno-reports-controller replicas 0 → 5단계 1 (실습 클러스터 안, reset·setup·verify 복구)"
+files:
+  - {path: 00-namespace.yaml, sha256: fa13b06ea06d477a685bf116fdbc004ff768f4cec88cfe679273cdc70d9ed07b}
+  - {path: 01-pod-old-nolabel.yaml, sha256: e2518ea8d00c8f1697ad23588b17fea7e6dccae24de285b6af2c8026f89d8f9d}
+  - {path: 02-pod-sys-agent.yaml, sha256: af4c8cc7860f981a6eb56eecff01426faebfd1b8fc0c67d6dc9b293cec627945}
+  - {path: 03-pod-probe.yaml, sha256: b149d413c999095205645f6b40f86ffd92bf92308996e682b5f9102bf6ee9bf3}
+  - {path: 04-pod-late.yaml, sha256: 1fc9748f3613f094e8cb69e9a6c762871b1b163b5f432d6da05324c51144d535}
+  - {path: 11-cpol-app.yaml, sha256: d15a09bdb0b8a140199286faf1dd536eeb38d97c6f68a1f7d243bc34e7b4459d}
+  - {path: 12-cpol-ns-env.yaml, sha256: f5ff13ddb87df7250a8075c1a49791ed3e8e5df3d08a7b35ce1393e242e8f9d8}
+  - {path: 13-cpol-mix.yaml, sha256: e7c75d17712852f7493c94c7bc68c05902271ebb9251a0e7b019177f401a1dc0}
+  - {path: 14-cpol-soft.yaml, sha256: ccff1f35fccb971fcf667736cff8148cb0fd70bbff462c6d143c199ccfc5e1a9}
+  - {path: 15-cpol-app-enforce.yaml, sha256: fb139e8288a1a9b0ed08871b4bb8e3f05dd5d310ca3bef5315f9e1781f90d089}
+  - {path: README.md, sha256: 9a29753d91379a16073c5e8a0a0983a7269dfef89fee6a640ecb781df791af99}
+  - {path: env.sh, sha256: 4d27ae7cddfee6840073c1d1d77818155a1f111008e29851ad82a7d185e4d3c0}
+  - {path: guide.html, sha256: de73e524c2f13d808a26acc94a1db3d458e3f16ea11cb0446f9746199c6fc3dd}
+  - {path: lib.sh, sha256: 85289ef0ffe7d8166d1ba1db95e29b047acd4a57886802fb5b7b6bc1f86dc1e1}
+  - {path: reset.sh, sha256: ce6d962e052c0b4687eed7c6db539a661c22bb90405c1c25ec5e1c92bf3c704c}
+  - {path: setup.sh, sha256: 7973ea31f65b8839095294012c4df1731410f20a5489eeb1fa3361c90d3c8b1b}
+  - {path: teardown.sh, sha256: 5d10dd520bcab9f9eb26df7fad4673c2617fd921f737d0dca4d92fb2d239eed0}
+  - {path: verify.sh, sha256: 46f9a2775b84f657ca9e8c58e5ba2dd2a3b485718b81ff40819be6d5cf31be6a}
+sources: [D70, D98, D141, D142, D143, D144, D145]

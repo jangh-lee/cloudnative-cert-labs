@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aged
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+data:
+  note: old
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm-done
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    batch: "true"
+data:
+  phase: done
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm-pinned
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    batch: "true"
+data:
+  phase: done
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm-run
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+    batch: "true"
+data:
+  phase: running
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm-plain
+  namespace: kca24
+  labels:
+    lecture.kca/lab: kca24
+data:
+  phase: done
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cm-other
+  namespace: kca24-other
+  labels:
+    lecture.kca/lab: kca24
+    batch: "true"
+data:
+  phase: done

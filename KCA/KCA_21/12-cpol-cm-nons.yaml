@@ -1,0 +1,30 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca21-ctx-nons
+  labels:
+    lecture.kca/lab: kca21
+spec:
+  background: false
+  rules:
+    - name: env-from-cm
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca21
+      context:
+        - name: cfg
+          configMap:
+            name: kca21-env
+      validate:
+        failureAction: Enforce
+        message: "env={{ request.object.metadata.labels.env || '' }} cm={{ cfg.data.env }}"
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.metadata.labels.env || '' }}"
+                operator: NotEquals
+                value: "{{ cfg.data.env }}"

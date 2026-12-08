@@ -1,0 +1,31 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca21-ctx
+  labels:
+    lecture.kca/lab: kca21
+spec:
+  background: false
+  rules:
+    - name: env-in-list
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca21
+      context:
+        - name: cfg
+          configMap:
+            name: kca21-env
+            namespace: kca21
+      validate:
+        failureAction: Enforce
+        message: "env={{ request.object.metadata.labels.env || '' }} not in allowed"
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.metadata.labels.env || '' }}"
+                operator: AnyNotIn
+                value: "{{ cfg.data.allowed | parse_json(@) }}"

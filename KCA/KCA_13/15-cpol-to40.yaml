@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca13-to40
+  labels:
+    lecture.kca/lab: kca13
+spec:
+  webhookConfiguration:
+    failurePolicy: Ignore
+    timeoutSeconds: 40
+  rules:
+    - name: need-team
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca13-dev
+                - kca13-prod
+      validate:
+        failureAction: Enforce
+        message: "team 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              team: "?*"

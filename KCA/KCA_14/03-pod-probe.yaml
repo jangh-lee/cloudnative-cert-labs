@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe
+  namespace: kca14
+  labels:
+    lecture.kca/lab: kca14
+    app: web
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27

@@ -1,33 +1,26 @@
 lesson: KCA_02
-verified: {level: L3, date: "2026-11-25", host: "macOS arm64, Docker 29.5.2 (5.8GiB)", result: "Kyverno v1.19.2 단일, 3차(Codex 2차 반영) setup(96초)→setup 재실행(31초)→verify pass=58 fail=0→env→guide_walk 11단계→reset·재실행→teardown·재실행, ~/.kube/config·context·helm repo 해시 전후 동일; 2026-11-26 실습용 kubectl v1.35.8 선택(lib.sh·env.sh) 반영, L3 재실행 미완(Colima 과부하, KCA_23만 재실행)"}
+verified: {level: L3, date: "2026-11-28", host: "macOS arm64, Docker 29.5.2 (Colima 4CPU/6GiB)", result: "2026-11-28 회차 재편(이전 03) 후 L3: setup 152초→재실행 49초→verify pass=39 fail=0→guide_walk→topic 음성 시험 통과→reset 2회→teardown 2회, 격리 전후 동일, UI 17/17, 다크·라이트 위반 0"}
 clusters:
   - {tool: kind, name: kca02, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
 tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2}
 charts:
   - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
 images:
-  - nginx:1.27  # 0·2단계 Pod
+  - nginx:1.27
 kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
 files:
   - {path: 00-namespace.yaml, sha256: a6f670dbf62afa3751212db0dfe0523ba1fd6becabf38ab9dadf3e37ebba6f10}
-  - {path: 01-pod-no-app.yaml, sha256: d50248961ab74121fed18375c79058e006b9167509086d4702590441ce017bd9}
-  - {path: 02-pod-app-only.yaml, sha256: dedfbb48e037dd1b58161a15a0b9aa71f36bb9c412533b85ebd04c8c74d48ffe}
-  - {path: 03-cpol-require-app.yaml, sha256: b52ee68708a5fabf7f3af246e9dd3e3522d7190a9fe473d336ccbc31f4bbd37f}
-  - {path: 04-cpol-no-type.yaml, sha256: 8391b846685d5a0f4379b6eb0fdc39ff0958a7e7d32ca138a5af475aa93713d4}
-  - {path: 05-cpol-two-types.yaml, sha256: 30c871edb981ba6bcc9e4c948c8f0dfa0c2f7a2406f6f6ab0e48446caf23eec9}
-  - {path: 06-cpol-team-bad-position.yaml, sha256: 3f0c305010caf5aca6f47762e61ac14577ec15fbf3a960f0b9be861bfad13833}
-  - {path: 07-cpol-team-fixed.yaml, sha256: 094740f764cf4d0bdf61397704c6e910a259e21575e810924a6f0a2a7a0e05c8}
-  - {path: 08-cpol-no-match.yaml, sha256: b96b0d39b440c65cac09824758c862b18fa779c5c1d67e34448691541a928cde}
-  - {path: 09-cpol-dup-name.yaml, sha256: e5a22bbfebf2d4f9e655542674828df0408d86a2a474361efec2cf8f5729c72e}
-  - {path: 10-cpol-unique-name.yaml, sha256: cd2ec3ba7368e33b45c4d21ac5c2243263d0c2decab3a2022dde7abb78c3be43}
-  - {path: 11-pod-owner-missing.yaml, sha256: f26ca2c479595df4e531c3a7c7482fccbb08892f251c41e945762a153e584be9}
-  - {path: 12-pod-owner.yaml, sha256: 561e92510a7400c62652e85c8d2fe6d430e4075ddcd13b6b50cf97522aea9208}
-  - {path: README.md, sha256: c31ec6bf26afa71623a67e35c5159d11d4de415d6ae1dd8dcfb5a43998f3ba24}
-  - {path: env.sh, sha256: 1e3d7c98a0aa897fc529831052aac6d1b8055073fdd0c7fb240f8d45c73fa4d0}
-  - {path: guide.html, sha256: 353943095a954e503e7e15c9bed4fac3e6987ea877e653d6252dca3318d5aa8b}
-  - {path: lib.sh, sha256: 13be25f04dec4c19ab479174d4e9aafe59f27ac83f84c749d7e0ec5a435f2396}
+  - {path: 01-pod-no-app.yaml, sha256: 97fc5fca75f1e7a2a424c3ae16b2417c0dd46c5863bfff09783ff0cbcf8470f3}
+  - {path: 02-cpol-enforce.yaml, sha256: e4b3c29953f8f0415f2cefcfb2eb141f1e2e268100c365b51b5d1022d829d404}
+  - {path: 03-cpol-audit.yaml, sha256: c18ccf76ac4d836475f375a10b53839db1ae12e2e0917f5e56444e671d65dd7e}
+  - {path: 04-cpol-legacy-field.yaml, sha256: 17ece47f933d61f5ef37303631034870e5f19fa67b6358d5c8f9a8039c052a98}
+  - {path: 05-pod-app.yaml, sha256: 50bb5dbca799ea801e393441d39f8140d01605fde19d77cdbde3cbb3e2e0e923}
+  - {path: README.md, sha256: 0788aad778dddca10714bea5e4a31f1ebd5523df319c9ab630eaa9c0bc7da574}
+  - {path: env.sh, sha256: 831402a03c87045c82c430b964f84a06011e7d0673fab7bbabf0b9ead83d3957}
+  - {path: guide.html, sha256: 509180da2033a6c0b461600e0f0f0840a9daa7ccab9c9a23b0ca04c5a5a93f43}
+  - {path: lib.sh, sha256: 6fc230c3adf07f1a126389d90de0b750c6aae9231d0dddf762ac56a06a688005}
   - {path: reset.sh, sha256: 50bc472e0a56ba1621cbe0f383b866e41cf386bb1f1b5f78ac60b316ef7cb04c}
-  - {path: setup.sh, sha256: 8e42a8303235a54956cc3bd0c252c9d82700ac8471ed50413d203894cff51d47}
+  - {path: setup.sh, sha256: 49246d0129e351c1861c929acdf300807d0be055daa6a878796144dd92d2533e}
   - {path: teardown.sh, sha256: 5d10dd520bcab9f9eb26df7fad4673c2617fd921f737d0dca4d92fb2d239eed0}
-  - {path: verify.sh, sha256: 13eef5fe9c2a4bf400c4c48ecf099b05c38904c22bee76d8937065e433990540}
-sources: [D60, D38, D61, D62, D63, D64, D29, D17, D28, D30, D47]
+  - {path: verify.sh, sha256: 290718ddc0bd01c17dd4d7baa5239a9057489439ba66fa9fb7f2cfa69c2be867}
+sources: [D38, D70, D71, D16, D17, D29, D28, D30, D47]

@@ -1,0 +1,29 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca20-update-owner
+  labels:
+    lecture.kca/lab: kca20
+spec:
+  background: false
+  rules:
+    - name: owner-on-update
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca20
+      preconditions:
+        all:
+          - key: "{{ request.operation }}"
+            operator: Equals
+            value: UPDATE
+      validate:
+        failureAction: Enforce
+        message: "UPDATE에는 owner 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              owner: "?*"

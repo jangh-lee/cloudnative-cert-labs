@@ -1,0 +1,39 @@
+lesson: KCA_17
+verified: {level: L3, date: "2026-12-02", host: "macOS arm64", result: "L3 colima·kind v0.33.0·node v1.35.8·Kyverno v1.19.2: setup rc 0, guide_walk 15단계(가이드 출력 = 실제 출력), verify pass=134 fail=0(과제 KCA-D5-047 풀이·음성 2개 포함), 패키지 verify pass=101 fail=0(과제 SKIP), teardown; L1 bash -n 6개(bash 3.2)·YAML 19개+풀이·steps.json 파싱·과제 명령 4개 = 문항 원문·CLI v1.19.2 변형 결과·verify 모의 실행 134/0·오답 4종 FAIL·가이드 UI·publish_check, Codex 교차검증 반영"}
+clusters:
+  - {tool: kind, name: kca17, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
+images: []
+podSubmit: "kubectl create --dry-run=server (Pod 저장·이미지 받기 없음), ConfigMap·Secret·ClusterRole은 실제 생성"
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+files:
+  - {path: 00-namespace.yaml, sha256: a36e14a6e15aadd873360c8dfc29bdea8d0673f6dbe96e09383c0d7a22158bd6}
+  - {path: 01-pod-no-team.yaml, sha256: faaeee5d555a73f3a4151ea088f40ddb910501a0118c80d29075b69c025d2944}
+  - {path: 02-pod-has-team.yaml, sha256: c5334a879c7a2ccde3b70d631e11f44598f44c59d8e8fa45ec3a549f64b0af19}
+  - {path: 03-pod-two-containers.yaml, sha256: b1f92be9b972567db400609277910d7267e3574a91ccc4f33b9e39afced68694}
+  - {path: 04-pod-json-demo.yaml, sha256: fe0037fb382a411d8604f798ee642a1a98d9a8734c66656eab2d1ada7f4fb996}
+  - {path: 05-pod-no-annot.yaml, sha256: ab5cf63bc19a9a11901e1beff9720e014e766c7423098120f7d8e08e3ad5f0de}
+  - {path: 06-cm-target.yaml, sha256: 4bd894e34e626622da143d130361dcd1299a28c0956e8947e25379bbe56deca3}
+  - {path: 07-cm-trigger.yaml, sha256: 5fce312ab30cbaf5ab448d70901af54d67f3404b02deefca15d644840e0e7990}
+  - {path: 08-secret-target.yaml, sha256: 92da9c31ae757ab9a37d3f51227ef12272a6d19a0c8a732fd712c8081ca30f8c}
+  - {path: 09-clusterrole-bg-secret.yaml, sha256: 854190f9a12dd8aa743d59a9d9f1bc208e59a4a6e45ca8b97409abc132ddb0b5}
+  - {path: 11-cpol-team-merge.yaml, sha256: 09a6f28d621ee4c80a4297cb5a1058c44ccf578ad059bebf2bfd77a572754939}
+  - {path: 12-cpol-team-add.yaml, sha256: fb5d5cd3b35e04d3556f64700afdde4e7e24f1560a15f064bf3d566fc36e2d23}
+  - {path: 13-cpol-containers-plain.yaml, sha256: 93e9e9f0a2c018eca3e181d7c89e72069af1a8f9a1126fb371f38f67d1f973c6}
+  - {path: 14-cpol-containers-anchor.yaml, sha256: 6de18eb78afb724f512a0692b4d5d4e7f1a939f5c47451338cfae24a968fb754}
+  - {path: 15-cpol-json-slash.yaml, sha256: 59a9602db01d50fe25ac21dacd6936ebf6b4a5a25e8d8ea87073e631e03dc9aa}
+  - {path: 16-cpol-json-patch.yaml, sha256: 0b60079bd2c4fb27c0d3b3740ba0feb64dd39e4ed3af9330632c0f7cbbe61e6b}
+  - {path: 17-cpol-sync-target.yaml, sha256: 6cb769182364d1c24e56014fd2c94b119d3a677333a37e00eb1e9082745ae7a7}
+  - {path: 18-cpol-sync-onupdate.yaml, sha256: fb5e418ee0395e06d11bd4174e3e135b2529c698487f0072ff257476fb0e971f}
+  - {path: 19-cpol-sync-secret.yaml, sha256: 93203624c070b74a7bfceb50570287f0bc3e790fb8fecb4835a74c5e2af49557}
+  - {path: README.md, sha256: 82e53b94bf1a6768ed5f8ea6902d5923b665cd87f603e6f2ee04b5b3d78d92a4}
+  - {path: env.sh, sha256: 2e5562f7ca9a5f20fee2a986b5c89ea4d5fff7d1b2e0ec3ec0aedccd49dc0143}
+  - {path: guide.html, sha256: 9161b09edbf9a8b0448f7080d5b2afa61a92248c6516a84f85e24feda12ba737}
+  - {path: lib.sh, sha256: ed52f67ca4c5b20a05e1ff1d1927451fc116ae4e0c208690f79699a2a1a6569d}
+  - {path: reset.sh, sha256: dea85991f7a66a184e17f66c7f9825e4cccba6682ce222f83c48937841490ab2}
+  - {path: setup.sh, sha256: bedf1695047f2928eb7b8e6e702805940b4f1d6f8a9f15275ba9fa4d6db6a76f}
+  - {path: teardown.sh, sha256: 5d10dd520bcab9f9eb26df7fad4673c2617fd921f737d0dca4d92fb2d239eed0}
+  - {path: verify.sh, sha256: 594b1c07dbbcc307cccb159543d6160a5ca5896f8224a86a34221e4a28426dc5}
+sources: [D55, D61, D62, D98, D113, D115, D122, D153, D154, D155, D156, D157, D158]

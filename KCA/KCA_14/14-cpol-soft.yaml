@@ -1,0 +1,26 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca14-soft
+  labels:
+    lecture.kca/lab: kca14
+  annotations:
+    policies.kyverno.io/scored: "false"
+spec:
+  background: true
+  rules:
+    - name: has-tier
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca14
+      validate:
+        failureAction: Audit
+        message: "tier 라벨 권장"
+        pattern:
+          metadata:
+            labels:
+              tier: "?*"

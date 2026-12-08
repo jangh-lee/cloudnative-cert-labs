@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca18-gen-clone
+  labels:
+    lecture.kca/lab: kca18
+spec:
+  rules:
+    - name: clone-base
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+              names:
+                - "kca18-clone-*"
+      generate:
+        synchronize: true
+        apiVersion: v1
+        kind: ConfigMap
+        name: base-settings
+        namespace: "{{request.object.metadata.name}}"
+        clone:
+          namespace: kca18-src
+          name: base-settings

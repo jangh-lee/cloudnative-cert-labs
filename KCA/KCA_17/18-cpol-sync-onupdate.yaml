@@ -1,0 +1,29 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca17-sync-target
+  labels:
+    lecture.kca/lab: kca17
+spec:
+  rules:
+    - name: label-target
+      match:
+        any:
+          - resources:
+              kinds:
+                - ConfigMap
+              names:
+                - trigger
+              namespaces:
+                - kca17
+      mutate:
+        mutateExistingOnPolicyUpdate: true
+        targets:
+          - apiVersion: v1
+            kind: ConfigMap
+            name: target
+            namespace: kca17
+        patchStrategicMerge:
+          metadata:
+            labels:
+              synced: "true"

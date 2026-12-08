@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 27 실습 · Kyverno CLI test</title>
+<script>try{var t=localStorage.getItem("kca27-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 27 실습 · Kyverno CLI test</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A1b"><span class="mk" aria-hidden="true"></span><span class="nn">A1b</span> 자료 받기 대안: git clone</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> Kyverno CLI v1.19.2 설치</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 이 터미널에 CLI 연결</a></li></ol></li><li class="sec"><span>실습 A · 테스트 파일과 결과 표</span><ol><li><a href="#step-5" data-page="step-5" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 테스트 폴더 하나 실행</a></li><li><a href="#step-6" data-page="step-6" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> -f · --detailed-results</a></li></ol></li><li class="sec"><span>실습 B · 실패 읽기</span><ol><li><a href="#step-7" data-page="step-7" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> deny 조건이 거짓이면 pass</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> 실패 읽기 · --fail-only</a></li></ol></li><li class="sec"><span>실습 C · 입력 파일</span><ol><li><a href="#step-9" data-page="step-9" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> userinfo · 제외는 Excluded</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> variables · patchedResources</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> generatedResource · cloneSourceResource</a></li><li><a href="#step-12" data-page="step-12" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> apiCallResponses</a></li></ol></li><li class="sec"><span>실습 D · CI에서 쓰기</span><ol><li><a href="#step-13" data-page="step-13" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> 하위 폴더 탐색 · 종료 코드</a></li><li><a href="#step-14" data-page="step-14" data-k="legacy-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> 테스트 없음 · --require-tests</a></li><li><a href="#step-15" data-page="step-15" data-k="D-결과"><span class="mk" aria-hidden="true"></span><span class="nn">결과</span> 결과 비교</a></li><li><a href="#step-16" data-page="step-16" data-k="D-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D3-018</a></li><li><a href="#step-17" data-page="step-17" data-k="D-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-18" data-page="step-18" data-k="E-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>목표</td><td><code>kyverno-test.yaml</code>에 기대 결과를 적고 <code>kyverno test</code> 결과 표(RESULT·REASON)·요약·종료 코드로 정책 회귀를 잡기</td></tr>
+<tr><td>범위</td><td>전 단계·과제 클러스터 없음, 로컬 파일만</td></tr>
+<tr><td>버전</td><td>Kyverno CLI v1.19.2 릴리스 바이너리 고정 · <b>v1.20 이상 설치 금지</b></td></tr>
+<tr><td>필요 도구</td><td>curl·tar·shasum · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>설치 약 2분(26강에서 설치했으면 생략), 0~9단계 약 20분</td></tr>
+<tr><td>격리</td><td>CLI는 <code>~/.kca-lab/bin/kyverno</code>(시스템 kyverno 그대로), 만든 테스트 폴더는 실습 폴더 <code>out/</code>(과제 검증은 <code>mktemp -d</code> 임시 폴더, 끝나면 삭제), <code>~/.kube/config</code>·현재 context 변경 없음</td></tr>
+<tr><td>검증</td><td>2026-12-02 전 단계·과제를 아래 명령·출력 그대로 실행 확인(Kyverno CLI v1.19.2, 클러스터 없음)</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소 릴리스의 KCA_27_lab.zip을 받아 풀면 실습 폴더 KCA_27이 생긴다.</p><div class="grp"><div class="cn">저장소·버전 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27; LAB_VER=&#x27;v2026.11.28&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">릴리스 zip 받기·해시 확인 (출력 예시)</div><div class="cmd"><pre><code>curl -fsSLO https://github.com/${LAB_REPO}/releases/download/${LAB_VER}/KCA_27_lab.zip
+shasum -a 256 KCA_27_lab.zip</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">&lt;64자리 sha256&gt;  KCA_27_lab.zip   # 릴리스 페이지 값과 같아야 함</pre></div><div class="grp"><div class="cn">압축 풀고 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>unzip KCA_27_lab.zip
+cd KCA_27 &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Archive:  KCA_27_lab.zip
+   creating: KCA_27/
+  inflating: KCA_27/10-cpol-owner.yaml
+  ...
+10-cpol-owner.yaml
+11-pods.yaml
+12-cpol-cm-guard.yaml
+13-cm.yaml
+14-userinfo-admin.yaml
+15-cpol-cc.yaml
+16-values.yaml
+17-app1-patched.yaml
+18-cpol-gen.yaml
+19-ns.yaml
+20-src-cm.yaml
+21-gen-cm.yaml
+22-cpol-lb.yaml
+23-svc.yaml
+30-test-owner.yaml
+31-test-deny-skip.yaml
+32-test-regress.yaml
+33-test-cm.yaml
+34-test-cm-admin.yaml
+35-test-mutate.yaml
+36-test-mutate-novars.yaml
+37-test-gen.yaml
+38-test-lb.yaml
+39-test-lb-noapi.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: curl 404면 LAB_REPO·LAB_VER 확인, 안 되면 아래 git clone</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A1b" data-title="자료 받기 대안: git clone"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1b</span> 자료 받기 대안: git clone </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">릴리스 zip 대신 저장소를 받아도 같은 KCA_27 폴더를 쓴다(선택).</p><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_27&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+10-cpol-owner.yaml
+11-pods.yaml
+12-cpol-cm-guard.yaml
+13-cm.yaml
+14-userinfo-admin.yaml
+15-cpol-cc.yaml
+16-values.yaml
+17-app1-patched.yaml
+18-cpol-gen.yaml
+19-ns.yaml
+20-src-cm.yaml
+21-gen-cm.yaml
+22-cpol-lb.yaml
+23-svc.yaml
+30-test-owner.yaml
+31-test-deny-skip.yaml
+32-test-regress.yaml
+33-test-cm.yaml
+34-test-cm-admin.yaml
+35-test-mutate.yaml
+36-test-mutate-novars.yaml
+37-test-gen.yaml
+38-test-lb.yaml
+39-test-lb-noapi.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><label class="chk"><input type="checkbox" data-k="prep-A1b"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A2" data-title="Kyverno CLI v1.19.2 설치"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> Kyverno CLI v1.19.2 설치 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">26강에서 설치했다면 버전만 확인하고, 없으면 릴리스 tarball을 checksums.txt의 sha256과 대조해 맞을 때만 ~/.kca-lab/bin/kyverno로 둔다(v1.20 이상 설치 금지).</p><div class="grp"><div class="cn">릴리스 tarball·checksums.txt 받기 → sha256 확인 성공 시에만 설치 (시스템 kyverno 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/aarch64/arm64/&#x27;); F=kyverno-cli_v1.19.2_${OS}_${ARCH}.tar.gz; U=https://github.com/kyverno/kyverno/releases/download/v1.19.2
+mkdir -p ~/.kca-lab/bin &amp;&amp; (D=&quot;$(mktemp -d)&quot; &amp;&amp; cd &quot;$D&quot; &amp;&amp; { curl -fsSLO &quot;$U/$F&quot; &amp;&amp; curl -fsSLO &quot;$U/checksums.txt&quot; &amp;&amp; grep &quot;  $F\$&quot; checksums.txt | shasum -a 256 -c &amp;&amp; tar -xzf &quot;$F&quot; kyverno &amp;&amp; chmod +x kyverno &amp;&amp; mv kyverno ~/.kca-lab/bin/kyverno; }; r=$?; cd / &amp;&amp; rm -rf &quot;${D:?}&quot;; exit $r)</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno-cli_v1.19.2_darwin_arm64.tar.gz: OK</pre></div><div class="grp"><div class="cn">설치한 바이너리 버전</div><div class="cmd"><pre><code>~/.kca-lab/bin/kyverno version</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Version: 1.19.2
+Time: 2026-10-20T22:13:49Z
+Git commit ID: e63308f1e16c05cd009ac4864be6ec25c66b49be</pre></div><p class="stuck">막힐 때: FAILED면 파일을 쓰지 않음. ARCH는 arm64·x86_64, Windows는 범위 밖</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A3" data-title="이 터미널에 CLI 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 이 터미널에 CLI 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kyverno를 실습용 v1.19.2로 바꾸고 실습 폴더로 이동한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno=1.19.2 (~/.kca-lab/bin/kyverno)  클러스터 없음(이 실습은 로컬 파일만 사용)</pre></div><p class="stuck">막힐 때: 1.19.2 필요가 나오면 설치 단계부터</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="legacy-0" data-title="테스트 폴더 하나 실행"><p class="crumb">실습 A · 테스트 파일과 결과 표</p><header><h2 tabindex="-1"><span class="no">0</span> 테스트 폴더 하나 실행 </h2><span class="sl">슬라이드 S10·S11</span></header><p class="eff">kyverno test는 폴더에서 kyverno-test.yaml을 찾아 적어 둔 기대 결과 5건을 실제 평가와 비교하고, 결과 표는 ID·REASON 열과 v1/Pod/&lt;ns&gt;/&lt;name&gt; 형식으로 나온다.</p><div class="grp has-y"><div class="gl"><div class="cn">폴더 구성 (테스트 파일 이름 kyverno-test.yaml)</div><div class="cmd"><pre><code>mkdir -p out/owner &amp;&amp; cp 10-cpol-owner.yaml 11-pods.yaml out/owner/ &amp;&amp; cp 30-test-owner.yaml out/owner/kyverno-test.yaml &amp;&amp; ls out/owner</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">10-cpol-owner.yaml
+11-pods.yaml
+kyverno-test.yaml</pre></div><div class="gy"><details class="yp" open data-file="10-cpol-owner.yaml" data-sha="9e3c6b8977ee5f697250754f0ed99f0788083a6c4e7457104284688ec56313f4"><summary>YAML 보기 · 10-cpol-owner.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-owner</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+<span class="hl hl-key" data-n="← 규칙 1 pattern">    - <span class="yk">name</span>:<span class="ys"> need-owner</span></span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;owner label required&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">labels</span>:
+<span class="hl hl-key" data-n="← owner 라벨 필수">              <span class="yk">owner</span>:<span class="ys"> &quot;?*&quot;</span></span>
+<span class="hl hl-key" data-n="← 규칙 2 deny">    - <span class="yk">name</span>:<span class="ys"> deny-default</span></span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;Pods in default namespace not allowed&quot;</span>
+        <span class="yk">deny</span>:
+          <span class="yk">conditions</span>:
+            <span class="yk">any</span>:
+              - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.namespace }}&quot;</span>
+                <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-bad" data-n="← 조건 참 = 거부, 거짓 = pass">                <span class="yk">value</span>:<span class="ys"> default</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="11-pods.yaml" data-sha="581b34458e38e8831da6b95e71a3089dd868f2abcb4f5eb71546cf45569f45df"><summary>YAML 보기 · 11-pods.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-good" data-n="← owner 있음 · kca27">  <span class="yk">name</span>:<span class="ys"> app1</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca27</span>
+  <span class="yk">labels</span>:
+    <span class="yk">owner</span>:<span class="ys"> alice</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-bad" data-n="← owner 없음">  <span class="yk">name</span>:<span class="ys"> noowner</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> kca27</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-bad" data-n="← default Namespace">  <span class="yk">name</span>:<span class="ys"> stray</span></span>
+  <span class="yk">namespace</span>:<span class="ys"> default</span>
+  <span class="yk">labels</span>:
+    <span class="yk">owner</span>:<span class="ys"> bob</span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="30-test-owner.yaml" data-sha="70fe4613c17e7ffe31dc45a986ed620e179ee11d55bce800cbc798abb92fcf10"><summary>YAML 보기 · 30-test-owner.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="hl hl-key" data-n="← 테스트 선언"><span class="yk">kind</span>:<span class="ys"> Test</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-owner</span>
+<span class="yk">policies</span>:
+  - 10-cpol-owner.yaml
+<span class="yk">resources</span>:
+  - 11-pods.yaml
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-owner</span>
+    <span class="yk">rule</span>:<span class="ys"> need-owner</span>
+    <span class="yk">resources</span>:
+<span class="hl hl-key" data-n="← &lt;ns&gt;/&lt;name&gt;">      - kca27/app1</span>
+      - default/stray
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="hl hl-good" data-n="← deny 조건 거짓 = pass">    <span class="yk">result</span>:<span class="ys"> pass</span></span>
+  - <span class="yk">policy</span>:<span class="ys"> kca27-owner</span>
+    <span class="yk">rule</span>:<span class="ys"> need-owner</span>
+    <span class="yk">resources</span>:
+      - kca27/noowner
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="hl hl-key" data-n="← 기대 fail">    <span class="yk">result</span>:<span class="ys"> fail</span></span>
+  - <span class="yk">policy</span>:<span class="ys"> kca27-owner</span>
+<span class="hl hl-key" data-n="← deny 규칙">    <span class="yk">rule</span>:<span class="ys"> deny-default</span></span>
+    <span class="yk">resources</span>:
+      - kca27/app1
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+    <span class="yk">result</span>:<span class="ys"> pass</span>
+  - <span class="yk">policy</span>:<span class="ys"> kca27-owner</span>
+    <span class="yk">rule</span>:<span class="ys"> deny-default</span>
+    <span class="yk">resources</span>:
+      - default/stray
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+    <span class="yk">result</span>:<span class="ys"> fail</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">폴더를 테스트</div><div class="cmd"><pre><code>kyverno test out/owner --remove-color; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( out/owner/kyverno-test.yaml ) ...
+  Loading values/variables ...
+  Loading policies ...
+  Loading resources ...
+  Loading exceptions ...
+  Applying 1 policy to 3 resources with 0 exceptions ...
+  Checking results ...
+
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+│ ID │ POLICY      │ RULE         │ RESOURCE             │ RESULT │ REASON │
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+│ 1  │ kca27-owner │ need-owner   │ v1/Pod/kca27/app1    │ Pass   │ Ok     │
+│ 2  │ kca27-owner │ need-owner   │ v1/Pod/default/stray │ Pass   │ Ok     │
+│ 3  │ kca27-owner │ need-owner   │ v1/Pod/kca27/noowner │ Pass   │ Ok     │
+│ 4  │ kca27-owner │ deny-default │ v1/Pod/kca27/app1    │ Pass   │ Ok     │
+│ 5  │ kca27-owner │ deny-default │ v1/Pod/default/stray │ Pass   │ Ok     │
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+
+Test Summary: 5 tests passed and 0 tests failed
+
+rc=0</pre></div><p class="stuck">막힐 때: No test yamls available이면 ls out/owner로 kyverno-test.yaml 이름 확인</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-1" data-title="-f · --detailed-results"><p class="crumb">실습 A · 테스트 파일과 결과 표</p><header><h2 tabindex="-1"><span class="no">1</span> -f · --detailed-results </h2><span class="sl">슬라이드 S13</span></header><p class="eff">RESULT 열은 기대와 실제의 일치 여부라 fail을 기대한 noowner·stray도 Pass이고, 실제 판정은 --detailed-results의 MESSAGE 열에서 본다.</p><div class="grp"><div class="cn">파일 이름 지정 · MESSAGE 열 추가</div><div class="cmd"><pre><code>kyverno test . -f 30-test-owner.yaml --remove-color --detailed-results; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 30-test-owner.yaml ) ...
+
+│────│─────────────│──────────────│──────────────────────│────────│────────│──────────────────────────────────────────────────────────────────────────────────────────│
+│ ID │ POLICY      │ RULE         │ RESOURCE             │ RESULT │ REASON │ MESSAGE                                                                                  │
+│────│─────────────│──────────────│──────────────────────│────────│────────│──────────────────────────────────────────────────────────────────────────────────────────│
+│ 1  │ kca27-owner │ need-owner   │ v1/Pod/kca27/app1    │ Pass   │ Ok     │ validation rule &#x27;need-owner&#x27; passed.                                                     │
+│ 2  │ kca27-owner │ need-owner   │ v1/Pod/default/stray │ Pass   │ Ok     │ validation rule &#x27;need-owner&#x27; passed.                                                     │
+│ 3  │ kca27-owner │ need-owner   │ v1/Pod/kca27/noowner │ Pass   │ Ok     │ validation error: owner label required. rule need-owner failed at path /metadata/labels/ │
+│ 4  │ kca27-owner │ deny-default │ v1/Pod/kca27/app1    │ Pass   │ Ok     │ validation rule &#x27;deny-default&#x27; passed.                                                   │
+│ 5  │ kca27-owner │ deny-default │ v1/Pod/default/stray │ Pass   │ Ok     │ Pods in default namespace not allowed                                                    │
+│────│─────────────│──────────────│──────────────────────│────────│────────│──────────────────────────────────────────────────────────────────────────────────────────│
+
+Test Summary: 5 tests passed and 0 tests failed
+
+rc=0</pre></div><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-2" data-title="deny 조건이 거짓이면 pass"><p class="crumb">실습 B · 실패 읽기</p><header><h2 tabindex="-1"><span class="no">2</span> deny 조건이 거짓이면 pass </h2><span class="sl">슬라이드 S15</span></header><p class="eff">v1.19.2는 deny 조건이 거짓인 app1을 skip이 아니라 pass로 판정해, 1.19 문서 설명대로 skip을 기대하면 테스트가 실패한다.</p><table class="ba"><tr><th>기대 pass</th><th>기대 skip</th></tr><tr><td>기대 pass (0단계 4번 행)<br><code>Pass · Ok · rc=0</code></td><td>기대 skip (31)<br><code>Fail · Want skip, got pass · rc=1</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">deny-default 규칙에 skip 기대</div><div class="cmd"><pre><code>kyverno test . -f 31-test-deny-skip.yaml --remove-color --detailed-results; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 31-test-deny-skip.yaml ) ...
+
+│────│─────────────│──────────────│───────────────────│────────│─────────────────────│────────────────────────────────────────│
+│ ID │ POLICY      │ RULE         │ RESOURCE          │ RESULT │ REASON              │ MESSAGE                                │
+│────│─────────────│──────────────│───────────────────│────────│─────────────────────│────────────────────────────────────────│
+│ 1  │ kca27-owner │ deny-default │ v1/Pod/kca27/app1 │ Fail   │ Want skip, got pass │ validation rule &#x27;deny-default&#x27; passed. │
+│────│─────────────│──────────────│───────────────────│────────│─────────────────────│────────────────────────────────────────│
+
+Test Summary: 0 tests passed and 1 tests failed
+Error: 1 tests failed
+
+rc=1</pre></div><div class="gy"><details class="yp" open data-file="31-test-deny-skip.yaml" data-sha="0e800eab0b125e47a49cdc6bc1a4da64b87e52b214b771103a4e9bf7dcb3db76"><summary>YAML 보기 · 31-test-deny-skip.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-deny-skip</span>
+<span class="yk">policies</span>:
+  - 10-cpol-owner.yaml
+<span class="yk">resources</span>:
+  - 11-pods.yaml
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-owner</span>
+<span class="hl hl-key" data-n="← deny 규칙">    <span class="yk">rule</span>:<span class="ys"> deny-default</span></span>
+    <span class="yk">resources</span>:
+      - kca27/app1
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="hl hl-bad" data-n="← 1.19 문서식 기대">    <span class="yk">result</span>:<span class="ys"> skip</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 31-test-deny-skip.yaml의 result: skip을 pass로 바꾸면 통과</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-3" data-title="실패 읽기 · --fail-only"><p class="crumb">실습 B · 실패 읽기</p><header><h2 tabindex="-1"><span class="no">3</span> 실패 읽기 · --fail-only </h2><span class="sl">슬라이드 S17</span></header><p class="eff">기대와 다른 행은 Fail·Want &lt;기대&gt;, got &lt;실제&gt;로 표시되고 하나라도 있으면 Error 줄과 함께 종료 코드 1, --fail-only는 실패 행만 모아 보여준다.</p><div class="grp has-y"><div class="gl"><div class="cn">noowner에 pass 기대(틀린 기대값)</div><div class="cmd"><pre><code>kyverno test . -f 32-test-regress.yaml --remove-color; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 32-test-regress.yaml ) ...
+
+│────│─────────────│──────────────│──────────────────────│────────│─────────────────────│
+│ ID │ POLICY      │ RULE         │ RESOURCE             │ RESULT │ REASON              │
+│────│─────────────│──────────────│──────────────────────│────────│─────────────────────│
+│ 1  │ kca27-owner │ need-owner   │ v1/Pod/kca27/app1    │ Pass   │ Ok                  │
+│ 2  │ kca27-owner │ need-owner   │ v1/Pod/kca27/noowner │ Fail   │ Want pass, got fail │
+│ 3  │ kca27-owner │ deny-default │ v1/Pod/default/stray │ Pass   │ Ok                  │
+│────│─────────────│──────────────│──────────────────────│────────│─────────────────────│
+
+Test Summary: 2 tests passed and 1 tests failed
+Error: 1 tests failed
+
+rc=1</pre></div><div class="gy"><details class="yp" open data-file="32-test-regress.yaml" data-sha="86123dd567d575c4cfe4c791ca1a4dad4a97ca9f3d649c772de9b9c3fdc365db"><summary>YAML 보기 · 32-test-regress.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-regress</span>
+<span class="yk">policies</span>:
+  - 10-cpol-owner.yaml
+<span class="yk">resources</span>:
+  - 11-pods.yaml
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-owner</span>
+    <span class="yk">rule</span>:<span class="ys"> need-owner</span>
+    <span class="yk">resources</span>:
+      - kca27/app1
+<span class="hl hl-bad" data-n="← owner 없는 Pod">      - kca27/noowner</span>
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="hl hl-bad" data-n="← 틀린 기대값">    <span class="yk">result</span>:<span class="ys"> pass</span></span>
+  - <span class="yk">policy</span>:<span class="ys"> kca27-owner</span>
+    <span class="yk">rule</span>:<span class="ys"> deny-default</span>
+    <span class="yk">resources</span>:
+      - default/stray
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+    <span class="yk">result</span>:<span class="ys"> fail</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">실패 행만</div><div class="cmd"><pre><code>kyverno test . -f 32-test-regress.yaml --remove-color --fail-only; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 32-test-regress.yaml ) ...
+
+Test Summary: 1 out of 3 tests failed
+
+Aggregated Failed Test Cases : 
+│────│─────────────│────────────│──────────────────────│────────│─────────────────────│
+│ ID │ POLICY      │ RULE       │ RESOURCE             │ RESULT │ REASON              │
+│────│─────────────│────────────│──────────────────────│────────│─────────────────────│
+│ 1  │ kca27-owner │ need-owner │ v1/Pod/kca27/noowner │ Fail   │ Want pass, got fail │
+│────│─────────────│────────────│──────────────────────│────────│─────────────────────│
+Error: 1 tests failed
+
+rc=1</pre></div><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-4" data-title="userinfo · 제외는 Excluded"><p class="crumb">실습 C · 입력 파일</p><header><h2 tabindex="-1"><span class="no">4</span> userinfo · 제외는 Excluded <span class="bd bd-after">적용 후</span><span class="bdt">userinfo</span></h2><span class="sl">슬라이드 S20</span></header><p class="eff">userinfo 파일 때문에 exclude에 걸린 리소스는 규칙 응답이 없어 기대값과 비교하지 않고 Pass·Excluded 행이 되며, 요약에서는 passed에 들어간다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>userinfo 없음 (33)<br><code>기대 fail · Pass · Ok</code></td><td>cluster-admin (34)<br><code>기대 fail · Pass · Excluded</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">userinfo 없음, fail 기대</div><div class="cmd"><pre><code>kyverno test . -f 33-test-cm.yaml --remove-color --detailed-results; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 33-test-cm.yaml ) ...
+
+│────│────────────────│────────────│────────────────────────────│────────│────────│──────────────────────────────────────────│
+│ ID │ POLICY         │ RULE       │ RESOURCE                   │ RESULT │ REASON │ MESSAGE                                  │
+│────│────────────────│────────────│────────────────────────────│────────│────────│──────────────────────────────────────────│
+│ 1  │ kca27-cm-guard │ admin-only │ v1/ConfigMap/kca27/app-cfg │ Pass   │ Ok     │ only cluster-admin may change ConfigMaps │
+│────│────────────────│────────────│────────────────────────────│────────│────────│──────────────────────────────────────────│
+
+Test Summary: 1 tests passed and 0 tests failed
+
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="33-test-cm.yaml" data-sha="b0ee6b2356bcf19690fe488388f6dd92ee99a79ac6f9c6eb7d558a7690256e2a"><summary>YAML 보기 · 33-test-cm.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-cm</span>
+<span class="yk">policies</span>:
+  - 12-cpol-cm-guard.yaml
+<span class="yk">resources</span>:
+  - 13-cm.yaml
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-cm-guard</span>
+    <span class="yk">rule</span>:<span class="ys"> admin-only</span>
+    <span class="yk">resources</span>:
+      - kca27/app-cfg
+    <span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="hl hl-key" data-n="← 기대 fail">    <span class="yk">result</span>:<span class="ys"> fail</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="12-cpol-cm-guard.yaml" data-sha="41806250806acf0b608df2742bec02ee143b508a7cdc591ac149123f83a50e61"><summary>YAML 보기 · 12-cpol-cm-guard.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-cm-guard</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> admin-only</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - ConfigMap
+<span class="hl hl-key" data-n="← 요청 사용자 조건">      <span class="yk">exclude</span>:</span>
+        <span class="yk">any</span>:
+          - <span class="yk">clusterRoles</span>:
+<span class="hl hl-key" data-n="← 제외 역할">              - cluster-admin</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;only cluster-admin may change ConfigMaps&quot;</span>
+<span class="hl hl-bad" data-n="← 조건 없음 = 항상 거부">        <span class="yk">deny</span>:<span class="ys"> {}</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="13-cm.yaml" data-sha="edb8147ab522d5e7aaf3716cc88c8780b5ddebfc75453f5114c288b5985835e8"><summary>YAML 보기 · 13-cm.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="hl hl-key" data-n="← 평가 대상"><span class="yk">kind</span>:<span class="ys"> ConfigMap</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> app-cfg</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca27</span>
+<span class="yk">data</span>:
+  <span class="yk">mode</span>:<span class="ys"> dev</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">userinfo: cluster-admin, fail 기대 그대로</div><div class="cmd"><pre><code>kyverno test . -f 34-test-cm-admin.yaml --remove-color --detailed-results; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 34-test-cm-admin.yaml ) ...
+
+│────│────────────────│────────────│────────────────────────────│────────│──────────│──────────│
+│ ID │ POLICY         │ RULE       │ RESOURCE                   │ RESULT │ REASON   │ MESSAGE  │
+│────│────────────────│────────────│────────────────────────────│────────│──────────│──────────│
+│ 1  │ kca27-cm-guard │ admin-only │ v1/ConfigMap/kca27/app-cfg │ Pass   │ Excluded │ Excluded │
+│────│────────────────│────────────│────────────────────────────│────────│──────────│──────────│
+
+Test Summary: 1 tests passed and 0 tests failed
+
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="34-test-cm-admin.yaml" data-sha="5b9a6070b1dbfe37d109e8d2f6e751531b8652435f1d706386521cff6ee799d3"><summary>YAML 보기 · 34-test-cm-admin.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-cm-admin</span>
+<span class="yk">policies</span>:
+  - 12-cpol-cm-guard.yaml
+<span class="yk">resources</span>:
+  - 13-cm.yaml
+<span class="hl hl-key" data-n="← 요청 사용자 파일"><span class="yk">userinfo</span>:<span class="ys"> 14-userinfo-admin.yaml</span></span>
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-cm-guard</span>
+    <span class="yk">rule</span>:<span class="ys"> admin-only</span>
+    <span class="yk">resources</span>:
+      - kca27/app-cfg
+    <span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="hl hl-bad" data-n="← 비교하지 않음">    <span class="yk">result</span>:<span class="ys"> fail</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="14-userinfo-admin.yaml" data-sha="17f81e3c54cfe104f22643d08e439a4583dadc3bd52520d7fc304dde34aa0565"><summary>YAML 보기 · 14-userinfo-admin.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="hl hl-key" data-n="← CLI 전용 입력"><span class="yk">kind</span>:<span class="ys"> UserInfo</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> user-info</span>
+<span class="yk">clusterRoles</span>:
+<span class="hl hl-good" data-n="← 제외 역할">  - cluster-admin</span>
+<span class="yk">userInfo</span>:
+  <span class="yk">username</span>:<span class="ys"> ops-admin</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: Loading user infos 줄이 없으면 34-test-cm-admin.yaml의 userinfo 줄 확인</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-5" data-title="variables · patchedResources"><p class="crumb">실습 C · 입력 파일</p><header><h2 tabindex="-1"><span class="no">5</span> variables · patchedResources <span class="bd bd-after">적용 후</span><span class="bdt">variables</span></h2><span class="sl">슬라이드 S21·S22</span></header><p class="eff">mutate 결과는 patchedResources 파일과 비교하고, 이 예제에서 변수 값 파일(variables)을 빠뜨리면 결과 행 없이 0 passed 0 failed·종료 코드 0으로 끝난다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>variables 없음 (36)<br><code>0 passed 0 failed · rc=0</code></td><td>variables (35)<br><code>1 passed · rc=0</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">variables 없음</div><div class="cmd"><pre><code>kyverno test . -f 36-test-mutate-novars.yaml --remove-color; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Loading test  ( 36-test-mutate-novars.yaml ) ...
+
+Test Summary: 0 tests passed and 0 tests failed
+
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="36-test-mutate-novars.yaml" data-sha="2054d001d5046546fcbeb05fdfd2ef52dafb452e0b9e23a75de8710fd1474cee"><summary>YAML 보기 · 36-test-mutate-novars.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-mutate-novars</span>
+<span class="yk">policies</span>:
+  - 15-cpol-cc.yaml
+<span class="hl hl-bad" data-n="← variables 줄 없음"><span class="yk">resources</span>:</span>
+  - 11-pods.yaml
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-cc</span>
+    <span class="yk">rule</span>:<span class="ys"> add-cc</span>
+    <span class="yk">resources</span>:
+      - kca27/app1
+<span class="hl hl-key" data-n="← mutate 결과 비교">    <span class="yk">patchedResources</span>:<span class="ys"> 17-app1-patched.yaml</span></span>
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+    <span class="yk">result</span>:<span class="ys"> pass</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="15-cpol-cc.yaml" data-sha="3b62d34ca3de94f3e3c2fb7e4f4189f51a892719ba8e81fba7e1d9f26cf6581f"><summary>YAML 보기 · 15-cpol-cc.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-cc</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> add-cc</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+      <span class="yk">mutate</span>:
+        <span class="yk">patchStrategicMerge</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">annotations</span>:
+<span class="hl hl-key" data-n="← 값 파일에서 받는 변수">              <span class="yk">cost-center</span>:<span class="ys"> &quot;{{ request.cc }}&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="17-app1-patched.yaml" data-sha="4cad65923b4e99e6f6fe6d0b10f0a001e952003ac3202570c9ba369a21cdfe7c"><summary>YAML 보기 · 17-app1-patched.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> app1</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca27</span>
+  <span class="yk">labels</span>:
+    <span class="yk">owner</span>:<span class="ys"> alice</span>
+  <span class="yk">annotations</span>:
+<span class="hl hl-good" data-n="← mutate 후 기대 값">    <span class="yk">cost-center</span>:<span class="ys"> cc-100</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">variables: 16-values.yaml</div><div class="cmd"><pre><code>kyverno test . -f 35-test-mutate.yaml --remove-color --detailed-results; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 35-test-mutate.yaml ) ...
+
+│────│──────────│────────│───────────────────│────────│────────│─────────────────────────────────────│
+│ ID │ POLICY   │ RULE   │ RESOURCE          │ RESULT │ REASON │ MESSAGE                             │
+│────│──────────│────────│───────────────────│────────│────────│─────────────────────────────────────│
+│ 1  │ kca27-cc │ add-cc │ v1/Pod/kca27/app1 │ Pass   │ Ok     │ mutated Pod/app1 in namespace kca27 │
+│────│──────────│────────│───────────────────│────────│────────│─────────────────────────────────────│
+
+Test Summary: 1 tests passed and 0 tests failed
+
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="35-test-mutate.yaml" data-sha="238ab662f197be6a6a13414a257f81db79091de85947800564143573adde6fb0"><summary>YAML 보기 · 35-test-mutate.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-mutate</span>
+<span class="yk">policies</span>:
+  - 15-cpol-cc.yaml
+<span class="yk">resources</span>:
+  - 11-pods.yaml
+<span class="hl hl-good" data-n="← 변수 값 파일"><span class="yk">variables</span>:<span class="ys"> 16-values.yaml</span></span>
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-cc</span>
+    <span class="yk">rule</span>:<span class="ys"> add-cc</span>
+    <span class="yk">resources</span>:
+      - kca27/app1
+<span class="hl hl-key" data-n="← mutate 결과 비교">    <span class="yk">patchedResources</span>:<span class="ys"> 17-app1-patched.yaml</span></span>
+    <span class="yk">kind</span>:<span class="ys"> Pod</span>
+    <span class="yk">result</span>:<span class="ys"> pass</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="16-values.yaml" data-sha="5e5bd26662544df540e08fdb178707c0a2f0939e96f7a81af8290e56ed54c5a4"><summary>YAML 보기 · 16-values.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="hl hl-key" data-n="← CLI 전용 입력"><span class="yk">kind</span>:<span class="ys"> Values</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> values</span>
+<span class="yk">globalValues</span>:
+<span class="hl hl-good" data-n="← 변수 값">  <span class="yk">request.cc</span>:<span class="ys"> cc-100</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 요약 수가 기대한 행 수보다 적으면 variables 줄 확인(--require-tests는 테스트 파일이 없을 때만 실패)</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="legacy-6" data-title="generatedResource · cloneSourceResource"><p class="crumb">실습 C · 입력 파일</p><header><h2 tabindex="-1"><span class="no">6</span> generatedResource · cloneSourceResource </h2><span class="sl">슬라이드 S24</span></header><p class="eff">generate clone 규칙은 cloneSourceResource 파일을 원본으로 써서 만든 리소스를 generatedResource 파일과 비교한다.</p><div class="grp has-y"><div class="gl"><div class="cn">clone 원본 · 생성 기대 리소스</div><div class="cmd"><pre><code>kyverno test . -f 37-test-gen.yaml --remove-color; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 37-test-gen.yaml ) ...
+
+│────│────────────────│──────────│─────────────│────────│────────│
+│ ID │ POLICY         │ RULE     │ RESOURCE    │ RESULT │ REASON │
+│────│────────────────│──────────│─────────────│────────│────────│
+│ 1  │ kca27-ns-setup │ copy-cfg │ /shared-cfg │ Pass   │ Ok     │
+│────│────────────────│──────────│─────────────│────────│────────│
+
+Test Summary: 1 tests passed and 0 tests failed
+
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="37-test-gen.yaml" data-sha="2cf861c1688199f32e35de44e477bdd905359733ddec9680c50137cedb820258"><summary>YAML 보기 · 37-test-gen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-gen</span>
+<span class="yk">policies</span>:
+  - 18-cpol-gen.yaml
+<span class="yk">resources</span>:
+  - 19-ns.yaml
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-ns-setup</span>
+    <span class="yk">rule</span>:<span class="ys"> copy-cfg</span>
+    <span class="yk">resources</span>:
+      - team-x
+<span class="hl hl-key" data-n="← 생성 기대 리소스">    <span class="yk">generatedResource</span>:<span class="ys"> 21-gen-cm.yaml</span></span>
+<span class="hl hl-key" data-n="← clone 원본">    <span class="yk">cloneSourceResource</span>:<span class="ys"> 20-src-cm.yaml</span></span>
+    <span class="yk">kind</span>:<span class="ys"> Namespace</span>
+    <span class="yk">result</span>:<span class="ys"> pass</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="18-cpol-gen.yaml" data-sha="c3ee7f7a65ef9db45c141cb1360a3d3053d45ec09a1036868a73dabb36f1c682"><summary>YAML 보기 · 18-cpol-gen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-ns-setup</span>
+<span class="yk">spec</span>:
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> copy-cfg</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Namespace
+      <span class="yk">generate</span>:
+        <span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="hl hl-key" data-n="← 생성할 리소스">        <span class="yk">kind</span>:<span class="ys"> ConfigMap</span></span>
+        <span class="yk">name</span>:<span class="ys"> shared-cfg</span>
+        <span class="yk">namespace</span>:<span class="ys"> &quot;{{ request.object.metadata.name }}&quot;</span>
+        <span class="yk">synchronize</span>:<span class="ys"> false</span>
+<span class="hl hl-key" data-n="← 원본 위치">        <span class="yk">clone</span>:</span>
+<span class="hl hl-key" data-n="← 원본 Namespace">          <span class="yk">namespace</span>:<span class="ys"> platform</span></span>
+          <span class="yk">name</span>:<span class="ys"> shared-cfg</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="19-ns.yaml" data-sha="a1700ffc731a1b32efd143ab7d1f7e62d641e88ac4a493583ac13dbb5f689bd7"><summary>YAML 보기 · 19-ns.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Namespace</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← 트리거 Namespace">  <span class="yk">name</span>:<span class="ys"> team-x</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="21-gen-cm.yaml" data-sha="8f13e7a685db90e549c2b16dcd148d3b5ea35a8857d315626bdf2138bd7c6a72"><summary>YAML 보기 · 21-gen-cm.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> shared-cfg</span>
+<span class="hl hl-good" data-n="← 생성 위치">  <span class="yk">namespace</span>:<span class="ys"> team-x</span></span>
+<span class="yk">data</span>:
+<span class="hl hl-good" data-n="← 기대 값">  <span class="yk">region</span>:<span class="ys"> kr-1</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="20-src-cm.yaml" data-sha="4ffee2f7bd0b4d6e49a49279f4a22b3af989ef228df71c867b1e17164934e82e"><summary>YAML 보기 · 20-src-cm.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> shared-cfg</span>
+<span class="hl hl-key" data-n="← clone 원본">  <span class="yk">namespace</span>:<span class="ys"> platform</span></span>
+<span class="yk">data</span>:
+<span class="hl hl-key" data-n="← 복사될 값">  <span class="yk">region</span>:<span class="ys"> kr-1</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: RESOURCE 열 /shared-cfg는 v1.19.2 생성 리소스 표시 형식(정상)</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="legacy-7" data-title="apiCallResponses"><p class="crumb">실습 C · 입력 파일</p><header><h2 tabindex="-1"><span class="no">7</span> apiCallResponses <span class="bd bd-after">적용 후</span><span class="bdt">apiCallResponses</span></h2><span class="sl">슬라이드 S25·S26</span></header><p class="eff">apiCall 컨텍스트는 클러스터 대신 apiCallResponses의 urlPath별 모의 응답을 쓰고, 응답이 없으면 error가 되어 fail 기대와 맞지 않는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>응답 없음 (39)<br><code>Want fail, got error · rc=1</code></td><td>apiCallResponses (38)<br><code>Pass · rc=0</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">모의 응답 없음</div><div class="cmd"><pre><code>kyverno test . -f 39-test-lb-noapi.yaml --remove-color; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 39-test-lb-noapi.yaml ) ...
+
+│────│──────────│────────│───────────────────────│────────│──────────────────────│
+│ ID │ POLICY   │ RULE   │ RESOURCE              │ RESULT │ REASON               │
+│────│──────────│────────│───────────────────────│────────│──────────────────────│
+│ 1  │ kca27-lb │ one-lb │ v1/Service/kca27/edge │ Fail   │ Want fail, got error │
+│────│──────────│────────│───────────────────────│────────│──────────────────────│
+
+Test Summary: 0 tests passed and 1 tests failed
+Error: 1 tests failed
+
+rc=1</pre></div><div class="gy"><details class="yp" open data-file="39-test-lb-noapi.yaml" data-sha="db2798cae6e819aa1cc517863b66a68557596038e8ffdcb3be65ffb336049dba"><summary>YAML 보기 · 39-test-lb-noapi.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-lb-noapi</span>
+<span class="yk">policies</span>:
+  - 22-cpol-lb.yaml
+<span class="hl hl-bad" data-n="← apiCallResponses 없음"><span class="yk">resources</span>:</span>
+  - 23-svc.yaml
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-lb</span>
+    <span class="yk">rule</span>:<span class="ys"> one-lb</span>
+    <span class="yk">resources</span>:
+      - kca27/edge
+    <span class="yk">kind</span>:<span class="ys"> Service</span>
+<span class="hl hl-key" data-n="← 기대 fail">    <span class="yk">result</span>:<span class="ys"> fail</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="22-cpol-lb.yaml" data-sha="075162f6431cc4045a1cec1989dc2abdf7f8f71e2e059c020e980ce4ba6890c2"><summary>YAML 보기 · 22-cpol-lb.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-lb</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> one-lb</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Service
+      <span class="yk">context</span>:
+        - <span class="yk">name</span>:<span class="ys"> lbcount</span>
+          <span class="yk">apiCall</span>:
+<span class="hl hl-key" data-n="← API 호출 경로">            <span class="yk">urlPath</span>:<span class="ys"> &quot;/api/v1/namespaces/{{ request.namespace }}/services&quot;</span></span>
+<span class="hl hl-key" data-n="← LoadBalancer 수">            <span class="yk">jmesPath</span>:<span class="ys"> &quot;items[?spec.type == &#x27;LoadBalancer&#x27;] | length(@)&quot;</span></span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;LoadBalancer already exists: {{ lbcount }}&quot;</span>
+        <span class="yk">deny</span>:
+          <span class="yk">conditions</span>:
+            <span class="yk">any</span>:
+              - <span class="yk">key</span>:<span class="ys"> &quot;{{ lbcount }}&quot;</span>
+                <span class="yk">operator</span>:<span class="ys"> GreaterThanOrEquals</span>
+<span class="hl hl-bad" data-n="← 1개 이상이면 거부">                <span class="yk">value</span>:<span class="ys"> 1</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="23-svc.yaml" data-sha="752da9d3ebe72694a2be3aa35d4996fde8e497858ad7fff0854af5ae793db7a7"><summary>YAML 보기 · 23-svc.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Service</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> edge</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca27</span>
+<span class="yk">spec</span>:
+<span class="hl hl-key" data-n="← 평가 대상 Service">  <span class="yk">type</span>:<span class="ys"> LoadBalancer</span></span>
+  <span class="yk">ports</span>:
+    - <span class="yk">port</span>:<span class="ys"> 443</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">apiCallResponses로 urlPath 응답 지정</div><div class="cmd"><pre><code>kyverno test . -f 38-test-lb.yaml --remove-color --detailed-results; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( 38-test-lb.yaml ) ...
+
+│────│──────────│────────│───────────────────────│────────│────────│────────────────────────────────│
+│ ID │ POLICY   │ RULE   │ RESOURCE              │ RESULT │ REASON │ MESSAGE                        │
+│────│──────────│────────│───────────────────────│────────│────────│────────────────────────────────│
+│ 1  │ kca27-lb │ one-lb │ v1/Service/kca27/edge │ Pass   │ Ok     │ LoadBalancer already exists: 1 │
+│────│──────────│────────│───────────────────────│────────│────────│────────────────────────────────│
+
+Test Summary: 1 tests passed and 0 tests failed
+
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="38-test-lb.yaml" data-sha="c977bc145122998d529f56c2e4063145b8df74ddfcfceb355128bbdf75c74042"><summary>YAML 보기 · 38-test-lb.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> cli.kyverno.io/v1alpha1</span>
+<span class="yk">kind</span>:<span class="ys"> Test</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca27-lb</span>
+<span class="yk">policies</span>:
+  - 22-cpol-lb.yaml
+<span class="yk">resources</span>:
+  - 23-svc.yaml
+<span class="hl hl-good" data-n="← 모의 API 응답"><span class="yk">apiCallResponses</span>:</span>
+<span class="hl hl-key" data-n="← 정책 urlPath와 같은 값">  - <span class="yk">urlPath</span>:<span class="ys"> /api/v1/namespaces/kca27/services</span></span>
+    <span class="yk">response</span>:
+      <span class="yk">statusCode</span>:<span class="ys"> 200</span>
+      <span class="yk">body</span>:
+        <span class="yk">items</span>:
+          - <span class="yk">spec</span>:
+<span class="hl hl-key" data-n="← LoadBalancer 1개">              <span class="yk">type</span>:<span class="ys"> LoadBalancer</span></span>
+<span class="yk">results</span>:
+  - <span class="yk">policy</span>:<span class="ys"> kca27-lb</span>
+    <span class="yk">rule</span>:<span class="ys"> one-lb</span>
+    <span class="yk">resources</span>:
+      - kca27/edge
+    <span class="yk">kind</span>:<span class="ys"> Service</span>
+    <span class="yk">result</span>:<span class="ys"> fail</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: urlPath가 정책 urlPath에 Namespace를 넣은 값(/api/v1/namespaces/kca27/services)과 같은지 확인</p><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="legacy-8" data-title="하위 폴더 탐색 · 종료 코드"><p class="crumb">실습 D · CI에서 쓰기</p><header><h2 tabindex="-1"><span class="no">8</span> 하위 폴더 탐색 · 종료 코드 <span class="bd bd-after">적용 후</span><span class="bdt">실패 폴더 추가</span></h2><span class="sl">슬라이드 S28·S29</span></header><p class="eff">kyverno test &lt;폴더&gt;는 하위 폴더까지 kyverno-test.yaml을 모두 찾아 표를 따로 내고 요약은 합산하며, 한 곳이라도 실패하면 종료 코드 1이다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>폴더 2곳<br><code>6 passed 0 failed · rc=0</code></td><td>폴더 3곳 (deny 추가)<br><code>6 passed 1 failed · rc=1</code></td></tr></table><div class="grp"><div class="cn">테스트 폴더 두 곳(한 곳은 2단계 아래)</div><div class="cmd"><pre><code>mkdir -p out/ci/pods out/ci/team/cm &amp;&amp; cp 10-cpol-owner.yaml 11-pods.yaml out/ci/pods/ &amp;&amp; cp 30-test-owner.yaml out/ci/pods/kyverno-test.yaml &amp;&amp; cp 12-cpol-cm-guard.yaml 13-cm.yaml 14-userinfo-admin.yaml out/ci/team/cm/ &amp;&amp; cp 34-test-cm-admin.yaml out/ci/team/cm/kyverno-test.yaml
+kyverno test out/ci --remove-color; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( out/ci/pods/kyverno-test.yaml ) ...
+
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+│ ID │ POLICY      │ RULE         │ RESOURCE             │ RESULT │ REASON │
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+│ 1  │ kca27-owner │ need-owner   │ v1/Pod/kca27/app1    │ Pass   │ Ok     │
+│ 2  │ kca27-owner │ need-owner   │ v1/Pod/default/stray │ Pass   │ Ok     │
+│ 3  │ kca27-owner │ need-owner   │ v1/Pod/kca27/noowner │ Pass   │ Ok     │
+│ 4  │ kca27-owner │ deny-default │ v1/Pod/kca27/app1    │ Pass   │ Ok     │
+│ 5  │ kca27-owner │ deny-default │ v1/Pod/default/stray │ Pass   │ Ok     │
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+
+Loading test  ( out/ci/team/cm/kyverno-test.yaml ) ...
+
+│────│────────────────│────────────│────────────────────────────│────────│──────────│
+│ ID │ POLICY         │ RULE       │ RESOURCE                   │ RESULT │ REASON   │
+│────│────────────────│────────────│────────────────────────────│────────│──────────│
+│ 1  │ kca27-cm-guard │ admin-only │ v1/ConfigMap/kca27/app-cfg │ Pass   │ Excluded │
+│────│────────────────│────────────│────────────────────────────│────────│──────────│
+
+Test Summary: 6 tests passed and 0 tests failed
+
+rc=0</pre></div><div class="grp"><div class="cn">실패하는 테스트 폴더 추가</div><div class="cmd"><pre><code>mkdir -p out/ci/deny &amp;&amp; cp 10-cpol-owner.yaml 11-pods.yaml out/ci/deny/ &amp;&amp; cp 31-test-deny-skip.yaml out/ci/deny/kyverno-test.yaml
+kyverno test out/ci --remove-color; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( out/ci/deny/kyverno-test.yaml ) ...
+
+│────│─────────────│──────────────│───────────────────│────────│─────────────────────│
+│ ID │ POLICY      │ RULE         │ RESOURCE          │ RESULT │ REASON              │
+│────│─────────────│──────────────│───────────────────│────────│─────────────────────│
+│ 1  │ kca27-owner │ deny-default │ v1/Pod/kca27/app1 │ Fail   │ Want skip, got pass │
+│────│─────────────│──────────────│───────────────────│────────│─────────────────────│
+
+Loading test  ( out/ci/pods/kyverno-test.yaml ) ...
+
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+│ ID │ POLICY      │ RULE         │ RESOURCE             │ RESULT │ REASON │
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+│ 1  │ kca27-owner │ need-owner   │ v1/Pod/kca27/app1    │ Pass   │ Ok     │
+│ 2  │ kca27-owner │ need-owner   │ v1/Pod/default/stray │ Pass   │ Ok     │
+│ 3  │ kca27-owner │ need-owner   │ v1/Pod/kca27/noowner │ Pass   │ Ok     │
+│ 4  │ kca27-owner │ deny-default │ v1/Pod/kca27/app1    │ Pass   │ Ok     │
+│ 5  │ kca27-owner │ deny-default │ v1/Pod/default/stray │ Pass   │ Ok     │
+│────│─────────────│──────────────│──────────────────────│────────│────────│
+
+Loading test  ( out/ci/team/cm/kyverno-test.yaml ) ...
+
+│────│────────────────│────────────│────────────────────────────│────────│──────────│
+│ ID │ POLICY         │ RULE       │ RESOURCE                   │ RESULT │ REASON   │
+│────│────────────────│────────────│────────────────────────────│────────│──────────│
+│ 1  │ kca27-cm-guard │ admin-only │ v1/ConfigMap/kca27/app-cfg │ Pass   │ Excluded │
+│────│────────────────│────────────│────────────────────────────│────────│──────────│
+
+Test Summary: 6 tests passed and 1 tests failed
+Error: 1 tests failed
+
+rc=1</pre></div><p class="stuck">막힐 때: 표가 하나뿐이면 out/ci/team/cm/kyverno-test.yaml 복사 확인</p><label class="chk"><input type="checkbox" data-k="legacy-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="legacy-9" data-title="테스트 없음 · --require-tests"><p class="crumb">실습 D · CI에서 쓰기</p><header><h2 tabindex="-1"><span class="no">9</span> 테스트 없음 · --require-tests </h2><span class="sl">슬라이드 S31</span></header><p class="eff">테스트 파일이 하나도 없으면 기본은 종료 코드 0이라 CI가 통과하므로, --require-tests를 붙여야 1로 끝난다.</p><div class="grp"><div class="cn">테스트 파일 없는 폴더</div><div class="cmd"><pre><code>mkdir -p out/none &amp;&amp; kyverno test out/none; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">No test yamls available
+
+rc=0</pre></div><div class="grp"><div class="cn">테스트가 없으면 실패</div><div class="cmd"><pre><code>kyverno test out/none --require-tests; rc=$?; echo; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">No test yamls available
+Error: no tests found
+
+rc=1</pre></div><label class="chk"><input type="checkbox" data-k="legacy-9"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="D-결과" data-title="결과 비교"><p class="crumb">실습 D · CI에서 쓰기</p><header><h2 tabindex="-1"><span class="no">결과</span> 결과 비교 </h2><span class="sl">슬라이드 S32</span></header><p class="eff">테스트 파일마다 REASON·요약·종료 코드와 문서와 다른 동작 3가지를 한 표로 모은다.</p><table>
+<tr><th>단계</th><th>테스트 파일</th><th>REASON</th><th>요약</th><th>종료 코드</th></tr>
+<tr><td>0·1</td><td>30 (pass·fail 기대 5건)</td><td>Ok</td><td>5 passed 0 failed</td><td>0</td></tr>
+<tr><td>2</td><td>31 deny 규칙 skip 기대</td><td>Want skip, got pass</td><td>0 passed 1 failed</td><td>1</td></tr>
+<tr><td>3</td><td>32 틀린 기대값 / <code>--fail-only</code></td><td>Want pass, got fail</td><td>2 passed 1 failed / 1 out of 3</td><td>1</td></tr>
+<tr><td>4</td><td>33 / 34 userinfo</td><td>Ok / Excluded</td><td>1 passed 0 failed</td><td>0</td></tr>
+<tr><td>5</td><td>36 variables 없음 / 35</td><td>(행 없음) / Ok</td><td>0 passed 0 failed / 1 passed</td><td>0</td></tr>
+<tr><td>6</td><td>37 generate clone</td><td>Ok</td><td>1 passed</td><td>0</td></tr>
+<tr><td>7</td><td>39 응답 없음 / 38 apiCallResponses</td><td>Want fail, got error / Ok</td><td>0 passed 1 failed / 1 passed</td><td>1 / 0</td></tr>
+<tr><td>8</td><td>하위 폴더 2곳 / 3곳</td><td>Ok·Excluded / + Want skip, got pass</td><td>6 passed 0 failed / 6 passed 1 failed</td><td>0 / 1</td></tr>
+<tr><td>9</td><td>없음 / <code>--require-tests</code></td><td>-</td><td>No test yamls available</td><td>0 / 1</td></tr>
+</table>
+<table>
+<tr><th>1.19 문서</th><th>v1.19.2 실행</th><th>단계</th></tr>
+<tr><td>deny 규칙은 pass가 나올 수 없음, skip 가능</td><td>조건이 거짓이면 pass</td><td>2</td></tr>
+<tr><td>exclude에 걸리면 skip을 기대값으로 적음</td><td>기대값이 fail이어도 비교 없이 Pass·Excluded(요약은 passed)</td><td>4</td></tr>
+<tr><td>표 예시 형식이 섞임: <code>#</code>·RESULT만, <code>Pod/&lt;name&gt;</code>, <code>default/Pod/&lt;name&gt;</code></td><td>항상 ID·REASON 열, <code>v1/Pod/&lt;ns&gt;/&lt;name&gt;</code></td><td>0</td></tr>
+</table><label class="chk"><input type="checkbox" data-k="D-결과"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="D-과제" data-title="실습 과제 KCA-D3-018"><p class="crumb">실습 D · CI에서 쓰기</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D3-018 </h2><span class="sl">슬라이드 S33·S34</span></header><p class="eff">answer/kca27-test.yaml에 kind: Test 선언 하나를 써서 검증 1은 다섯 건 모두 통과, 검증 2는 두 건 실패하게 만든다.</p><table class="req"><tr><th>파일</th><td><code>answer/kca27-test.yaml (mkdir -p answer), kind: Test 하나</code></td></tr><tr><th>입력 파일 이름</th><td><code>policy.yaml · pods.yaml · values.yaml · web-patched.yaml (검증 명령이 임시 폴더에 만듦)</code></td></tr><tr><th>need-team</th><td><code>web·legacy pass, noteam fail</code></td></tr><tr><th>add-tier</th><td><code>web pass + patchedResources: web-patched.yaml, legacy skip</code></td></tr><tr><th>범위</th><td><code>정책·규칙·리소스 조합 다섯 건만, Namespace kca27</code></td></tr></table><div class="grp"><div class="cn">검증 1: 정답 파일 세트</div><div class="cmd"><pre><code>d=&quot;$(mktemp -d)&quot;; cp &quot;${KCA_Q018_FILE:-answer/kca27-test.yaml}&quot; &quot;$d/kyverno-test.yaml&quot;
+cat &gt; &quot;$d/policy.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca27-team
+spec:
+  background: false
+  rules:
+    - name: need-team
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        failureAction: Enforce
+        message: &quot;team label required&quot;
+        pattern:
+          metadata:
+            labels:
+              team: &quot;?*&quot;
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca27-tier
+spec:
+  background: false
+  rules:
+    - name: add-tier
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      preconditions:
+        all:
+          - key: &quot;{{ request.operation }}&quot;
+            operator: Equals
+            value: CREATE
+      mutate:
+        patchStrategicMerge:
+          metadata:
+            labels:
+              +(tier): &quot;{{ request.tier }}&quot;
+Y
+cat &gt; &quot;$d/pods.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: kca27
+  labels:
+    team: a
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: noteam
+  namespace: kca27
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: legacy
+  namespace: kca27
+  labels:
+    team: b
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+Y
+cat &gt; &quot;$d/values.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+metadata:
+  name: values
+globalValues:
+  request.tier: web
+policies:
+  - name: kca27-tier
+    resources:
+      - name: legacy
+        values:
+          request.operation: UPDATE
+Y
+cat &gt; &quot;$d/web-patched.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: kca27
+  labels:
+    team: a
+    tier: web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+Y
+kyverno test &quot;$d&quot; --remove-color --detailed-results; rc=$?; echo; echo &quot;rc=${rc}&quot;; rm -rf &quot;${d:?}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( &lt;임시 폴더&gt;/kyverno-test.yaml ) ...
+
+│────│────────────│───────────│─────────────────────│────────│────────│─────────────────────────────────────────────────────────────────────────────────────────────│
+│ ID │ POLICY     │ RULE      │ RESOURCE            │ RESULT │ REASON │ MESSAGE                                                                                     │
+│────│────────────│───────────│─────────────────────│────────│────────│─────────────────────────────────────────────────────────────────────────────────────────────│
+│ 1  │ kca27-team │ need-team │ v1/Pod/kca27/web    │ Pass   │ Ok     │ validation rule &#x27;need-team&#x27; passed.                                                         │
+│ 2  │ kca27-team │ need-team │ v1/Pod/kca27/legacy │ Pass   │ Ok     │ validation rule &#x27;need-team&#x27; passed.                                                         │
+│ 3  │ kca27-team │ need-team │ v1/Pod/kca27/noteam │ Pass   │ Ok     │ validation error: team label required. rule need-team failed at path /metadata/labels/team/ │
+│ 4  │ kca27-tier │ add-tier  │ v1/Pod/kca27/web    │ Pass   │ Ok     │ mutated Pod/web in namespace kca27                                                          │
+│ 5  │ kca27-tier │ add-tier  │ v1/Pod/kca27/legacy │ Pass   │ Ok     │ preconditions not met                                                                       │
+│────│────────────│───────────│─────────────────────│────────│────────│─────────────────────────────────────────────────────────────────────────────────────────────│
+
+Test Summary: 5 tests passed and 0 tests failed
+
+rc=0</pre></div><div class="grp"><div class="cn">검증 2: 기대 리소스·값 파일이 바뀐 세트</div><div class="cmd"><pre><code>d=&quot;$(mktemp -d)&quot;; cp &quot;${KCA_Q018_FILE:-answer/kca27-test.yaml}&quot; &quot;$d/kyverno-test.yaml&quot;
+cat &gt; &quot;$d/policy.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca27-team
+spec:
+  background: false
+  rules:
+    - name: need-team
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        failureAction: Enforce
+        message: &quot;team label required&quot;
+        pattern:
+          metadata:
+            labels:
+              team: &quot;?*&quot;
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca27-tier
+spec:
+  background: false
+  rules:
+    - name: add-tier
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      preconditions:
+        all:
+          - key: &quot;{{ request.operation }}&quot;
+            operator: Equals
+            value: CREATE
+      mutate:
+        patchStrategicMerge:
+          metadata:
+            labels:
+              +(tier): &quot;{{ request.tier }}&quot;
+Y
+cat &gt; &quot;$d/pods.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: kca27
+  labels:
+    team: a
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: noteam
+  namespace: kca27
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: legacy
+  namespace: kca27
+  labels:
+    team: b
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+Y
+cat &gt; &quot;$d/values.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+metadata:
+  name: values
+globalValues:
+  request.tier: web
+Y
+cat &gt; &quot;$d/web-patched.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: kca27
+  labels:
+    team: a
+    tier: api
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+Y
+kyverno test &quot;$d&quot; --remove-color --detailed-results; rc=$?; echo; echo &quot;rc=${rc}&quot;; rm -rf &quot;${d:?}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out" style="white-space:pre;word-break:normal">Loading test  ( &lt;임시 폴더&gt;/kyverno-test.yaml ) ...
+
+│────│────────────│───────────│─────────────────────│────────│─────────────────────│─────────────────────────────────────────────────────────────────────────────────────────────│
+│ ID │ POLICY     │ RULE      │ RESOURCE            │ RESULT │ REASON              │ MESSAGE                                                                                     │
+│────│────────────│───────────│─────────────────────│────────│─────────────────────│─────────────────────────────────────────────────────────────────────────────────────────────│
+│ 1  │ kca27-team │ need-team │ v1/Pod/kca27/web    │ Pass   │ Ok                  │ validation rule &#x27;need-team&#x27; passed.                                                         │
+│ 2  │ kca27-team │ need-team │ v1/Pod/kca27/legacy │ Pass   │ Ok                  │ validation rule &#x27;need-team&#x27; passed.                                                         │
+│ 3  │ kca27-team │ need-team │ v1/Pod/kca27/noteam │ Pass   │ Ok                  │ validation error: team label required. rule need-team failed at path /metadata/labels/team/ │
+│ 4  │ kca27-tier │ add-tier  │ v1/Pod/kca27/web    │ Fail   │ Resource diff       │ Patched resource didn&#x27;t match the patched resource in the test result                       │
+│    │            │           │                     │        │                     │ (only in expeactedual)                                                                      │
+│    │            │           │                     │        │                     │                                                                                             │
+│    │            │           │                     │        │                     │ object:                                                                                     │
+│    │            │           │                     │        │                     │     apiVersion: v1                                                                          │
+│    │            │           │                     │        │                     │     kind: Pod                                                                               │
+│    │            │           │                     │        │                     │     metadata:                                                                               │
+│    │            │           │                     │        │                     │         labels:                                                                             │
+│    │            │           │                     │        │                     │             app.kubernetes.io/managed-by: kyverno                                           │
+│    │            │           │                     │        │                     │             team: a                                                                         │
+│    │            │           │                     │        │                     │             tier: apiweb                                                                    │
+│    │            │           │                     │        │                     │         name: web                                                                           │
+│    │            │           │                     │        │                     │         namespace: kca27                                                                    │
+│    │            │           │                     │        │                     │     spec:                                                                                   │
+│    │            │           │                     │        │                     │         containers:                                                                         │
+│    │            │           │                     │        │                     │             - image: nginx:1.27                                                             │
+│    │            │           │                     │        │                     │               name: we                                                                      │
+│ 5  │ kca27-tier │ add-tier  │ v1/Pod/kca27/legacy │ Fail   │ Want skip, got pass │ mutated Pod/legacy in namespace kca27                                                       │
+│────│────────────│───────────│─────────────────────│────────│─────────────────────│─────────────────────────────────────────────────────────────────────────────────────────────│
+
+Test Summary: 3 tests passed and 2 tests failed
+Error: 2 tests failed
+
+rc=1</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+과제 답안: answer/kca27-test.yaml (.../KCA_27/answer/kca27-test.yaml)
+...
+RESULT pass=95 fail=0
+로컬 out/는 남겨 둠. 초기화: ./reset.sh</pre></div><p class="stuck">막힐 때: 검증 1이 3 passed 1 failed·Excluded면 variables 줄, 검증 2에 Resource diff가 없으면 patchedResources 줄 확인</p><label class="chk"><input type="checkbox" data-k="D-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="D-판정" data-title="자동 판정(선택)"><p class="crumb">실습 D · CI에서 쓰기</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 S34</span></header><p class="eff">0~9단계를 자동 실행해 fail=0이면 정상이다(답안이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 과제 답안 없음(answer/kca27-test.yaml 또는 KCA_Q018_FILE), KCA-D3-018 판정 생략
+
+RESULT pass=84 fail=0
+로컬 out/는 남겨 둠. 초기화: ./reset.sh</pre></div><label class="chk"><input type="checkbox" data-k="D-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-18" data-k="E-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S45</span></header><p class="eff">reset·teardown은 실습 폴더 out/의 테스트 폴더만 지운다(클러스터 없음, answer/·~/.kca-lab/bin/kyverno는 28강에서 계속 사용).</p><div class="grp"><div class="cn">테스트 폴더 정리</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: 로컬 out/ 삭제</pre></div><div class="grp"><div class="cn">실습 끝</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">정리 완료: 로컬 out/ 삭제 (클러스터 없음)</pre></div><label class="chk"><input type="checkbox" data-k="E-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>만든 테스트 폴더는 <code>./reset.sh</code>로 지웁니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><p><span class="sl">슬라이드 S35</span></p><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td><code>kyverno: command not found</code></td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code></td></tr>
+<tr><td>env.sh: <code>1.19.2 필요</code></td><td>PATH의 다른 버전(Homebrew 등)</td><td>설치 단계로 <code>~/.kca-lab/bin/kyverno</code> v1.19.2 받기, 또는 <code>KCA_KYVERNO=&lt;v1.19.2 경로&gt;</code></td></tr>
+<tr><td>설치: <code>FAILED</code>·<code>no properly formatted</code></td><td>다운로드 손상, OS·ARCH 이름 불일치</td><td>파일을 쓰지 않고 끝남, <code>echo $F</code> 확인 후 다시</td></tr>
+<tr><td><code>No test yamls available</code></td><td>폴더 안에 <code>kyverno-test.yaml</code>(또는 <code>-f</code>로 준 이름) 없음</td><td><code>ls &lt;폴더&gt;</code>, 파일 이름 확인</td></tr>
+<tr><td>표에 색 코드(<code>[40;32m</code>) 섞임</td><td>파이프·파일로 받은 출력</td><td><code>--remove-color</code></td></tr>
+<tr><td><code>Fail</code>·<code>Not found</code></td><td>results의 policy·rule 이름 오타</td><td>정책 파일의 <code>metadata.name</code>·<code>rules[].name</code>과 비교</td></tr>
+<tr><td>요약 수가 결과 항목보다 많음</td><td>results 한 항목의 resources 이름이 하나도 맞지 않으면 그 항목이 모든 리소스로 넓어짐</td><td><code>&lt;ns&gt;/&lt;name&gt;</code> 철자 확인</td></tr>
+<tr><td>요약 <code>0 passed 0 failed</code></td><td>mutate 변수 값 없음(5단계)</td><td>테스트 파일 <code>variables:</code> 확인</td></tr>
+<tr><td>진행 줄 <code>Warning: ... is deprecated</code></td><td>v1.19.2 CLI가 레거시 정책마다 출력</td><td>정상, 판정과 무관</td></tr>
+<tr><td>8단계 표 개수가 다름</td><td>이전 실행의 <code>out/</code>가 남음</td><td><code>./reset.sh</code> 후 0단계부터</td></tr>
+</table><p class="note">kyverno.io deprecated 경고 줄(v1.19.2 CLI가 레거시 정책마다 출력, 정상)과 0단계 밖의 진행 줄(Loading values·policies·resources·exceptions, Applying, Checking results), 연속 빈 줄은 생략했습니다. 과제 검증 명령의 임시 폴더 경로는 &lt;임시 폴더&gt;로 바꿨습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca27-guide-v1", TOTAL=18;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

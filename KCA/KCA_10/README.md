@@ -7,11 +7,11 @@
 | 클러스터 | kind `kca10` |
 | Namespace | `kca10-blue`, `kca10-green` |
 | kubeconfig | `~/.kca-lab/kca10.kubeconfig` (`KCA_LAB_HOME`로 변경) |
-| 격리 | `~/.kube/config`·현재 context·helm repo 설정 미변경, 소유 표식 `kube-system/kca-lab-owner` + 로컬 id |
+| 격리 | `~/.kube/config`·현재 context·helm repo 설정 미변경, 소유 표식 `kube-system/kca-lab-owner`(lab·topic·cluster·id, topic이 다르면 setup·reset·teardown 중단) + 로컬 id |
 | 지원 | macOS(bash 3.2)·Linux, Docker 4GiB 이상 |
 | kubectl | v1.35.x 실습용 `~/.kca-lab/bin/kubectl` (node v1.35.8, 지원 1.34~1.36), 순서 `KCA_KUBECTL` → `~/.kca-lab/bin/kubectl` → PATH, 시스템 kubectl 미변경 |
 | 검증 | `qa/KCA_10_qa.md` |
-| 슬라이드 | 기준 덱 `revised/KCA_10` 25장: S09·S12·S13·S17~S20 (전후 장), S08·S11·S16·S24 (준비·개념·데모), S25 (과제) |
+| 슬라이드 | 기준 덱 `revised/KCA_10` 36장: S04·S05 (자료 받기·준비), S08 (실습 02 Namespace 조회, 가이드 단계 없음), S12~S14·S18~S21·S23 (실습 03~10), 0단계 덱 미사용, S34 (과제·정리) |
 
 ## kubectl v1.35
 
@@ -39,15 +39,15 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 
 | 단계 | 파일 | 결과 | 전후 비교 | 슬라이드 |
 |---|---|---|---|---|
-| 0 | 01·02 (정책 없음) | 두 Pod 모두 created, 삭제 | 적용 전 | S09 |
-| 1 | 03 Policy | 생성 직후 READY는 조회 시점에 따라 빈칸 또는 True(관측 예시), wait `condition met` 이후 READY True, `Ready=True Succeeded Ready` | - | S11 |
-| 2 | 조회 | `get pol -A` NAMESPACE kca10-blue, `get cpol` 없음 | - | S11 |
-| 3 | 01·02 | blue 거부(`require-team`), green created | 적용 후 (0 ↔ 3) | S12·S13 |
-| 4 | 08 → 04 ClusterPolicy | 08 `Unsupported value: "Deny"`, wait NotFound → 04 created, `condition met`, READY True | Ready 전후 (08 ↔ 04) | S16 |
-| 5 | 02·01·07 | green 거부, blue 두 정책 모두 거부, with-team created | 적용 후 (3 ↔ 5) | S17~S19 |
-| 6 | 05·06 Policy | `namespaces`·`kinds: [Namespace]` 생성 거부, 조회 NotFound | 적용 후 (4 ↔ 6) | S20 |
-| 7 | 조회 | 남은 Pod with-team, 두 정책 READY True | - | S24 |
-| 과제 | `q007-template.yaml` → 답안, 판정 풀이 `exams/items/KCA-D4-007.solution.yaml` | green Policy Ready, team 없는 green Pod 거부, with-team created | 적용 후 (3 ↔ 과제) | S25 |
+| 0 | 01·02 (정책 없음) | 두 Pod 모두 created, 삭제 | 적용 전 | 덱 미사용 |
+| 1 | 03 Policy | 생성 직후 READY는 조회 시점에 따라 빈칸 또는 True(관측 예시), wait `condition met` 이후 READY True, `Ready=True Succeeded Ready` | - | S12 |
+| 2 | 조회 | `get pol -A` NAMESPACE kca10-blue, `get cpol` 없음 | - | S12 |
+| 3 | 01·02 | blue 거부(`require-team`), green created | 적용 후 (0 ↔ 3) | S13·S14 |
+| 4 | 08 → 04 ClusterPolicy | 08 `Unsupported value: "Deny"`, wait NotFound → 04 created, `condition met`, READY True | Ready 전후 (08 ↔ 04) | S18 |
+| 5 | 02·01·07 | green 거부, blue 두 정책 모두 거부, with-team created | 적용 후 (3 ↔ 5) | S19~S21 |
+| 6 | 05·06 Policy | `namespaces`·`kinds: [Namespace]` 생성 거부, 조회 NotFound | 적용 후 (4 ↔ 6) | S23 |
+| 7 | 조회 | 남은 Pod with-team, 두 정책 READY True | - | S23 |
+| 과제 | `q007-template.yaml` → 답안, 판정 풀이 `exams/items/KCA-D4-007.solution.yaml` | green Policy Ready, team 없는 green Pod 거부, with-team created | 적용 후 (3 ↔ 과제) | S34 |
 
 ## 과제 판정
 

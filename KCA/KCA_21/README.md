@@ -157,6 +157,5 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 슬라이드 장 매핑 | 덱 data-id S01~S55 대조, steps.json 16단계·README 슬라이드 열·가이드 고정 카드 8개(S05·S06·S07 2·S39·S53·덱 미사용 2)·문항 slide 8개(081~087 S45~S51, 088 S40) | 대기(한도) | - | 덱 `revised/KCA_21` 55장, notes.md 순서표 |
 | 가이드 pass 수 | 과제 판정 214(`KCA_Q088_FILE` 지정 시 음성 생략, 229 − 음성 15), 전 단계 판정 186(과제 SKIP) | 대기(한도) | - | `qa/KCA_21_L3_verify.log` 구획별 PASS(실습 186·과제 28·음성 15), verify.sh 265행 |
 | 요약노트 21 수치 | 결과표 36칸 = README 결과표, 오류 문구 = legacy.json | 대기(한도) | - | `notes/src/KCA_21.html` |
-| 실행 기록 | 2026-12-02 사용 한도로 출력 없음, PM 일괄 재실행 예정, 프롬프트 `/private/tmp/claude-501/-Users-james-orca-Lecture-PM/c1b8d1f2-465f-4b28-86b0-91ffb5045b5f/scratchpad/lec21/prompt.txt` | - | - | - |
 
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

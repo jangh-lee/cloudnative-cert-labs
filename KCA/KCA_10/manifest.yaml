@@ -20,7 +20,7 @@ files:
   - {path: 08-cpol-invalid.yaml, sha256: b77004e66ea3b55de634a66b4d3c49e9a5919337b387b71c5103d1e2a78a6cb8}
   - {path: README.md, sha256: 2bf9d36cdf858fbbc81f620bc632785ae14d50341439f6781a1cc949f94e37ac}
   - {path: env.sh, sha256: ef931b441a9afe2a05db9228fa0075e54cc8c55ffde7ccd6b5dfa19d1d77e2a1}
-  - {path: guide.html, sha256: 5c9f575ba5487bb4c3eff236469415efad96801839a249934ab9cc407fe5566b}
+  - {path: guide.html, sha256: b4882fc57b7dc8b17ea3eb39532ff65044ec2f899a39f8bc2c9fb7841930658c}
   - {path: lib.sh, sha256: 2cc1d401dae16cd0dc847cf71e25553054b028f523ebace43b2b0c90bf68493f}
   - {path: q007-template.yaml, sha256: d1e2d1060598f5fbaf07368dc4ef562dacde1f4466f08fd3e98bc195e088de9a}
   - {path: reset.sh, sha256: 47acf8d10977ea92c950106e4e0f67d183f9a6cf153067d1b71723151b53b51b}

@@ -29,7 +29,7 @@ files:
   - {path: 17-cpol-clone-secret.yaml, sha256: f1ffb56bf67405027b244a2cb14189bcd8a8469fe842f4c8612575da08b6e1d2}
   - {path: README.md, sha256: ad4361dd446f6eee2db934eb3392646bee7c246f12b60b567b23221f7c29665b}
   - {path: env.sh, sha256: cc626b4a9963be0d77f9fe5aaf392fc0406e621a5333c865d62a08a5d4eed35f}
-  - {path: guide.html, sha256: bf9fe8d7c2b7527b7638c55350dcedf13438c72312d3dc01657328f620269181}
+  - {path: guide.html, sha256: 3f578ea8c9849b2aea8a24d424447d24e94ae7755a5bd545acf6c5aca1e4c6c1}
   - {path: lib.sh, sha256: 4ebf3fcc8d253ec251439487cf5fc5be77ad5072d6666d628a0580380f52d607}
   - {path: reset.sh, sha256: 8f17f2d4bca234bd15151bb0ad37d3513a2e62a1feccc21ef18125158bb4e78c}
   - {path: setup.sh, sha256: 3eecc861752b40cca0d378e74881a82852560e51436815e6790fa0794e7ef330}

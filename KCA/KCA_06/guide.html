@@ -104,7 +104,7 @@ details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
 <p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
 <section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
 <tr><th>항목</th><th>값</th></tr>
-<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(예정)</td></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code> · <code>LAB_VER=v2026.11.28</code>(2026-12-08 발행)</td></tr>
 <tr><td>목표</td><td>00강 setup.sh가 대신 한 Kyverno 설치를 Helm으로 직접 해 보고, chart·values·release와 CRD 22개·API 그룹 4개를 확인</td></tr>
 <tr><td>범위</td><td>chart 메타데이터·서브차트, values, <code>helm template</code>, 설치·upgrade·uninstall, CRD 목록·API 그룹, CRD 없을 때 ClusterPolicy 거부, 단계 0~10 + 과제, 클러스터 <code>kca06</code>. Deployment args·RBAC 07강, HA 08강, 업그레이드 09강</td></tr>
 <tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) · <b>v1.20 이상 설치 금지</b>(ClusterPolicy 미실행), 모든 helm 명령 <code>--version 3.9.2</code></td></tr>

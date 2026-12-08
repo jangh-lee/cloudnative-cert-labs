@@ -17,7 +17,7 @@ files:
   - {path: 05-pod-app.yaml, sha256: 50bb5dbca799ea801e393441d39f8140d01605fde19d77cdbde3cbb3e2e0e923}
   - {path: README.md, sha256: 0788aad778dddca10714bea5e4a31f1ebd5523df319c9ab630eaa9c0bc7da574}
   - {path: env.sh, sha256: 831402a03c87045c82c430b964f84a06011e7d0673fab7bbabf0b9ead83d3957}
-  - {path: guide.html, sha256: 509180da2033a6c0b461600e0f0f0840a9daa7ccab9c9a23b0ca04c5a5a93f43}
+  - {path: guide.html, sha256: 4d0b9ca0f5d7f772b80b2e36d09b89206577cc872b968ea5c8b899609580e128}
   - {path: lib.sh, sha256: 6fc230c3adf07f1a126389d90de0b750c6aae9231d0dddf762ac56a06a688005}
   - {path: reset.sh, sha256: 50bc472e0a56ba1621cbe0f383b866e41cf386bb1f1b5f78ac60b316ef7cb04c}
   - {path: setup.sh, sha256: 49246d0129e351c1861c929acdf300807d0be055daa6a878796144dd92d2533e}

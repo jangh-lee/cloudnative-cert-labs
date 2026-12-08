@@ -17,7 +17,7 @@ files:
   - {path: 21-cm-team.yaml, sha256: 79967b51f8d9d26b018b03ff9829c90fb699783daed76e6bc94cfab5746a48bb}
   - {path: README.md, sha256: 8af61d3bc358b5ae585f4d93816190bff3f55244392ba50722ab84c8a7408d6f}
   - {path: env.sh, sha256: 3df3bd07e77889befa64a1b7a144512d07b65d16b351411f09d2ba360e72415d}
-  - {path: guide.html, sha256: de3e90955c584d91e54f299b2093d60c866406c3bbe5ac564805e38b67d65e92}
+  - {path: guide.html, sha256: bba4e45bb6d38cc503c59d174f4e1470ddd6478fd86d737713754358346a0721}
   - {path: lib.sh, sha256: 167a720eff1a72b6bb1a8da727cd824645c49130babfdcaa4105f1a796953608}
   - {path: reset.sh, sha256: 50bc472e0a56ba1621cbe0f383b866e41cf386bb1f1b5f78ac60b316ef7cb04c}
   - {path: setup.sh, sha256: 145f4c5f517a5f6f38782f27cf54bffb01fe3da7fcd21f386cc3dfde16b1e6ef}

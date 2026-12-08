@@ -194,7 +194,6 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp cosign.XXXXXX)" && 
 | 비밀키·NDA 문구 | 저장소·zip 0 / 0 | 대기(한도) | - | publish_check, zip 내용 검사 |
 | 슬라이드 장 매핑 | 덱 data-id S01~S48 · 제목·「실습 NN」·문항 ID 스크립트 대조, 실습 단계 10·과제 1·준비 4·정리 1·문항 8 일치 | steps.json·빌더 fixed()·README·문항 `slide:` 모두 일치 | 일치 | 덱 `revised/KCA_19` 48장 data-id, notes.md 순서표 |
 | guide 자동 판정 수 | 학습자 답안 113(음성 제외)·SKIP 79 = 판정 보강 뒤 모의 실행, L3 재실행(r2) 같은 값 | 일치(2026-12-02 이전 값 118·76 = L3) | 일치 | 모의 실행(L3 출력 재생, 바뀐 step만 예상 출력) |
-| 재실행 | - | 프롬프트 `scratchpad/lec19/codex-lab.txt`, 마무리 `scratchpad/lec19/codex-final.txt` | - | - |
 | 일괄 교차검증 · settle | probe 결과 정규식 1개, 시간 초과 성공 | 미등록·미매치에도 created, 시간 초과 성공 처리 | 불일치 → 반영 | `settle_all` 시간 초과 FAIL, 5·7단계 image·주석 전체 비교, 4·6단계·과제 webhook·정책·규칙·사유 |
 | 일괄 교차검증 · 정규식 | `rekor\|tlog`·`created` 넓게 | 과대 수용·`.` 미이스케이프 | 불일치 → 반영 | 4단계 `signature not found in transparency log` 또는 `rekor.sigstore.dev`만, `^pod/<이름> created`, `clusterpolicy\.kyverno\.io` |
 | 일괄 교차검증 · 3b 주석 | cosign 종료 1 | 실측 10 | 불일치 → 반영 | `qa/KCA_19_L3_verify.log:76` |

@@ -18,7 +18,7 @@ files:
   - {path: 03-registry-hosting.yaml, sha256: 8ca24c854860cd13a2155cca5f3d6174e5e7ec65671b5547c5e8dc4bc18c7736}
   - {path: README.md, sha256: 56044ccc79de01c76742d802d992a6135685c9a1947710220e1bb8313d8acd2b}
   - {path: env.sh, sha256: 9b5eb4040d4c491421d56371580f08a8c58c743739d4786956bf1e2d9a046ca7}
-  - {path: guide.html, sha256: bfb4319630c83bccedb319241665c276da2e47c0df6317b16f41af4758db9fd7}
+  - {path: guide.html, sha256: 8bc1b76ec18cc07eaaa18e6a7eb947c778ea6e0f9fd8e5f2540a602d3a6d76d8}
   - {path: lib.sh, sha256: 9a234b951638c18fc9bc84c23d6cefdf993818c98c773e49cc3def512db0ed5a}
   - {path: reset.sh, sha256: 50bc472e0a56ba1621cbe0f383b866e41cf386bb1f1b5f78ac60b316ef7cb04c}
   - {path: setup.sh, sha256: 9057cdc6ea05470a5436f6d106bb9ed8e307dd31d4b0a9f9ca4ce81b4096885d}

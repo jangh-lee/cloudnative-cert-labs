@@ -214,10 +214,4 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 과제 원문 대조 | 문자 단위 일치 | 일치 | 예 | KCA-D3-018 |
 | 슬라이드 장 매핑·과제 pass 수 (2026-12-02 2차) | 덱 data-id S01~S47 대조, steps 11·README 17행·가이드 카드·문항 `slide:` 8개, pass=95·84 = L3 로그 | 대기(한도, 「try again at Dec 3rd, 2026 12:40 AM」) | - | 덱 `revised/KCA_27` notes.md 순서표 |
 
-| 원문 | 경로 |
-|---|---|
-| 프롬프트 | `scratchpad/lec27/lab27/codex-prompt.txt` |
-| 결과 | `scratchpad/lec27/lab27/codex.txt` |
-| 2차 프롬프트·결과 | `scratchpad/lec27/finish/codex-prompt.txt` · `codex-out.txt` |
-
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

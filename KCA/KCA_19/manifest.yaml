@@ -20,9 +20,9 @@ files:
   - {path: 14-cpol-web-tagok.yaml, sha256: ffaceb13e88046afd06061ec1a8013a1002d54aa3a26d7e950347c71234b0536}
   - {path: 15-cpol-web-audit.yaml, sha256: a34848ff4976742b1dbd6ef3504d6d2818cf91150bf57e5a33469be579c889eb}
   - {path: 16-cpol-images.yaml, sha256: ee4b3d19fdbacd99acea5ff901c1c7736d43d3977e82192a14e41e11c6793509}
-  - {path: README.md, sha256: 8658c8558b1c308459ee9393441401d0c384f8ba065e85d438b998b5173f40ad}
+  - {path: README.md, sha256: 3c3e13d7a1056f6a804c9ea34eafd82d71f6dcdded27c4b7a0b914e5e0f3549e}
   - {path: env.sh, sha256: 20ee31e0c5eb6d16f47491cd353d0d17b3cc1bd7e042298b1a3a01074100a1ee}
-  - {path: guide.html, sha256: 121da0dba32902c50708bd12b364a8f904baaf6251d9ca0135696af1670bd9c2}
+  - {path: guide.html, sha256: 740b0ea1be9e6628fa82e0e690bc47ae775054291af0417005d0b81aa4fa18c7}
   - {path: lib.sh, sha256: e2448da4124d42c5a77990486fd10410a5aed87c7a0d93432119f47a34f97f7c}
   - {path: reset.sh, sha256: eaa921e48c42927cabf16685458d7e5c1335c760ff192e2b1ea29737bf9554a8}
   - {path: setup.sh, sha256: fecc842f1bae5ce45f9cb623b6e94be8be089c984ec216fbb6349d0b6ea8f923}

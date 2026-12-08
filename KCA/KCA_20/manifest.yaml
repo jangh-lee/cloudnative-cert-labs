@@ -25,7 +25,7 @@ files:
   - {path: 19-cpol-show-bg.yaml, sha256: 4f63c5dfccd6b956cb22cfe914308489685c67c5b2b6efda220abea891ea17d9}
   - {path: README.md, sha256: f49f1436c1c97eca390a98404237122701f1ebfbfb0077cdf807055e6d45c005}
   - {path: env.sh, sha256: 3c8c7ddd726ecb9e3c538136dd1bd7d1e0334fac527f8fbce4650f24a1880886}
-  - {path: guide.html, sha256: d608a845346be354ba38f3a04de216d25f73287736b772bb8ff339f8aa34f956}
+  - {path: guide.html, sha256: b4f4e8892366c2a612c14c0f40b08b025b31f42e928ba4ee1c0d6091eb736aff}
   - {path: lib.sh, sha256: 06c044fd6552e027964f91e129fdc38f71bdd8ab8fcfcb7b40d81d4093ee6d86}
   - {path: reset.sh, sha256: 1eacb9a41e15364e5f17d942e73c8ebb2c2a7bbaf37be2cd68e3ee30ba4748c0}
   - {path: setup.sh, sha256: ddc775eca20367bf8516f02e0526430db15c811f7f944d84579a93dbf4aa67ab}

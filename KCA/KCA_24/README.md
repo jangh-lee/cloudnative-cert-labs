@@ -16,6 +16,7 @@
 | kubectl | 기준 v1.35.8, 허용 1.34~1.36(밖이면 setup 경고), 실습용 `~/.kca-lab/bin/kubectl`, 순서 `KCA_KUBECTL` → `~/.kca-lab/bin/kubectl` → PATH |
 | helm | v3.14 이상 또는 v4 |
 | 검증 | L3 2026-12-02~08(colima·kind `kca24`): setup rc 0 → guide_walk 13단계(과제는 문항 개정본 명령) → verify 풀이 pass=143 fail=0 WARN 0(음성 2개 같은 채점 FAIL 3·5건) → teardown, 2026-12-08 setup 재실행 → 패키지 압축 해제본 verify pass=112 fail=0(과제 SKIP) → 학습자 답안 `KCA_Q118_FILE=my-q118.yaml`(실습 폴더 기준 상대 경로) pass=135 fail=0 → teardown. 로그 `qa/KCA_24_L3_{setup,setup2,walk,verify,verify_my,verify_pkg,teardown}.log`. L1: `bash -n`(bash 3.2) 6개·YAML 13개+풀이·steps.json 명령 = verify 명령·과제 명령 3개 = 문항 개정본 원문·CLI v1.19.2 apply·가이드 UI 17/17·publish_check |
+| 슬라이드 장 | 2026-12-08 덱 `revised/KCA_24` 51장 data-id 대조: steps.json 13단계·README 슬라이드 열·가이드 고정 카드(S05·S06·S07×2·S35·S36·과제 S37·S38·S49·덱 미사용 2)·문제 해결 S39, 가이드 재빌드(L3 수집본 출력 유지, 과제 pass=135·SKIP pass=112 = L3 로그) |
 | 04·07강과 연결 | 04강 cleanup controller 매분 삭제 → 오늘 schedule·match·exclude·conditions(`target`)·ClusterCleanupPolicy, 07강 cleanup 권한 집계 → 오늘 1·2단계 거부·허용과 TTL 감시 권한(11단계) |
 | 범위 제외 | DeletingPolicy·NamespacedDeletingPolicy(CEL, v1.20), `ttlReconciliationInterval` 값 변경(07강 flag), cleanup 메트릭(30강) |
 
@@ -41,19 +42,26 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 
 | 단계 | 명령·파일 | 예상 결과 | 전후 비교 | 슬라이드 |
 |---|---|---|---|---|
-| 0 | `03-cms.yaml`, 집계 ClusterRole 목록, `auth can-i delete configmaps` | ConfigMap 6개, `kca24:cleanup-deployments`만, `no` | 적용 전 | |
-| 1 | `10-cleanpol-batch-reqobj.yaml` | 거부 `has no permission to delete kind ConfigMap`, CleanupPolicy 없음 | 적용 전 | |
-| 2 | `11-clusterrole-cleanup-cm.yaml` → 10 | `yes`, `kca24-batch created`, `last=` 빈 값 | 적용 후 (1 ↔ 2) | |
-| 3 | cleanup controller 로그에서 조건 오류 대기(최대 150초), 실행 기록, batch ConfigMap 목록 | 생성 다음 분 경계 실행에서 `failed to resolve request.object.data.phase ... Unknown key "object" in path`, `last=` 빈 값, `cm-done` 남음 | 적용 전 | |
-| 4 | `12-cleanpol-batch.yaml` → 5초 뒤 목록·실행 기록 | 고친 직후 실행: `cm-done` 삭제, `cm-pinned`(exclude)·`cm-run`(조건)·`cm-other`(Namespace) 남음, `last` = apply 시각(분 경계 아님) | 적용 후 (3 ↔ 4) | |
-| 5 | `13-ccpol-6field.yaml` | 거부 `schedule spec in the cleanupPolicy is not in proper cron format` | 적용 전 | |
-| 6 | `14-ccpol-batch-other.yaml` → `wait --for=delete cm-other` | `cm-other` 삭제, kca24 batch 2개 남음, 첫 실행 = 생성 다음 분 경계 | 적용 후 (5 ↔ 6) | |
-| 7 | `20-cm-ttl.yaml`(ttl 40s) | 생성 후 약 40초에 삭제(`elapsed` 35~60초) | - | |
-| 8 | 0단계 `aged`에 `label cleanup.kyverno.io/ttl=1m` | 라벨 직후 삭제(`elapsed` 15초 이하, wait 전에 지워지면 condition met 줄 없음), 만든 지 65초 이상 | - | |
-| 9 | `21-deploy-ttl.yaml`(ttl 40s, replicas 0) | 둘 다 삭제, ReplicaSet은 `ttl-orphan`만 주인 `<none>`으로 남음 | 주석 없음 ↔ Orphan | |
-| 10 | `22-cm-ttl-bad.yaml`(ttl soon) | 경고 `cleanup.kyverno.io/ttl label value cannot be parsed as any recognizable format`, 생성 | - | |
-| 11 | `23-secret-ttl.yaml`(ttl 10s), `auth can-i watch secrets` | `no`, 30초 뒤 `ttl-bad`·`ttl-secret` 모두 남음 | - | |
-| 과제 | `exams/items/KCA-D5-118.solution.yaml` (공개 zip 제외) | reset → Deployment 5개 → 정책 구조 1줄 → `d-zero`만 삭제 → `last=<t>` | - | |
+| 0 | `03-cms.yaml`, 집계 ClusterRole 목록, `auth can-i delete configmaps` | ConfigMap 6개, `kca24:cleanup-deployments`만, `no` | 적용 전 | S10 |
+| 1 | `10-cleanpol-batch-reqobj.yaml` | 거부 `has no permission to delete kind ConfigMap`, CleanupPolicy 없음 | 적용 전 | S11·S12 |
+| 2 | `11-clusterrole-cleanup-cm.yaml` → 10 | `yes`, `kca24-batch created`, `last=` 빈 값 | 적용 후 (1 ↔ 2) | S14 |
+| 3 | cleanup controller 로그에서 조건 오류 대기(최대 150초), 실행 기록, batch ConfigMap 목록 | 생성 다음 분 경계 실행에서 `failed to resolve request.object.data.phase ... Unknown key "object" in path`, `last=` 빈 값, `cm-done` 남음 | 적용 전 | S17 |
+| 4 | `12-cleanpol-batch.yaml` → 5초 뒤 목록·실행 기록 | 고친 직후 실행: `cm-done` 삭제, `cm-pinned`(exclude)·`cm-run`(조건)·`cm-other`(Namespace) 남음, `last` = apply 시각(분 경계 아님) | 적용 후 (3 ↔ 4) | S19 |
+| 5 | `13-ccpol-6field.yaml` | 거부 `schedule spec in the cleanupPolicy is not in proper cron format` | 적용 전 | S22·S23 |
+| 6 | `14-ccpol-batch-other.yaml` → `wait --for=delete cm-other` | `cm-other` 삭제, kca24 batch 2개 남음, 첫 실행 = 생성 다음 분 경계 | 적용 후 (5 ↔ 6) | S24 |
+| 7 | `20-cm-ttl.yaml`(ttl 40s) | 생성 후 약 40초에 삭제(`elapsed` 35~60초) | - | S27 |
+| 8 | 0단계 `aged`에 `label cleanup.kyverno.io/ttl=1m` | 라벨 직후 삭제(`elapsed` 15초 이하, wait 전에 지워지면 condition met 줄 없음), 만든 지 65초 이상 | - | S29 |
+| 9 | `21-deploy-ttl.yaml`(ttl 40s, replicas 0) | 둘 다 삭제, ReplicaSet은 `ttl-orphan`만 주인 `<none>`으로 남음 | 주석 없음 ↔ Orphan | S31 |
+| 10 | `22-cm-ttl-bad.yaml`(ttl soon) | 경고 `cleanup.kyverno.io/ttl label value cannot be parsed as any recognizable format`, 생성 | - | S33 |
+| 11 | `23-secret-ttl.yaml`(ttl 10s), `auth can-i watch secrets` | `no`, 30초 뒤 `ttl-bad`·`ttl-secret` 모두 남음 | - | S34 |
+| 과제 | `exams/items/KCA-D5-118.solution.yaml` (공개 zip 제외) | reset → Deployment 5개 → 정책 구조 1줄 → `d-zero`만 삭제 → `last=<t>` | - | S37·S38 |
+| 자료 받기 | `KCA_24_lab.zip` | `cd KCA_24 && ls` 파일 목록 | - | S06 |
+| 도구 확인 | Docker·kind·helm·`~/.kca-lab/bin/kubectl` v1.35.8 | 버전 4줄 | - | S05 (실습 전제 표, 출력 없음) |
+| setup·env·reset | `./setup.sh` → `source ./env.sh` / `./reset.sh` | `준비 완료: kca24 (Kyverno v1.19.2)` / `초기화 완료: kca24, …` | - | S07 |
+| 결과 비교 | 가이드 결과 표 | 대상 9행·문서·v1.19.2 소스 대조 4행 | - | S35 (CleanupPolicy·TTL 비교) · S36 (시뮬레이션, 3·4·6단계 실측) |
+| 전 단계 판정 | `./verify.sh`(풀이 없음) | `SKIP`·`RESULT pass=112 fail=0` | - | 덱 미사용 |
+| 진단 | 「알려진 문제」·가이드 문제 해결 | - | - | S39 |
+| 정리 | `./reset.sh`·`./teardown.sh` | `초기화 완료`·`정리 완료` | - | S49 |
 
 ## 결과표
 
@@ -188,5 +196,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | reset 범위 | 이름 삭제 | 이름만 같은 객체 삭제 위험 | 반영 | 클러스터 범위 이름은 실습 라벨 확인 후 중단, 삭제는 라벨·Namespace만 |
 | pass 수 | 142 | 로그 141 | 반영 | L3 실측 풀이 143·학습자 답안 135·패키지 112 |
 | Orphan·YAML≠풀이·과제 명령·setup 전제 | 통과 | 통과 | 일치 | lib.sh, 문항 개정본 |
+| 슬라이드 장(2026-12-08) | steps·README·가이드 장 번호, 문항 slide 8개, 결과 비교 S35·S36 | 모두 일치, 결과 비교 「문서와 다른 곳 4행」 표현 지적 | 반영 | 덱 data-id S01~S51, 표현 「문서·v1.19.2 소스 대조 4행」 |
+| manifest sha(2026-12-08) | 21개 일치 | 21개 일치 | 일치 | 재계산 |
 
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

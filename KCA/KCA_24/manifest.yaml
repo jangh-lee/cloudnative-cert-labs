@@ -1,5 +1,5 @@
 lesson: KCA_24
-verified: {level: L3, date: "2026-12-08", host: "macOS arm64, colima Docker 29.5.2", result: "setup rc 0, guide_walk 13단계(과제 문항 개정본 명령), verify 풀이 143/0 WARN 0(음성 2개 FAIL 3·5건), 패키지 verify 112/0(과제 SKIP), 학습자 답안 verify 135/0, teardown; L1 bash -n 6개·YAML 13개·명령 일치·CLI v1.19.2·가이드 UI 17/17·publish_check; Codex 2차 지적 반영"}
+verified: {level: L3, date: "2026-12-08", host: "macOS arm64, colima Docker 29.5.2", result: "setup rc 0, guide_walk 13단계(과제 문항 개정본 명령), verify 풀이 143/0 WARN 0(음성 2개 FAIL 3·5건), 패키지 verify 112/0(과제 SKIP), 학습자 답안 verify 135/0, teardown; L1 bash -n 6개·YAML 13개·명령 일치·CLI v1.19.2·가이드 UI 17/17·publish_check; Codex 2차 지적 반영; 2026-12-08 덱 51장 data-id 대조·슬라이드 장 표기"}
 clusters:
   - {tool: kind, name: kca24, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
 tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2, kyverno-cli: v1.19.2}
@@ -22,9 +22,9 @@ files:
   - {path: 21-deploy-ttl.yaml, sha256: a21ee040a02819c7578ab97f7f0929793e22f744fc55d2d8b8ed915f6247b5e3}
   - {path: 22-cm-ttl-bad.yaml, sha256: 61f8d6a19ed918a87ea930f8feab153f409b4dd068dc8721f53b8ba30ad549ba}
   - {path: 23-secret-ttl.yaml, sha256: 3a295610eb0eaebe8a3443d3dbf152191c22cb890aa6d43f04862b7d475926dc}
-  - {path: README.md, sha256: f8675dd1b8aded01108957c039398dbee73bbea307807b9714bdd68e8c43a837}
+  - {path: README.md, sha256: f2586f7f24dd02801bbb26754b07b5445bdf8474b00ac6f53a26c471cc6b12ee}
   - {path: env.sh, sha256: ff7ec2f356c4381300dfb3bf6a32ab1316e87a351dbb73891439dbdb18175682}
-  - {path: guide.html, sha256: e65d8b17c654fc33e69be5f887cb3d5e4983fefa609b97a79e6af325c2175020}
+  - {path: guide.html, sha256: faae7a6e3d82de7777b383921a4c982731898d5f2ba125f1d6ca8aeaf943bc5e}
   - {path: lib.sh, sha256: 47c56e5638e69a08aa1e9e8f42c3426c17e4e4363d2ed8c1972d79233d4d5061}
   - {path: reset.sh, sha256: 88953c266f8c7075161739cbe90e5486bc17f48b3349f43800794ab3064f827b}
   - {path: setup.sh, sha256: 7d4b56bd9afa927236a38b7dc480f60a620db81dc85b5b21d04327232743d931}

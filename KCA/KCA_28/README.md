@@ -184,10 +184,4 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 슬라이드 장 매핑·과제 pass 수 (2026-12-07) | 덱 data-id S01~S47 대조, steps 11·README 단계 표·가이드 카드 18곳·문항 `slide:` 8개, pass=94·81 = L3 로그 | 매핑·문항 장·pass 94·81 모두 일치 | 일치 | 덱 `revised/KCA_28` notes.md 순서표, `qa/KCA_28_L3_verify_{answer,pkg}.log` |
 | 표준 입력 대기 조건 (2026-12-07) | 「`-i`·식 없이 실행 → 대기」 | 둘 다 없으면 오류, 식만 → 문서 대기, `-i`만 → 식 대기 | 불일치 → 반영 | D239·KCA-D3-021 해설, 가이드 문제 해결·알려진 문제 수정(덱 S35 같은 문구는 덱 수정 금지로 남김) |
 
-| 원문 | 경로 |
-|---|---|
-| 프롬프트 | `scratchpad/lec28/lab28/codex-prompt.txt` |
-| 결과 | `scratchpad/lec28/lab28/codex.txt`(사용 한도 오류, 재시도 가능 2026-12-03 00:40) |
-| 결과 2차 | `scratchpad/lec28/codex.txt`(2026-12-07 완료) |
-
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

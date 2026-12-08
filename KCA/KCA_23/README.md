@@ -162,10 +162,4 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | README 사실 | - | 경고 조건 설명·exp 출처·문항 차이 표현 | 아니오 | 3곳 수정 |
 | 슬라이드 장 매핑 | 덱 data-id S01~S59 대조, steps.json 15단계·README 슬라이드 열·가이드 고정 카드 9개(S05·S06·S07×2·S39·S40·S41·S57·덱 미사용 2)·문항 slide 13개 | 대기(한도, 2026-12-02 실행 시 사용 한도 오류) | - | 덱 `revised/KCA_23` 59장, notes.md 순서표 |
 
-| 원문 | 경로 |
-|---|---|
-| 프롬프트 | `scratchpad/lec23/lab/codex-prompt.txt` |
-| 결과 | `scratchpad/lec23/lab/codex.txt` |
-| 장 매핑 프롬프트·결과 | `scratchpad/lec23/finish/codex-prompt.txt`·`codex.txt` (한도 오류) |
-
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

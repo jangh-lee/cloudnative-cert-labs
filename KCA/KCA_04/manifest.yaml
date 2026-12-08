@@ -21,7 +21,7 @@ files:
   - {path: 09-pod-expire.yaml, sha256: 7a94d48b28da15588683029bf04e7bb612aa848679ccc1a5baecbe001b561e2b}
   - {path: README.md, sha256: d1303dc58859f8fa00f9c99ff1fccf8d57b783380fb302598f1dce62a6902b0f}
   - {path: env.sh, sha256: 8438902c2f3b631cd08896a49ce2082d9c69bee8d06af26c7b33409eff0b02ee}
-  - {path: guide.html, sha256: 3d84c08f46f6503f882beeeecdb5fd277c738a545e47f9030d387def3a337db5}
+  - {path: guide.html, sha256: c0a940ce1632598863d4e2df36a856db6b9317bf6735f13f3523057a2a7ec20b}
   - {path: lib.sh, sha256: cc0a42c59098bb4dfa31fe78521ba7e89c6e9a43626db4534600c638aaa70f9a}
   - {path: reset.sh, sha256: 50bc472e0a56ba1621cbe0f383b866e41cf386bb1f1b5f78ac60b316ef7cb04c}
   - {path: setup.sh, sha256: 49246d0129e351c1861c929acdf300807d0be055daa6a878796144dd92d2533e}

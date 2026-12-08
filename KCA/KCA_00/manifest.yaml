@@ -15,7 +15,7 @@ files:
   - {path: 03-pod-team.yaml, sha256: 988792c553528658a0b814e3b6fee72f61f72e70bd631d3a2db682c62b7d53b3}
   - {path: README.md, sha256: e0ed79d435b3bf5ab56e00918a4efe19aaff9ffa638c4ea95971734239bb4a0e}
   - {path: env.sh, sha256: ae2cddbf3753f87cbaec774cd84c42764a46289cec28c38b6c4575a2cb38ce07}
-  - {path: guide.html, sha256: 593ab1577195c7ca13e9b2ed2187f7982ef866da4b0937414044bd0eb119f9b7}
+  - {path: guide.html, sha256: 4ead5d6a41b10a0a0cfdc5056baf9aa229663dfe4c35962ab13389cdefedb6d8}
   - {path: lib.sh, sha256: 709f7eea9d3073b7b02c857f32125f2cf701d1f41659ada8b947d20187ac7d78}
   - {path: reset.sh, sha256: 5ea5a3b42f5989cd58007a77cb7a5e2aba15fd241ac290415a58f53b6b05038b}
   - {path: setup.sh, sha256: 8d0151d77d208ae400807a35868c349512589fa7d89cc2f5a9e98154161dbfd5}

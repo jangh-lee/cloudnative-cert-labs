@@ -15,7 +15,7 @@ files:
   - {path: 11-deploy-web.yaml, sha256: 199d879320a8a29744db38186cfbe148a6390821dad81449b9c028e52c116662}
   - {path: README.md, sha256: b70a6c1e759b6edbb13a0fd298cc2e97ef7bdd5e2c085c16be44996474980203}
   - {path: env.sh, sha256: 75d6a3236b2764c49eea53c96a54840d0c2845399e514f1681fde6a9ae1b2a17}
-  - {path: guide.html, sha256: f593de0ff3a42c46b8f3a30e090172d12d4d0fef42c42403fca367f62657fadb}
+  - {path: guide.html, sha256: 182de518595677d69f8d2aa7d17e31f54917195785d85e3c6105100ea7869330}
   - {path: lib.sh, sha256: ac179c2add0ff3227840c3c6e6e751e2e12325b564afd9d0c1b93de2c8f1bafa}
   - {path: reset.sh, sha256: 6d9824b7c5662b6db6ef87ff3a12e1c5c144e8e9123d8d854d7f2fa3cc80f17d}
   - {path: setup.sh, sha256: 334d8ec33b22c41cc1e59f3db27c4ddcd3b177b30da70a75f14b8c3c5fe30ee7}

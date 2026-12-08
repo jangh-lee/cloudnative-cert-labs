@@ -24,7 +24,7 @@ files:
   - {path: 23-secret-ttl.yaml, sha256: 3a295610eb0eaebe8a3443d3dbf152191c22cb890aa6d43f04862b7d475926dc}
   - {path: README.md, sha256: f2586f7f24dd02801bbb26754b07b5445bdf8474b00ac6f53a26c471cc6b12ee}
   - {path: env.sh, sha256: ff7ec2f356c4381300dfb3bf6a32ab1316e87a351dbb73891439dbdb18175682}
-  - {path: guide.html, sha256: faae7a6e3d82de7777b383921a4c982731898d5f2ba125f1d6ca8aeaf943bc5e}
+  - {path: guide.html, sha256: 905d5aa5d579e87f1b2ed3d443b9a1b6ababf1ca9c4afdd240137e4b531b8d47}
   - {path: lib.sh, sha256: 47c56e5638e69a08aa1e9e8f42c3426c17e4e4363d2ed8c1972d79233d4d5061}
   - {path: reset.sh, sha256: 88953c266f8c7075161739cbe90e5486bc17f48b3349f43800794ab3064f827b}
   - {path: setup.sh, sha256: 7d4b56bd9afa927236a38b7dc480f60a620db81dc85b5b21d04327232743d931}

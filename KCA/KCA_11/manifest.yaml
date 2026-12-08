@@ -23,7 +23,7 @@ files:
   - {path: 15-cpol-subjects-bg.yaml, sha256: 94cece6fa2b3c448f36157708929b74debca649427f493c27d976798425b8bac}
   - {path: README.md, sha256: c2cf7b2f86a86a61fdef292ec3a32b7f66d20bd7c62fb494ddc61d4b03a22b5e}
   - {path: env.sh, sha256: a515ad0f95d9b12859d6efbc040b69f0bcff83693cd3725fe19921110a13bf9a}
-  - {path: guide.html, sha256: 390ca90623af2c0d0b41def988672ffcf6dfe8590dead57bab30706ec73e0aa2}
+  - {path: guide.html, sha256: fa7fa36cd9c8f766857d26459211676d30767d908310424438cc79d3cbd91217}
   - {path: lib.sh, sha256: d5a051ea5e86b3379c22a861b6e70bbe6d674d07fc6b3577e048149e8fa7a15c}
   - {path: reset.sh, sha256: 50bc472e0a56ba1621cbe0f383b866e41cf386bb1f1b5f78ac60b316ef7cb04c}
   - {path: setup.sh, sha256: 49246d0129e351c1861c929acdf300807d0be055daa6a878796144dd92d2533e}

@@ -22,7 +22,7 @@ files:
   - {path: 15-cpol-app-enforce.yaml, sha256: fb139e8288a1a9b0ed08871b4bb8e3f05dd5d310ca3bef5315f9e1781f90d089}
   - {path: README.md, sha256: 9a29753d91379a16073c5e8a0a0983a7269dfef89fee6a640ecb781df791af99}
   - {path: env.sh, sha256: 4d27ae7cddfee6840073c1d1d77818155a1f111008e29851ad82a7d185e4d3c0}
-  - {path: guide.html, sha256: de73e524c2f13d808a26acc94a1db3d458e3f16ea11cb0446f9746199c6fc3dd}
+  - {path: guide.html, sha256: d2787b3eb933cb3bd2daa4040a40d012fdd66eb2e7fc3f492b8a52b2715c38f6}
   - {path: lib.sh, sha256: 85289ef0ffe7d8166d1ba1db95e29b047acd4a57886802fb5b7b6bc1f86dc1e1}
   - {path: reset.sh, sha256: ce6d962e052c0b4687eed7c6db539a661c22bb90405c1c25ec5e1c92bf3c704c}
   - {path: setup.sh, sha256: 7973ea31f65b8839095294012c4df1731410f20a5489eeb1fa3361c90d3c8b1b}

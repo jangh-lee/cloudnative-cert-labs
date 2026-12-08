@@ -18,7 +18,7 @@ files:
   - {path: 14-cpol-deny-reversed.yaml, sha256: 1fce7f8975f13390ce24c67187e173b310ece77d894b7302fc9d383e96b39629}
   - {path: README.md, sha256: 41d78affb1d0163bfb461d6a732c11f2950d035f818b04573cd3dd8549e1b37c}
   - {path: env.sh, sha256: c4d75df292bf6fc5f4aefe4214f0f5ecfa3939eb8252237a9f4b5ae3b4b069f8}
-  - {path: guide.html, sha256: 674d192ed41e963716b796c0bdc16873e3349e94ff43b5829de3aeccfcfbcdbc}
+  - {path: guide.html, sha256: 0240a04ca60f17c5bfd51b31647a5733645c59147ae17c2b89ed2c0860c1e310}
   - {path: lib.sh, sha256: 5f9af5213ff5c8592c89c9f888569fa3b21e5f82f9811b7ffeabe60488f83e6c}
   - {path: reset.sh, sha256: 0a86239b5ebb705914951955fe7430affb926f62940c1dbf604e967fb03d9305}
   - {path: setup.sh, sha256: a355af4098d42fd8c56b87349b604be14239e32f4528af3a1778d5a59cad7c93}

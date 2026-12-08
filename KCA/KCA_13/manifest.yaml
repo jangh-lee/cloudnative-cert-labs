@@ -28,7 +28,7 @@ files:
   - {path: 19-cpol-ns-override.yaml, sha256: 1abb10cc7cc23c09552777b3cc79c6bd117226bee37740b76acdd353c873440f}
   - {path: README.md, sha256: 490345914026df62a786b321e0f388a40432425a3691a84d645d3761c12fd256}
   - {path: env.sh, sha256: 038c46e93529df192a85c2844a06a9a78fa462dda742fb6653b814daefa6cf10}
-  - {path: guide.html, sha256: 1d227ec95c3dc121d5b84040daea290c9d8ab78f3cc4e6ab4bc435f4bd8ad530}
+  - {path: guide.html, sha256: 67a55caace6fa1293181884b487158576dc332fce30c6a79219573d1fd12e199}
   - {path: lib.sh, sha256: d700ff107c21efb4e4187f61814ec9e3bd6a750c707b5a7e4a3bba2be84193a8}
   - {path: reset.sh, sha256: 34ddbba52db891cf7973ec94b34e159a286cdeebac2cb728f0e5e4b2e37fd566}
   - {path: setup.sh, sha256: 78333488c6398905878df74071f375981eb7c67556ba656ddc5a7ff53a824a68}

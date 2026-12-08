@@ -24,9 +24,9 @@ files:
   - {path: 12-deploy-web-sel.yaml, sha256: 9dbbacb52fa7d0a3c59998ae8fc282c41fb5f785cd76fd54a9494f099c58123d}
   - {path: 13-cpol-team-deny.yaml, sha256: 3afb883692d783a7336e4032d8f353266bf8f7caa18c5849bcd10792e04dfa17}
   - {path: 14-team-workloads.yaml, sha256: fb3fcac964fe920b067435cfdd6723a676f7c69257f4f27e484661c0eb80f60c}
-  - {path: README.md, sha256: 9bea0ec312eceea775c3ecf32156d18abf980784b2a36c90132321dd2b414166}
+  - {path: README.md, sha256: d8ca5dd924207fad1802ad5439bc524f1b0f805e286d349d81d5961fd7ab0884}
   - {path: env.sh, sha256: 19c855936ee5782b1b069f177c6960c9e3de3d7f9223c516f51dfec758745c38}
-  - {path: guide.html, sha256: 240aaf07281425b9c8c4cdf669700621434e7538a3c9ed647e43203a98040bfe}
+  - {path: guide.html, sha256: 8be5f807fb0e862e13d84677c244983838b5ed8560b584d4ba4dbf705ad77be2}
   - {path: lib.sh, sha256: 7c93612b9e1949d0eb77071f88a084617b6c7222745a4b22a2d8001b83382e36}
   - {path: reset.sh, sha256: feadf41df961809df0f89fec57cd9a52fc306ca25f8738ffdfac6dcbac35b209}
   - {path: setup.sh, sha256: 04aa076779632c71275dcf168beca7fc2769e6346f74f8a1190be069e5e61398}

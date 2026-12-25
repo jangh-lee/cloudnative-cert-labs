@@ -75,7 +75,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D2-048.md` |
 | 전제 | `./reset.sh`로 시작 상태(가이드 0~8단계 뒤 3.9.2에서 3.8.2로 되돌림) |
 | 판정 | `KCA_Q048_FILE=d2-048-values.yaml ./verify.sh`, 경로는 호출 위치 기준(없으면 실습 폴더 기준) 또는 절대 경로, 기본값 `../../exams/items/KCA-D2-048.solution.yaml` |
-| verify 순서 | values 파일 렌더링(replicas 2·플래그) → 백업 2개 → `helm upgrade -f` → 문항 검증 명령 5개, 문항 해설 음성 확인은 렌더링만(features 생략 `false`, admissionController 생략 replicas 빈 값) |
+| verify 순서 | values 파일 렌더링(replicas 2·플래그) → 백업 2개 → `helm upgrade -f` → 문항 검증 명령 5개 |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `FAIL: KCA_Q048_FILE 없음` |
 | reset 대상 | 백업 `d2-048-values-before.yaml`·`d2-048-cpol-backup.yaml` 삭제, 답안 `d2-048-values.yaml`은 유지 |

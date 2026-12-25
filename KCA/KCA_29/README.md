@@ -72,7 +72,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 9 | `40-polex-psa.yaml`(Host Namespaces 제어) → 24·`25`(+ NET_ADMIN) | net-tool 통과, net-tool-admin `non-default capabilities`만 남아 거부 | 적용 후 (8 ↔ 9) | S28 |
 | 10 | `kyverno apply --exceptions 30` / `--exceptions 31` + 20·21 | `skip: 1` rc=0(Namespace 안 봄) / Deployment failed `fail: 1 … skip: 1` rc=1 | 적용 후 (3 ↔ 10) | S30 |
 | 과제 | `answer/kca29-exception.yaml` (풀이 `exams/items/KCA-D6-017.solution.yaml`, 공개 zip 제외) | 문항 정답 상태 2개와 전체 일치 | - | S32·S33 |
-| 자료 받기 | `KCA_29_lab.zip` | `cd KCA_29 && ls` 파일 목록 | - | S06 |
+| 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_29 && ls` 파일 목록 | - | S06 |
 | 자료 받기 대안 | `git clone` | 같은 파일 목록 | - | 덱 미사용 |
 | 도구 확인 | Docker·kind·helm·`~/.kca-lab/bin/kubectl` v1.35.8 | 버전 4줄 | - | S05 (실습 전제 표, 출력 없음) |
 | CLI 설치 | Kyverno CLI v1.19.2 → `~/.kca-lab/bin/kyverno` | `: OK`, `Version: 1.19.2` | - | S05 (실습 전제 표 CLI 행) |

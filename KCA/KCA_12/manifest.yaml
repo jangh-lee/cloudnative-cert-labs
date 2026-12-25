@@ -24,7 +24,7 @@ files:
   - {path: 16-cpol-debug-nobg.yaml, sha256: 920f0572554647bb533e5ddcf754473d3f75cc210e6ba7cceac8df8335d47b6d}
   - {path: README.md, sha256: 22306ee6680cb1ab96a1980783e216bfb178d9842c696bfd11bde319de40cf0b}
   - {path: env.sh, sha256: 888dbb93462ffa35772e49fe6979197aecb8faad5154a8a5a380a15248966b71}
-  - {path: guide.html, sha256: 39f41549a052d73d79a8c6538de3ad2aba40f3a5c999828b991285288df336a6}
+  - {path: guide.html, sha256: 1f815cb1da173f2ae1632300cc87f494e5ea4f8f4552fb4ac5095e27eaabc224}
   - {path: lib.sh, sha256: 7104e0a33f00030560757d80aa394d3318f47bdccdaa728f71f142be4d38b9bd}
   - {path: reset.sh, sha256: c2aa7f2d55e40536f6089a3a5f4e3b00dd156b23056aa19e2eda4b7d7abaaedc}
   - {path: setup.sh, sha256: a4c47a6eaf7eb41e98a56d9753a7236e2926230b4f4b5c6192bc4853ffee6169}

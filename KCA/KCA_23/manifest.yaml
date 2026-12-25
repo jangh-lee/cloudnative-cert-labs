@@ -26,7 +26,7 @@ files:
   - {path: 14-team-workloads.yaml, sha256: fb3fcac964fe920b067435cfdd6723a676f7c69257f4f27e484661c0eb80f60c}
   - {path: README.md, sha256: cc7f896c150952cfcabd1f4662773a4d88d831597022f8e777d4253df15ff3b7}
   - {path: env.sh, sha256: 19c855936ee5782b1b069f177c6960c9e3de3d7f9223c516f51dfec758745c38}
-  - {path: guide.html, sha256: 8be5f807fb0e862e13d84677c244983838b5ed8560b584d4ba4dbf705ad77be2}
+  - {path: guide.html, sha256: 439fc2f78d321ec2ca51fdece9c9b783ca063c6fc246d2dab45c5a0d0c9227c0}
   - {path: lib.sh, sha256: 7c93612b9e1949d0eb77071f88a084617b6c7222745a4b22a2d8001b83382e36}
   - {path: reset.sh, sha256: feadf41df961809df0f89fec57cd9a52fc306ca25f8738ffdfac6dcbac35b209}
   - {path: setup.sh, sha256: 04aa076779632c71275dcf168beca7fc2769e6346f74f8a1190be069e5e61398}

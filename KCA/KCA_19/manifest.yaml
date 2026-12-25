@@ -22,7 +22,7 @@ files:
   - {path: 16-cpol-images.yaml, sha256: ee4b3d19fdbacd99acea5ff901c1c7736d43d3977e82192a14e41e11c6793509}
   - {path: README.md, sha256: 6b8db5f528abfd3d3d036f09292fef9717313dd3d698717c6051d21b7eeee904}
   - {path: env.sh, sha256: 20ee31e0c5eb6d16f47491cd353d0d17b3cc1bd7e042298b1a3a01074100a1ee}
-  - {path: guide.html, sha256: 740b0ea1be9e6628fa82e0e690bc47ae775054291af0417005d0b81aa4fa18c7}
+  - {path: guide.html, sha256: af2b09e9d87c1431fab28c0ce16510b1eb7e080adf1eb6e83bdd036ada0cf093}
   - {path: lib.sh, sha256: e2448da4124d42c5a77990486fd10410a5aed87c7a0d93432119f47a34f97f7c}
   - {path: reset.sh, sha256: eaa921e48c42927cabf16685458d7e5c1335c760ff192e2b1ea29737bf9554a8}
   - {path: setup.sh, sha256: fecc842f1bae5ce45f9cb623b6e94be8be089c984ec216fbb6349d0b6ea8f923}

@@ -56,7 +56,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 8 | `out/ci/pods`·`out/ci/team/cm` → `kyverno test out/ci` / `out/ci/deny` 추가 | 표 2개 `6 tests passed and 0 tests failed` rc=0 / 표 3개 `6 tests passed and 1 tests failed` rc=1 | 없음 | 적용 후 (실패 폴더 추가) | S28·S29 |
 | 9 | `out/none` / `--require-tests` | `No test yamls available` rc=0 / `Error: no tests found` rc=1 | 없음 | - | S31 |
 | 과제 | `answer/kca27-test.yaml` (풀이 `exams/items/KCA-D3-018.solution.yaml`, 공개 zip 제외) | 문항 정답 상태 11줄 | 없음 | - | S33·S34 |
-| 자료 받기 | `KCA_27_lab.zip` | `cd KCA_27 && ls` 파일 목록 | 없음 | - | S06 |
+| 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_27 && ls` 파일 목록 | 없음 | - | S06 |
 | setup·env·reset | `./setup.sh` → `source ./env.sh` → `kyverno version` / `./reset.sh` | `준비 완료: 클러스터 없음`, `Version: 1.19.2` / `초기화 완료: 로컬 out/ 삭제` | 없음 | - | S07 |
 | 결과 비교 | 가이드 결과 표 | 테스트 파일별 REASON·요약·종료 코드 | 없음 | - | S32 |
 | 진단 | 「알려진 문제」·가이드 문제 해결 | - | 없음 | - | S35 |

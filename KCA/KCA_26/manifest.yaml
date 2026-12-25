@@ -21,7 +21,7 @@ files:
   - {path: 16-cpol-cm-admin.yaml, sha256: 5a704065d8d481311220202bbc17767ca7f730ba5f2c5fcfa16511b766a5c821}
   - {path: 17-userinfo-admin.yaml, sha256: 26f826cdbce81535a6f8cb8414aae09602186fd281b1afb77778cb4847772e9a}
   - {path: 18-userinfo-viewer.yaml, sha256: 67dd19478f3b0aad89f29a253e56f36409e57e9b7e040d7de38d384897cbd303}
-  - {path: README.md, sha256: ecc074b4fa32e6485b9608dba8757e3fc33165a7fe0077089c3098c490d048dc}
+  - {path: README.md, sha256: 5f7827c3e612ec8dc198255da2039937d00962cf0539c112dc03c62c4aac4ca6}
   - {path: env.sh, sha256: c8efe40a049b46c437f293853b1e7a93315c835503b5a8a229f13a9ad03a4e2a}
   - {path: guide.html, sha256: 32580b194092d55f9e07c177bc48fbf7f0c52c792bda72f2cabf3c54784df81a}
   - {path: lib.sh, sha256: 4ec8747d3fb6ee9629c3446a36ccc76ab411ad71e3d513b222bae135a6bb867a}

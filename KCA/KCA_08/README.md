@@ -81,7 +81,6 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 판정 | `KCA_Q038_FILE=d2-038-values.yaml ./verify.sh`, 경로는 호출 위치 기준(없으면 실습 폴더 기준) 또는 절대 경로, 기본값 `../../exams/items/KCA-D2-038.solution.yaml` |
 | verify 순서 | `helm template -f` 렌더링 판정(replicas 3·2·2·2, PDB 4개 2·1·1·1) → reset(실패하면 과제 적용 생략) → `helm upgrade --install` REVISION 기준값 +1 → rollout 4개 따로 판정 → 문항 검증 명령 3개 → `helm get values` 4개 키 |
 | 판정 한계 | `--set` 사용 여부, 기본값을 values에 다시 적었는지는 판별 불가(결과 상태만 판정) |
-| 음성 확인 | `podDisruptionBudget` 없는 values는 렌더링 판정 FAIL(admission `minAvailable: 1`) |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `FAIL: KCA_Q038_FILE 없음` |
 

@@ -53,7 +53,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 9 | `08-secret-source.yaml`, can-i, `17-cpol-clone-secret.yaml` | ConfigMap `yes`·Secret `no`, 정책 생성 거부 `requires permissions get,create,patch for resource v1/Secret` | 적용 전 | S29 |
 | 10 | `09-clusterrole-bg-secrets.yaml` → 17 → `10-ns-app-a.yaml` | can-i `yes`, 정책 생성, `app-token type=Opaque policy=kca18-gen-secret` | 적용 후 (9 ↔ 10) | S31 |
 | 과제 | `exams/items/KCA-D5-057.solution.yaml` (공개 zip 제외) | reset → 정책 구조 2줄 → `old=safe kca18-clone-settings` → `new=safe platform` → `synced=strict` → `plain=[]`·`gen=[kca18-new,kca18-old]` → 정책 삭제 뒤 `kca18-old`·`kca18-new` NotFound(orphan 생략 답안) | - | S34·S35·S36·S38 |
-| 자료 받기 | `KCA_18_lab.zip` | `cd KCA_18 && ls` 파일 목록 | - | S06 |
+| 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_18 && ls` 파일 목록 | - | S06 |
 | 도구 확인 | Docker·kind·helm·`~/.kca-lab/bin/kubectl` v1.35.8 | 버전 4줄 | - | S05 (버전 전제 표, 출력 없음) |
 | setup·env·reset | `./setup.sh` → `source ./env.sh` / `./reset.sh` | `준비 완료: kca18 (Kyverno v1.19.2)` / `초기화 완료: kca18, …` | - | S07 |
 | 결과 비교 | 가이드 전후 결과 표 | 비교 6쌍 | - | S32 (정책 5 × 작업 3 시뮬레이션, 실측 칸 = 단계 결과) |

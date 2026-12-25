@@ -26,7 +26,7 @@ git clone --depth 1 https://github.com/jangh-lee/cloudnative-cert-labs.git
 |---|---|
 | 기준 버전 | Kyverno v1.19.2 (chart 3.9.2) |
 | 회차 번호 | 2026-11-28 개편, 00부터 시작 |
-| 미공개 회차 | 22, 25, 26, 29, 30 (검증 후 추가) |
+| 릴리스 zip 없는 회차 | 22, 25, 26, 29, 30 (2026-12-25 추가, `git clone`으로 받기) |
 
 | 회차 | v2026.11.27 번호 | 주제 | 폴더 | 릴리스 자산 |
 |---|---|---|---|---|
@@ -52,7 +52,12 @@ git clone --depth 1 https://github.com/jangh-lee/cloudnative-cert-labs.git
 | 19 | - | verifyImages | `KCA/KCA_19/` | `KCA_19_lab.zip` |
 | 20 | - | Preconditions · request | `KCA/KCA_20/` | `KCA_20_lab.zip` |
 | 21 | - | context · API Call | `KCA/KCA_21/` | `KCA_21_lab.zip` |
+| 22 | - | JMESPath · foreach | `KCA/KCA_22/` | - |
 | 23 | 23 | Autogen | `KCA/KCA_23/` | `KCA_23_lab.zip` |
 | 24 | - | Cleanup | `KCA/KCA_24/` | `KCA_24_lab.zip` |
+| 25 | - | validate.cel | `KCA/KCA_25/` | - |
+| 26 | - | CLI 설치 · apply | `KCA/KCA_26/` | - |
 | 27 | - | CLI test | `KCA/KCA_27/` | `KCA_27_lab.zip` |
 | 28 | - | CLI jp | `KCA/KCA_28/` | `KCA_28_lab.zip` |
+| 29 | - | PolicyException | `KCA/KCA_29/` | - |
+| 30 | - | Metrics | `KCA/KCA_30/` | - |

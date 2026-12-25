@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kca25-limits
+  namespace: kca25
+  labels:
+    lecture.kca/lab: kca25
+    role: limits
+data:
+  maxReplicas: "2"

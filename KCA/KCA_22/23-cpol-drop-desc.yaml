@@ -1,0 +1,32 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca22-drop
+  labels:
+    lecture.kca/lab: kca22
+spec:
+  background: false
+  rules:
+    - name: drop-debug
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca22
+              selector:
+                matchLabels:
+                  part: debug
+      mutate:
+        foreach:
+          - list: request.object.spec.containers
+            order: Descending
+            preconditions:
+              all:
+                - key: "{{ starts_with(element.name, 'debug-') }}"
+                  operator: Equals
+                  value: true
+            patchesJson6902: |-
+              - op: remove
+                path: /spec/containers/{{ elementIndex }}

@@ -1,0 +1,22 @@
+apiVersion: kyverno.io/v2
+kind: PolicyException
+metadata:
+  name: tool-privileged
+  namespace: kca29-exceptions
+  labels:
+    lecture.kca/lab: kca29
+spec:
+  exceptions:
+    - policyName: kca29-no-privileged
+      ruleNames:
+        - no-privileged
+  match:
+    any:
+      - resources:
+          kinds:
+            - Pod
+            - Deployment
+          namespaces:
+            - kca29
+          names:
+            - "tool*"

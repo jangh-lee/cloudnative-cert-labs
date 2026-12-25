@@ -1,0 +1,24 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca25-frozen
+  labels:
+    lecture.kca/lab: kca25
+spec:
+  background: false
+  rules:
+    - name: frozen-ns
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - kca25
+                - kca25-other
+      validate:
+        failureAction: Enforce
+        cel:
+          expressions:
+            - expression: "!has(namespaceObject.metadata.labels) || !('frozen' in namespaceObject.metadata.labels)"
+              messageExpression: "'namespace ' + namespaceObject.metadata.name + ' is frozen'"

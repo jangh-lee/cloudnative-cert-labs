@@ -1,0 +1,39 @@
+lesson: KCA_25
+verified: {level: L3, date: "2026-12-08", host: "macOS arm64 colima", result: "L3 setup·guide_walk·verify 풀이 235/0·학습자 답안 221/0·패키지 SKIP 204/0·teardown, 로그 qa/KCA_25_L3_*.log; L1 2026-12-02 bash -n·YAML·명령 대조·CLI v1.19.2·가이드 UI 17/17·publish_check; Codex 1회 반영; 2026-12-08 덱 56장 data-id 대조·슬라이드 장 표기"}
+clusters:
+  - {tool: kind, name: kca25, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2, kyverno-cli: v1.19.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2}
+images: ["registry.k8s.io/pause:3.10 (Deployment web·plain)"]
+podSubmit: "Deployment 생성·수정은 모두 서버 dry-run, 8단계 Namespace 라벨만 실제 변경 후 제거"
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+files:
+  - {path: 00-namespace.yaml, sha256: 67b29d5e88b4263a163583c9e7725065d0fe7fb63cd2bf7e0ca809c505701039}
+  - {path: 01-deploy-base.yaml, sha256: 8ec20f63f3a6d1f14ee3296312dcc3b35e01a48cd0c1d7f742e13186fc46babf}
+  - {path: 10-cpol-cap-nomsg.yaml, sha256: 996aa3157354b5a0f98d3034d63901392250911162e2dbb9d7c8e05d8e780c21}
+  - {path: 11-cpol-cap-msg.yaml, sha256: b454b8353e20762482548340fcf4e5979ce50e7c943ce7d3a8b931d15a99f4a8}
+  - {path: 12-cpol-cap-msgexpr.yaml, sha256: 5b74ca91dd9f92f601a675775db0ed48a2c65ad0c49eeb503988f56fd17f4c5e}
+  - {path: 13-cpol-tier-nohas.yaml, sha256: e321832f8394c73c1affc72cf79f47693a871c08ede26ab83eae3e1daaf325e2}
+  - {path: 14-cpol-tier.yaml, sha256: 6f19944ea502ab5ce08c16046e25cfa366584ab604a8ae06afff40ca978f0a06}
+  - {path: 15-cpol-scale.yaml, sha256: 76b6a0e42e6be61be6fa880d7c4ca40829d92aaaed7a01557f9968179c0bad76}
+  - {path: 16-cpol-frozen.yaml, sha256: 6f9143038ba464971259fe34be227d88dca9eb35075efe02bfab27d36e9184de}
+  - {path: 17-cpol-vars-bad.yaml, sha256: aae8862670417d2f0fa5f051b8ef5fc2c0ed4a86f4bd0db1f24f5da12e54d218}
+  - {path: 18-cpol-vars.yaml, sha256: e71d924a8465a13b850d003e2b67166eb12816e87ff118bd0efc4806be6d668f}
+  - {path: 19-cpol-pre-pattern.yaml, sha256: 4852f3885327780c3ffc9e752c250cc5d84b2ce93062115d0e98157f1ff0df89}
+  - {path: 20-cpol-pre.yaml, sha256: d5930be60160b16ce9633b48e4785fadecf91d6ba956ce32f03e6738393b30e2}
+  - {path: 21-cm-limits.yaml, sha256: 7612866609a93c8e513cb908ed6dc10625ffb8dc556dedadf865cacfa2ac3669}
+  - {path: 22-cpol-param-noaction.yaml, sha256: 121bf693bb8f2920060659e94dc6ec7e7c44ef69255512656c6381a3da2ce1eb}
+  - {path: 23-cpol-param-deny.yaml, sha256: 08be19b00fe3b17d4c169d2e16a08ef98c9dadb99ed3b5f741318688766f9bc1}
+  - {path: 24-cpol-param-allow.yaml, sha256: b2bbcf7380a856311f24e3900ce285b1e04d1ac75d4ba2f19eab539e3a9d1413}
+  - {path: 25-cpol-gen-off.yaml, sha256: d123e49605993c93b185c959cb785061f5add912b57e84d82e1b62b802eec591}
+  - {path: 26-cpol-gen.yaml, sha256: 8537e8e89752eff803ec87f9d768f95e90320c599ed63d94305f3af9da723b38}
+  - {path: README.md, sha256: 85f46636b9ff27e94df802efb791355e315a18be17d6090796196ab5861df3b2}
+  - {path: env.sh, sha256: 9930ca5f748212d5efaebcdb89c7359a17a32b8ef0100bdcfc0b0c31d9d96c43}
+  - {path: guide.html, sha256: b41799b7b80ed669492ff652949cc494eaec2ea92c1491f0e11bb64c94cd2b91}
+  - {path: lib.sh, sha256: 658c2a62c9ba529b35582408ebfe53dbe7d2f8c1e502a1399692faa4a7114a00}
+  - {path: reset.sh, sha256: 3ea5d614cb9dea5f607245db810a2c09f69a3b46bf71f3a13fbc1e541a945db0}
+  - {path: setup.sh, sha256: 3cdcf2c3ca09f416f7435e0991ca7d6f063a60b765717e0110b8c293260542fd}
+  - {path: teardown.sh, sha256: f2fdc2145a282756fc1d61049c93a91458fef3fb4b8809aacf59766478460eb4}
+  - {path: verify.sh, sha256: b1f89facbf5b38058a135494c0f11af1911d07dce06695b906efebb8a29edf58}
+sources: [D38, D39, D179, D181, D220, D221, D222, D223, D224, D225, D226]

@@ -1,0 +1,22 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca29-psa-baseline
+  labels:
+    lecture.kca/lab: kca29
+spec:
+  background: true
+  rules:
+    - name: baseline
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca29
+      validate:
+        failureAction: Enforce
+        podSecurity:
+          level: baseline
+          version: latest

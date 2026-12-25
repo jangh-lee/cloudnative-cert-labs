@@ -1,0 +1,32 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca25-param
+  labels:
+    lecture.kca/lab: kca25
+spec:
+  background: false
+  rules:
+    - name: max-from-param
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - kca25
+                - kca25-other
+      validate:
+        failureAction: Enforce
+        cel:
+          paramKind:
+            apiVersion: v1
+            kind: ConfigMap
+          paramRef:
+            selector:
+              matchLabels:
+                role: limits
+            parameterNotFoundAction: Allow
+          expressions:
+            - expression: "object.spec.replicas <= int(params.data.maxReplicas)"
+              messageExpression: "'replicas ' + string(object.spec.replicas) + ' > ' + params.data.maxReplicas + ' (' + params.metadata.name + ')'"

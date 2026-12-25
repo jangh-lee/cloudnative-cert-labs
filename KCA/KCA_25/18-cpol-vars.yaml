@@ -1,0 +1,28 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca25-vars
+  labels:
+    lecture.kca/lab: kca25
+spec:
+  background: false
+  rules:
+    - name: limit
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - kca25
+      validate:
+        failureAction: Enforce
+        cel:
+          variables:
+            - name: base
+              expression: "2"
+            - name: limit
+              expression: "variables.base + 1"
+          expressions:
+            - expression: "object.spec.replicas <= variables.limit"
+              messageExpression: "'replicas ' + string(object.spec.replicas) + ' > ' + string(variables.limit)"

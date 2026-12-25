@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fn
+  namespace: kca22
+  labels:
+    lecture.kca/lab: kca22
+    part: fn
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27
+      resources:
+        requests:
+          memory: 64Mi
+    - name: side
+      image: ghcr.io/kca22/side:1.0

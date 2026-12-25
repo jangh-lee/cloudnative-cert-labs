@@ -1,0 +1,12 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Values
+metadata:
+  name: values
+globalValues:
+  request.tier: dev
+policies:
+  - name: kca26-tier
+    resources:
+      - name: api-prod
+        values:
+          request.tier: prod

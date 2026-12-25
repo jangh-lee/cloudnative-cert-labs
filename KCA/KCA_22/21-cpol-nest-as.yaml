@@ -1,0 +1,31 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca22-nest-as
+  labels:
+    lecture.kca/lab: kca22
+spec:
+  background: false
+  rules:
+    - name: env-note
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca22
+              selector:
+                matchLabels:
+                  part: nest
+      mutate:
+        foreach:
+          - list: request.object.spec.containers
+            as: element0
+            foreach:
+              - list: element.env
+                as: element1
+                patchesJson6902: |-
+                  - op: add
+                    path: /metadata/annotations/e-{{ elementIndex0 }}-{{ elementIndex1 }}
+                    value: "c={{ element0.name }} v={{ element.name }} i={{ elementIndex }}"

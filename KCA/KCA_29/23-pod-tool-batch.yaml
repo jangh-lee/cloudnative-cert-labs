@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tool-batch
+  namespace: kca29
+  labels:
+    lecture.kca/lab: kca29
+    app: tool
+    purpose: batch
+spec:
+  containers:
+    - name: tool
+      image: registry.k8s.io/pause:3.10
+      securityContext:
+        privileged: true

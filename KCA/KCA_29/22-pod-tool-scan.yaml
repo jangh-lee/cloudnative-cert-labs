@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tool-scan
+  namespace: kca29
+  labels:
+    lecture.kca/lab: kca29
+    app: tool
+spec:
+  containers:
+    - name: tool
+      image: registry.k8s.io/pause:3.10
+      securityContext:
+        privileged: true

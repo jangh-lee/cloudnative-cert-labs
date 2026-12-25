@@ -1,0 +1,21 @@
+apiVersion: kyverno.io/v2
+kind: PolicyException
+metadata:
+  name: tool-wrong-ns
+  namespace: kca29
+  labels:
+    lecture.kca/lab: kca29
+spec:
+  exceptions:
+    - policyName: kca29-no-privileged
+      ruleNames:
+        - no-privileged
+  match:
+    any:
+      - resources:
+          kinds:
+            - Pod
+          namespaces:
+            - kca29
+          names:
+            - "tool-*"

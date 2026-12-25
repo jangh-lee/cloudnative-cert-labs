@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca25-tier
+  labels:
+    lecture.kca/lab: kca25
+spec:
+  background: false
+  rules:
+    - name: tier
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - kca25
+      validate:
+        failureAction: Enforce
+        cel:
+          expressions:
+            - expression: "object.metadata.labels['tier'] in ['web', 'batch']"
+              message: "tier는 web 또는 batch"

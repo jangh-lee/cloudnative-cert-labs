@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-dev
+  namespace: kca26
+  labels:
+    lecture.kca/lab: kca26
+    tier: dev
+spec:
+  containers:
+    - name: api
+      image: nginx:1.27
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-prod
+  namespace: kca26
+  labels:
+    lecture.kca/lab: kca26
+    tier: prod
+spec:
+  containers:
+    - name: api
+      image: nginx:1.27

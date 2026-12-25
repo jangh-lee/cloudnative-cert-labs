@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca26-cm-admin
+  labels:
+    lecture.kca/lab: kca26
+spec:
+  background: false
+  rules:
+    - name: block-cm
+      match:
+        any:
+          - resources:
+              kinds:
+                - ConfigMap
+      exclude:
+        any:
+          - clusterRoles:
+              - cluster-admin
+      validate:
+        failureAction: Enforce
+        message: "only cluster-admin may change ConfigMaps"
+        deny: {}

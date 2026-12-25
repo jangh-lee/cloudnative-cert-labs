@@ -1,0 +1,30 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca22-scope
+  labels:
+    lecture.kca/lab: kca22
+spec:
+  background: false
+  rules:
+    - name: nonroot
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca22
+              selector:
+                matchLabels:
+                  part: scope
+      validate:
+        failureAction: Enforce
+        message: "runAsNonRoot required"
+        foreach:
+          - list: request.object.spec.containers
+            elementScope: false
+            pattern:
+              spec:
+                securityContext:
+                  runAsNonRoot: true

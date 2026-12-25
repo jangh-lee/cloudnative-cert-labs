@@ -74,10 +74,6 @@ margs="$(k -n kyverno get deploy kyverno-admission-controller -o jsonpath='{.spe
 echo "    ${margs% }"
 
 STEP="정책 webhook 대기"; info "$STEP"
-# 서버 dry-run 전용 정책(저장 안 함): Kyverno 정책 webhook이 응답하면 성공
-probe_policy() { printf '%s\n' 'apiVersion: kyverno.io/v1' 'kind: ClusterPolicy' 'metadata:' '  name: kca30-probe' 'spec:' '  rules:' \
-  '    - name: probe' '      match:' '        any:' '          - resources:' '              kinds: ["ConfigMap"]' \
-  '      validate:' '        failureAction: Audit' '        message: probe' '        pattern:' '          metadata:' '            name: "?*"'; }
 # 전체 120초 마감(SECONDS 기준): 요청마다 남은 시간(1초 이상) 안에서 최대 10초, 남은 시간 3초 이하면 중단
 okp=0; last=""; end=$((SECONDS+120))
 while :; do

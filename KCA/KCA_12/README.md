@@ -72,7 +72,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-017.md` |
 | 시작 상태 | `./reset.sh`: 정책 없음, `legacy`·`debug-old` Running, deployer RBAC |
 | 판정 | `KCA_Q017_FILE=my-q017.yaml ./verify.sh`, 경로는 호출 위치 기준(없으면 실습 폴더 기준) 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-017.solution.yaml` |
-| verify 순서 | reset·기존 Pod UID 기록 → 음성(`  background: false` 줄을 뺀 답안 서버 dry-run → `exclude/any[0]/subjects` 거부) → 답안 apply → 문항 검증 명령 6개(종료 코드·거부 규칙 포함) + 정책 라벨·빈 `team` 값 거부·기존 Pod UID 보존 → 답안 delete |
+| verify 순서 | reset·기존 Pod UID 기록 → 답안 apply → 문항 검증 명령 6개(종료 코드·거부 규칙 포함) + 정책 라벨·빈 `team` 값 거부·기존 Pod UID 보존 → 답안 delete |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `FAIL: KCA_Q017_FILE 없음` |
 
@@ -110,9 +110,3 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 출력 수집 | `../_tools/guide_walk.py KCA_12 legacy` → `out/KCA_12-legacy.json`, setup 출력 `out/KCA_12-setup-legacy.log` |
 | HTML 생성 | `../_tools/KCA_12_guide_build.py` (수집 출력 있으면 실제 출력, 없으면 「예상 출력」, deprecated 경고·context canceled 줄 생략) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_12`) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 슬라이드 장 매핑 | 덱 data-id S01~S43 · 장별 「README n단계」·문항 ID 스크립트 대조 일치 | 대기(한도) | - | 덱 `revised/KCA_12` 43장 data-id, notes.md 순서표 |

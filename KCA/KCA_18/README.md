@@ -33,7 +33,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 |---|---|
 | `./setup.sh` | 도구·버전 점검 → inotify 점검 → kind 생성 또는 재사용(소유 확인) → Kyverno v1.19.2 설치(helm 재시도 2회)·이미지 태그 확인 → 정책 webhook 대기 → reset과 같은 처음 상태 |
 | `source ./env.sh` | 현재 셸 KUBECONFIG·실습용 kubectl(PATH 앞) 지정, 실습 폴더로 이동, 소유 확인 실패 시 환경 미변경 |
-| `./verify.sh` | reset 후 0~10단계 자동 실행·판정, reset 후 문항 KCA-D5-057 풀이(또는 `KCA_Q057_FILE`) 판정, 풀이 파일이면 KCA-D5-052 B 실측·음성 사본 3개 |
+| `./verify.sh` | reset 후 0~10단계 자동 실행·판정, reset 후 문항 KCA-D5-057 풀이(또는 `KCA_Q057_FILE`) 판정, 풀이 파일이면 KCA-D5-052 B 실측 |
 | `./reset.sh` | Kyverno 준비 확인 → Namespace 라벨 확인 → 실습 외 리소스 있으면 중단 → 라벨 정책·실습 정책 4개·과제 정책 삭제 → `generate.kyverno.io/policy-name`(실습·과제 정책) ConfigMap·Secret 전 Namespace 삭제 → 실습 ClusterRole 삭제 → 실습 Namespace·`kca18-new` 삭제 → 시작 상태 |
 | `./teardown.sh` | 소유 표식 일치 클러스터·전용 kubeconfig만 삭제 |
 
@@ -96,11 +96,9 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-057.md` |
 | 시작 상태 | `./reset.sh`: Namespace `kca18-src`·`kca18-old`·`kca18-plain`, 원본 `profile: safe`, 정책 없음 |
 | 판정 | `KCA_Q057_FILE=my-q057.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-057.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, 이름 `kca18-clone-settings`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 5개(전체 일치, 4번 `patch-failed` 없음) + 정책 라벨 → (풀이 파일일 때만) 정책 삭제 뒤 복제본 삭제 대기(KCA-D5-052 B, 최대 60초)·`kca18-old`·`kca18-new` 개별 NotFound → 정리(정책·`kca18-new` 삭제, 원본 `safe`, 남은 복제본 전 Namespace 삭제) → 음성 3개(풀이 파일일 때만) |
-| 음성 사본 | `generateExisting` 삭제 → 2번 `old=Error from server (NotFound)...`·비영 종료, `synchronize` 삭제 → 4번 `synced=safe`·비영 종료, selector 삭제 → 5번 `plain=[configmap/base-settings]`(L3 `gen=[default,kca18-old,kca18-plain,local-path-storage]`) |
+| verify 순서 | 답안 구조 확인(reset 전: `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, 이름 `kca18-clone-settings`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 5개(전체 일치, 4번 `patch-failed` 없음) + 정책 라벨 → (풀이 파일일 때만) 정책 삭제 뒤 복제본 삭제 대기(KCA-D5-052 B, 최대 60초)·`kca18-old`·`kca18-new` 개별 NotFound → 정리(정책·`kca18-new` 삭제, 원본 `safe`, 남은 복제본 전 Namespace 삭제) |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q057_FILE 없음`(실습 판정 전 중단) |
-| 실습·과제 차이 | 실습: `names` 와일드카드 트리거, data·clone 따로, `generateExisting`은 data 정책, clone 동기화는 `generateExisting` 없음. 과제: `selector.matchLabels` 트리거, clone + `synchronize` + `generateExisting` 한 규칙, 정책 이름 다름(규칙 이름 `clone-base`는 16번과 같음) |
 | 문항과 다른 점 | 없음(문항 수정 안 함) |
 
 ## 알려진 문제
@@ -111,7 +109,6 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | background 비동기 | 가이드는 `kubectl wait --for=create`·`--for=jsonpath`, 삭제 확인은 `sleep 5`·막힐 때 재조회, verify는 2초 간격 30회 재시도(종료 코드 0 + 전체 출력, NotFound 대기만 종료 코드 무시, 시간 초과 시 마지막 응답 기록) |
 | 생성 리소스 정리 | `orphanDownstreamOnPolicyDelete: true`·`synchronize` 없는 정책의 생성 리소스는 정책 삭제 뒤에도 남음, reset은 policy-name 라벨로 전 Namespace에서 바로 삭제. reset 소유 확인은 클러스터 소유 표식·Namespace 라벨 단위(고정 이름 정책·ClusterRole은 객체별 확인 없음) |
 | setup 첫 실행 | 2026-12-07 colima 첫 기동 직후 1회 `kyverno-reports-controller` Progress deadline exceeded로 helm 실패, 다음 실행부터 재현 안 됨 |
-| selector 음성 사본 | L3 복제 대상 `default`·`kca18-old`·`kca18-plain`·`local-path-storage`(원본 `kca18-src`·kube-system·kyverno 등 제외), 정리는 policy-name 라벨 전 Namespace 삭제 |
 | 9단계 거부 문구 | 18강 L3 원문 `admission webhook "validate-policy.kyverno.svc" denied the request: path: spec.rules[0].generate..: system:serviceaccount:kyverno:kyverno-background-controller requires permissions get,create,patch for resource v1/Secret`, verify는 접두·권한 문구만 판정 |
 | CLI 한계 | `apply`는 클러스터 없이 clone 원본을 읽지 못함, `test` `cloneSourceResource`로만 확인. 동기화·정책 UPDATE·삭제·권한 검사는 CLI 범위 밖 |
 
@@ -154,22 +151,5 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 과제 Q1 | 구조 2줄 | 문항 정답 상태와 같음(`kinds=["Namespace"]`, `ns={{request.object.metadata.name}}`) |
 | 과제 Q2~Q5 | generateExisting·전파·범위 | `old=safe kca18-clone-settings`, `new=safe platform`, `synced=strict`, `plain=[]`, `gen=[kca18-new,kca18-old]`(원본 `kca18-src` 미포함) |
 | KCA-D5-052 B | clone + sync, orphan 생략 정책 삭제 | 정책 삭제 직후 첫 조회(약 0초)에 policy-name 라벨 ConfigMap 0개, `kca18-old`·`kca18-new` `base-settings` 모두 `NotFound` → B와 일치 |
-| 음성 사본 | 3개 | noexist `old=Error from server (NotFound)...`, nosync `synced=safe`, nosel `plain=[configmap/base-settings]` |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex(2026-12-08) | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 0~10단계 예상 결과 | 문서·소스·L3 일치 | 일치(run2 51개 명령 = 기대 출력) | 일치 | L3 로그, D63, D113, D115 |
-| KCA-D5-052 B | clone + sync 정책 삭제 → 복제본 삭제 | v1.19.2 소스(`pkg/policy/generate.go`·`background/generate/cleanup.go`)가 지지, D63 clone 표는 유지로 적음, 개별 NotFound 기록 제안 | 일치 | L3 Q057y2 개별 NotFound |
-| Q057x 학습자 판정 | 학습자 답안에도 적용 | orphan true 답안 거짓 실패 가능 | 반영 | 풀이 파일일 때만 실행 |
-| 경고·대기 판정 | 모든 `Warning:` 제외, 출력만 비교 | 다른 경고 은폐, 종료 코드 누락 | 반영 | deprecated만 제외, 종료 코드 0 요구·마지막 응답 기록 |
-| 음성 사본 판정 | 정답 문자열 부재 | 조회 장애도 통과 가능 | 반영 | 실측 출력 전체 일치 |
-| reset 범위 | 클러스터 소유·Namespace 라벨 확인 | 고정 이름 정책·ClusterRole 객체별 소유 확인 없음 | 부분 | 다른 회차와 같은 방식 유지, 알려진 문제에 기록 |
-| 답안 YAML 검사 | 줄 단위 grep | YAML 파서 권장 | 부분 | 다른 회차와 같은 방식 유지 |
-| README 사실 | 규칙 이름 다름, selector 대상 kube-system 포함 | 규칙 이름 같음, 실측 목록 다름 | 반영 | L3 `gen=[default,kca18-old,kca18-plain,local-path-storage]` |
-| 슬라이드 장 매핑 (2026-12-08) | steps 12·README 단계 표·가이드 카드·문제 해결 S39 = 덱 data-id | steps 12개·0~10단계 명령 51개 일치, 과제 S38 명령이 steps `cmd`에 없음, S05·S32는 출력 장이 아님 | 부분 → 반영 | S38 명령은 빌더 상수(L3 verify.log), README S05·S32 행에 장 성격 표기 |
-| 과제 카드 S38 출력·pass 수 (2026-12-08) | deleted + NotFound 2줄, pass=126·SKIP pass=108 | Q057x·y·y2·학습자·패키지 로그와 같음 | 일치 | `qa/KCA_18_L3_verify{,_learner,_pkg}.log` |
-| 요약노트 18 (2026-12-08) | 덱 S10~S47 기준 재작성 | 표·단계·문항 051~057·장 번호 모순 없음 | 일치 | 덱 S14·S16·S19·S25·S37·S28, notes.md 문항 표 |
 
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

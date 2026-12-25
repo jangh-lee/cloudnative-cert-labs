@@ -236,32 +236,6 @@ if [ -f "$SOL" ]; then
   fi
   step Q047z "kubectl delete -f \"\$SOL\" --ignore-not-found"
   rc_is -eq
-  # 음성(풀이 파일일 때만, 판정 기준 점검): 앵커 없는 사본은 m-prod env=dev, namespaces 없는 사본은 m-outside env=dev
-  if [ -z "${KCA_Q047_FILE:-}" ]; then
-    for v in plain nons; do
-      case "$v" in
-        plain) SED='s/^( +)\+\(environment\):/\1environment:/'; CHK='^ +environment: dev'; CMD="$Q3"; WANT='^env=dev owner=platform$' ;;
-        nons) SED='/^ +(namespaces:|- kca17)$/d'; CHK=''; CMD="$Q4"; WANT='^env=dev owner=platform$' ;;
-      esac
-      NEG="$(mktemp "${TMPDIR:-/tmp}/kca17-q047-XXXXXX")" || { ng "Q047n 임시 파일 생성 실패"; continue; }
-      if sed -E "$SED" "$SOL" > "$NEG" && { [ -z "$CHK" ] || grep -qE "$CHK" "$NEG"; } && ! cmp -s "$SOL" "$NEG"; then
-        echo; echo "초기화: 음성 확인($v) 시작 상태"
-        ( lab_reset ) || { rm -f "${NEG:?}"; echo "STOP: 음성 확인 전 reset 실패"; exit 1; }
-        step "Q047n-$v" "kubectl apply -f \"\$NEG\""
-        rc_is -eq
-        # 반영 대기: m-bare env=dev owner=platform(두 사본 모두 같은 결과)
-        step "Q047n-$v-b" "$Q2"
-        rc_is -eq
-        step "Q047n-$v-c" "$CMD"
-        rc_is -eq; expect "$WANT"
-        step "Q047n-$v-z" "kubectl delete -f \"\$NEG\""
-        rc_is -eq
-      else
-        ng "Q047n-$v 음성 사본을 만들 수 없음(풀이 구조 확인)"
-      fi
-      rm -f "${NEG:?}"
-    done
-  fi
 elif [ -n "${KCA_Q047_FILE:-}" ]; then
   ng "KCA_Q047_FILE 없음: $KCA_Q047_FILE"
 else

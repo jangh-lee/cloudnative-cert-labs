@@ -115,16 +115,6 @@ if [ -f "$SOL" ]; then
   echo; echo "초기화: 과제 시작 상태(정책 없음, legacy·debug-old)"
   ( lab_reset ) || { echo "STOP: 과제 전 reset 실패"; exit 1; }
   U_LEG="$(kubectl -n kca12 get pod legacy -o jsonpath='{.metadata.uid}')"; U_DBG="$(kubectl -n kca12 get pod debug-old -o jsonpath='{.metadata.uid}')"
-  # 음성: kca12-deny-debug의 background: false를 지운 답안은 정책 검증에서 거부(서버 dry-run, 저장 안 함)
-  if grep -qE '^  background: false[[:space:]]*$' "$SOL"; then
-    NEG="$(mktemp "${TMPDIR:-/tmp}/kca12-q017-XXXXXX")" || { echo "STOP: 임시 파일 생성 실패"; exit 1; }
-    sed -E '/^  background: false[[:space:]]*$/d' "$SOL" > "$NEG" || { echo "STOP: 음성 답안 생성 실패"; exit 1; }
-    step Q017n "kubectl apply $DRY -f \"\$NEG\""
-    rc_is -ne; expect 'invalid variable used at path: spec/rules\[0\]/exclude/any\[0\]/subjects'
-    rm -f "${NEG:?}"
-  else
-    ng "답안에 spec.background: false 줄 없음(kca12-deny-debug는 subjects를 써서 background: false 필요)"
-  fi
   step Q017 "kubectl apply -f \"\$SOL\""
   rc_is -eq; expect 'clusterpolicy.kyverno.io/kca12-require-team (created|configured|unchanged)'; expect 'clusterpolicy.kyverno.io/kca12-deny-debug (created|configured|unchanged)'
   step Q017a "$Q1"

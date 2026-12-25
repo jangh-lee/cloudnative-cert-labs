@@ -97,10 +97,9 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-047.md` |
 | 시작 상태 | `./reset.sh`: Namespace `kca17`만, 정책 없음 |
 | 판정 | `KCA_Q047_FILE=my-q047.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-047.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca17-defaults`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 4개(`!` 줄은 reject, 2번 명령이 webhook 반영 대기) + 정책 라벨·Pod 저장 없음 → `delete -f` → 음성 2개(풀이 파일일 때만, reset 뒤 `+(environment)` → `environment` 사본: `m-prod` `env=dev`, `namespaces` 줄 삭제 사본: `m-outside` `env=dev`) |
+| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca17-defaults`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 4개(`!` 줄은 reject, 2번 명령이 webhook 반영 대기) + 정책 라벨·Pod 저장 없음 → `delete -f` |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q047_FILE 없음`(실습 판정 전 중단) |
-| 실습·과제 차이 | 실습: 라벨 `team`의 `+()`, 목록 `(name)`, JSON Patch는 라벨 `kca17.io~1patched`·`replace demo`, 정책마다 규칙 하나. 과제: 라벨 `environment`의 `+()`와 주석 `kca17.io~1owner` `add`를 정책 하나의 규칙 두 개로, 다른 Namespace 미변경 |
 
 ## 알려진 문제
 
@@ -162,28 +161,5 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 10·11·13 | background controller 비동기 | 60초 대기 안에 `condition met`, 11단계는 trigger 요청 없이 정책 UPDATE만으로 `synced=true` |
 | 12 | 권한 문구 | `requires permissions get,update for resource v1/Secret in namespace kca17`, path `spec.rules[0].mutate.targets.` |
 | 13 | 집계 반영 | `&& sleep 3` 뒤 can-i `yes`, 같은 정책 생성·Ready, Secret `synced=true` |
-| 과제 | Q1 구조 출력·Q2 대기·음성 2개 | Q1 문항 정답 상태와 같음(`psm={"metadata":{"labels":{"+(environment)":"dev"}}}`, `json=` 줄에 `kca17.io~1owner`), Q2 `env=dev owner=platform`, Q3 `env=prod owner=platform`, Q4 `env= owner=`, 음성 사본 `m-prod`·`m-outside` 모두 `env=dev owner=platform` |
+| 과제 | Q1 구조 출력·Q2 대기 | Q1 문항 정답 상태와 같음(`psm={"metadata":{"labels":{"+(environment)":"dev"}}}`, `json=` 줄에 `kca17.io~1owner`), Q2 `env=dev owner=platform`, Q3 `env=prod owner=platform`, Q4 `env= owner=` |
 | 출력 차이 | kubectl v1.35 delete 출력 | `configmap "trigger" deleted from kca17 namespace`(steps.json 예상값 갱신) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 0~13단계 예상 결과 | CLI v1.19.2 변형 결과·소스 오류 형식 | 동작 일치, 3·5·7·12 원문과 9·10·11·13 비동기는 L3 | 일치 | D62, D153~D158, D113, D115, CLI `apply`(`--target-resource`) |
-| settle 조기 통과 | 한 줄 패턴 | 2단계는 반영 전에도 `payments`라 조기 통과, 5단계 `labels`·13단계 `created` 느슨 | 반영 | `settle_eq`(종료 0 + 전체 출력), 5단계 `Error from server` 대기·경고 제외 판정, 13단계 `created (server dry run)` 줄 |
-| 12단계 판정 | `(get,)?update`, can-i update만 | 기본 chart는 `get,update`, can-i update `no`는 get 부재 증명 아님 | 반영 | 전제 검사 12x(ClusterRole·정책 없음), can-i get·update 둘 다 `no`·종료 1, 문구 `get,update`·path 판정 |
-| 0단계 외부 정책 | 판정만 | 실습 외 정책이 있으면 이후 판정 오염 | 반영 | 0a에서 정책 보이면 STOP |
-| 단계 id·목록 비교 | 11a·13a 중복, 목록 그대로 | 추적성, 정렬 비교 | 반영 | `papply` id `p`, `11r`·`13r`, 13e `sort` |
-| 음성 사본 | 출력만 | 종료값도 | 반영 | `rc_is -eq` 추가 |
-| 가이드 대기 명령 | `sleep N;` 접두 | 빌더가 접두 sleep을 지워 복사 명령에 대기 없음 | 반영 | `&& sleep 5`·`&& sleep 3` 접미 |
-| 효과·막힐 때 길이 | 일부 120자 초과 | 0·1·3·5~7·9~13 초과 | 반영 | W6, 14단계 모두 120자 이하(생성 스크립트 검사) |
-| 0·8·9단계 문구 | 「기본값만 더해진 그대로」, `AlreadyExists`, 「정책 생성은 계기 아님」 | 범위 과장, apply는 `unchanged`, 범위 좁힘 | 반영 | 「조회한 값」, `unchanged·synced=true`, 「정책 생성 자체」 |
-| 12·13 막힐 때·문제 해결 | ClusterRole만 | 다른 바인딩·trigger 필요·바인딩 확인 | 반영 | 문제 해결 표 12·13 행, 재실행 행 |
-| RESULT 5→6·11·13 | `~1`만 | add·replace 추가, 11 라벨 제거 뒤, 13 세 단계 필요 | 반영 | 결과 비교 표 문구 |
-| 실습 YAML과 풀이 | 다름 | 같거나 합쳐 풀이가 되는 경우 없음 | 일치 | 실습 `team`·`(name)`·라벨 `~1`·`replace demo`, 풀이 `environment`·주석 `~1owner` `add`·규칙 2개 |
-| 과제 명령 4개 | 문항 원문과 같음 | 4/4 일치 | 일치 | `KCA-D5-047.md` 검증 명령 |
-| 문항 시작 상태 | reset 전제 | 실습 13단계 직후면 정책 잔존, 「최대 60초」는 30회 + 요청 시간 | 부분 반영 | 가이드 과제 첫 명령 `./reset.sh`, 문항 수정 금지(차이 보고) |
-| 과제 구조 검사 범위 | 문항 명령 그대로 | `match.any[0]`·일부 문자열만 | 미반영 | 문항 수정 금지, 판정 = 문항 정답 상태 |
-| 빌더 검증 표시 | 수집 JSON 있으면 「실행 확인」 | 존재만으로 표시 | 미반영 | 공용 패턴(KCA_16 동일), L3 때 verify fail 0 로그와 함께 사용 |
-| 슬라이드 장 매핑 | 덱 data-id S01~S56 · 장별 제목·「실습 NN」·문항 ID 스크립트 대조, 실습 단계 15·준비 4·정리 1·문항 7 일치 | steps.json·README·guide 장 번호, guide pass 134·101 = L3 로그, 문항 slide 7개 일치 | 일치 | 덱 `revised/KCA_17` 56장 data-id, notes.md 순서표, `qa/KCA_17_L3_verify*.log` |
-| NDA 금지 문구 | 0 | 0 | 일치 | publish_check |

@@ -50,7 +50,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 5 | reports controller 1개 → `late` 결과 → ephr | `late` 5줄(`kca14-app need-app fail` 포함), `No resources found` | 적용 후 (4 ↔ 5) | S24 |
 | 6 | `delete pod late` → `get polr` | `late` 행 없음, `old-nolabel` 0 2 1 1 1·`sys-agent` 1 2 0 1 1·`probe` 1 1 1 1 1 | - | S26 |
 | 7 | `15-cpol-app-enforce.yaml` → `04-pod-late.yaml` → polr 대상 → `old-nolabel` 결과 | `late` 거부(`need-app`), 대상 `old-nolabel`·`probe`·`sys-agent`, `kca14-app need-app fail` 유지 | - | S28·S29 |
-| 과제 | `exams/items/KCA-D6-007.solution.yaml` (공개 zip 제외) | 답안 구조 확인 → reset → 답안 apply → `new-team` 생성 → 문항 검증 명령 6개 + 정책 라벨·UID·라벨 보존·polr에 Namespace 없음 → 정리 → 음성 1개(풀이일 때만, reset 뒤 preconditions → exclude 사본: `sys-agent` 결과 없음) | - | S32·S33·S34 |
+| 과제 | `exams/items/KCA-D6-007.solution.yaml` (공개 zip 제외) | 답안 구조 확인 → reset → 답안 apply → `new-team` 생성 → 문항 검증 명령 6개 + 정책 라벨·UID·라벨 보존·polr에 Namespace 없음 → 정리 | - | S32·S33·S34 |
 
 ## 파일
 
@@ -74,8 +74,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D6-007.md` |
 | 시작 상태 | `./reset.sh`: 정책 없음, Namespace `kca14`, Pod `old-nolabel`·`sys-agent` Running, reports controller 1개 |
 | 판정 | `KCA_Q007_FILE=my-q007.yaml ./verify.sh`, 경로는 호출 위치 기준(없으면 실습 폴더 기준) 또는 절대 경로, 기본값 `../../exams/items/KCA-D6-007.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: 문서 1개 = ClusterPolicy `kca14-report-check`, `exclude` 없음) → reset·UID 기록(`old-nolabel`·`sys-agent`·Namespace) → 답안 apply(실패면 판정 생략) → `new-team` 생성 → 문항 검증 명령 6개(`!` 줄은 reject) → 정책 라벨·UID·라벨 보존·polr 대상에 `kca14` 없음 → `new-team`·정책 이름으로 삭제 → 음성(풀이 파일일 때만, reset 뒤 새로 적용) |
-| 실습과 과제 차이 | 실습: 정책 파일 5개(정책 이름 4개, 11·15는 같은 `kca14-app`), Pod `app`·`version`·`tier`, Namespace는 이름 `kca14`·`env`, preconditions `any`·`AnyIn`; 과제: 정책 1개 규칙 2개, Pod `team`, Namespace는 라벨 선택자·`owner`, preconditions로 `tier: system` 제외 |
+| verify 순서 | 답안 구조 확인(reset 전: 문서 1개 = ClusterPolicy `kca14-report-check`, `exclude` 없음) → reset·UID 기록(`old-nolabel`·`sys-agent`·Namespace) → 답안 apply(실패면 판정 생략) → `new-team` 생성 → 문항 검증 명령 6개(`!` 줄은 reject) → 정책 라벨·UID·라벨 보존·polr 대상에 `kca14` 없음 → `new-team`·정책 이름으로 삭제 |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | reset 전 `STOP: KCA_Q007_FILE 없음` |
 
@@ -88,7 +87,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | EphemeralReport 관찰 | 병합 뒤 바로 지워져 reports controller가 실행 중이면 보기 어려움, 4단계는 중단 상태에서 `audit.kyverno.io/source=admission`만 조회 |
 | 리포트 생성 지연 | 가이드·verify 모두 결과 줄까지 재시도(2초 간격 60회) |
 | 리포트 행 순서 | 리포트 이름(UID) 순이라 실행마다 다름, verify는 행별 정규식 |
-| 정책 수정 뒤 이전 결과 | 병합은 기존 PolicyReport 행도 입력으로 쓰고 정책·규칙이 남아 있으면 그 행을 유지(`aggregate/utils.go`), 규칙을 exclude로 바꿔도 이전 skip 행이 남을 수 있어 verify 음성 확인은 reset 뒤 새로 적용 |
+| 정책 수정 뒤 이전 결과 | 병합은 기존 PolicyReport 행도 입력으로 쓰고 정책·규칙이 남아 있으면 그 행을 유지(`aggregate/utils.go`), 규칙을 exclude로 바꿔도 이전 skip 행이 남을 수 있음 |
 | error·skip 메시지 | L3 출력 `variable substitution failed: failed to resolve request.object.metadata.annotations.appname at path /metadata/labels/app: JMESPath query failed: Unknown key "appname" in path`, `preconditions not met`, verify는 앞부분만 판정 |
 | warn | v1.19.2는 정책 주석 `policies.kyverno.io/scored: "false"`이면 리포트 단계에서 fail → warn(`results.go`), 거부 여부는 failureAction 그대로 |
 | `properties.process` | ClusterPolicy는 `background: true`면 admission 결과도 `background scan`으로 기록(`selectProcess`), 가이드에서 결과 출처 판단에 쓰지 않음 |
@@ -117,22 +116,3 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 출력 수집 | `../_tools/guide_walk.py KCA_14 legacy` → `out/KCA_14-legacy.json`, setup 출력 `out/KCA_14-setup-legacy.log` |
 | HTML 생성 | `../_tools/KCA_14_guide_build.py` (수집 출력 있으면 실제 출력, 없으면 「예상 출력」) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_14`) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 0·1·2단계 범위 | polr·ephr Namespace, cpolr·cephr 클러스터, Namespace 결과 → cpolr | 동일 | 일치 | chart 3.9.2 CRD, D142 `new.go`, D143 이름 = 대상 UID |
-| 3단계 결과 5종 | pass·skip·error·fail·warn, 요약 1 1 1 1 1 | 동일, skip 메시지 뒤 문구 없음 | 반영 | D141 `results.go` 220행(scored false → warn), `validate_resource.go` 129~150행, 예상 출력 `preconditions not met`만 |
-| 4단계 EphemeralReport | admission·owner 없음·0 2 1 1 1 | 일치, 다른 admission 리포트와 구분 필요 | 반영 | verify `late admission 0 2 1 1 1 owner=[]` 한 줄 판정, 가이드 대상 이름 출력 |
-| 5·6단계 병합·삭제 | 병합 뒤 EphemeralReport 삭제, Pod 삭제 → 리포트 GC | 일치, 5줄 전체 대기 | 반영 | D143 762~918행, 가이드·verify 5줄 대기 |
-| 7단계 Enforce | 거부, late 행 없음, old-nolabel fail | 일치, dry-run 거부 미확인 시 실제 요청 중단 권장 | 반영 | 거부 확인 뒤에만 실제 요청, `late` 부재 확인 |
-| 과제 음성 확인 | 같은 정책을 exclude로 수정 → skip 사라짐 | 기존 skip 행이 병합으로 남아 FAIL(치명) | 반영 | `aggregate/utils.go` 102~110행, reset 뒤 사본 새로 적용, old-nolabel fail 생긴 뒤 sys-agent 결과 없음 판정 |
-| settle 시간 초과 | 경고 후 계속 | 실패로 처리 권장 | 반영 | settle 계열 시간 초과면 1 반환, 7단계·음성 확인에서 사용 |
-| 답안 파일 | 경로 고정 | 실습 폴더 기준 대체 미동작, 다른 객체 apply·delete 위험 | 반영 | 호출 위치 → 실습 폴더 순 해석, reset 전 문서 1개·이름·exclude 금지 확인, 정리는 정책 이름으로 |
-| 라벨 없는 기존 Pod | 이름으로 reset 허용 | 같은 이름 다른 Pod도 허용 위험 | 반영 | 기존 Pod 2개에 주석 `lecture.kca/lab: kca14`, 이름 + 주석 일치만 허용, `new-team`은 이름 |
-| 기존 리소스 보존 | UID | 제자리 수정 놓침 | 부분 반영 | UID + 라벨 비교 추가, 스펙 비교는 미반영(Pod 스펙은 대부분 변경 불가) |
-| 실습·과제 유사도 | 이름·라벨·연산자 다름 | 허용 수준 | 일치 | 실습: 이름 매치·`env`·`app`·`any`/`AnyIn`, 과제: 라벨 선택자·`owner`·`team`·`tier` 제외 |
-| INT·TERM 중단 | EXIT trap 복구 | 명시 권장 | 미반영 | bash는 신호 종료 때도 EXIT trap 실행, 01~13 verify와 같은 구조 |
-| 문항 KCA-D6-007 | 수정 안 함 | 재사용 클러스터 setup은 정책 유지, `new-team`을 Ready 대기 전 생성, `!` 줄은 명령이 강제 안 함 | 보고 | verify는 reset으로 시작, Ready 대기 결과와 무관하게 background 스캔이 pass 기록, `!` 줄은 reject 판정 |
-| 슬라이드 장 매핑 | 덱 data-id S01~S46 · 장별 제목·「n단계」·문항 ID 스크립트 대조 일치 | 대기(한도) | - | 덱 `revised/KCA_14` 46장 data-id, notes.md 순서표 |

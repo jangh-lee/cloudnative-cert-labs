@@ -7,7 +7,7 @@
 | 커리큘럼 | KCA_Curriculum.pdf fff366a0 (2024-11-28), D3 Kyverno CLI · jp |
 | 클러스터 | 없음(0~9단계·과제 전부 로컬 파일) |
 | 클러스터 판단 | `kyverno jp query`는 `-i` 파일 또는 표준 입력 문서만 읽음, `function`·`parse`는 입력 문서 없음 → kind·kubectl·kubeconfig 불필요 |
-| 격리 | `~/.kube/config`·현재 context·helm 설정 미변경, 실습 중 만드는 파일은 실습 폴더 `out/`, 과제 검증·음성 사본은 `mktemp -d` 임시 폴더(끝나면 삭제) |
+| 격리 | `~/.kube/config`·현재 context·helm 설정 미변경, 실습 중 만드는 파일은 실습 폴더 `out/`, 과제 검증은 `mktemp -d` 임시 폴더(끝나면 삭제) |
 | 로컬 파일 | 2단계 `out/names.jp`(reset·teardown이 `out/` 삭제), 과제 `answer/kca28-query.jp`(삭제 안 함) |
 | 지원 | macOS(bash 3.2·zsh에서 `source`)·Linux, CLI arm64·x86_64 |
 | 검증 | 아래 「검증 기록」 |
@@ -36,7 +36,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 |---|---|
 | `source ./env.sh` | kyverno v1.19.2 확인 → 실습 폴더로 이동 → PATH 앞, 확인 실패 시 PATH·함수·현재 폴더·셸 변수 미변경, KUBECONFIG 미변경 |
 | `./setup.sh` | OS·kyverno 버전 점검 → `out/` 정리, 클러스터 만들지 않음(선택) |
-| `./verify.sh` | `out/` 삭제 후 0~9단계 자동 실행·판정(출력 전체 문자 단위 비교), 과제 KCA-D3-028 판정, 풀이면 음성 사본 4개 |
+| `./verify.sh` | `out/` 삭제 후 0~9단계 자동 실행·판정(출력 전체 문자 단위 비교), 과제 KCA-D3-028 판정 |
 | `./reset.sh` | `out/` 삭제 |
 | `./teardown.sh` | `out/` 삭제(`~/.kca-lab/bin/kyverno`·`answer/` 유지) |
 
@@ -104,9 +104,6 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 지정 파일 없음·빈 파일·`out/` 안 | `STOP`(실습 판정 전 중단) |
 | 판정 | 문항 검증 명령 2개(문항 원문 그대로), 정답 상태: `a=`·`b=`·`c=` 결과 줄은 한 줄 전체, `rc=0`은 rc 줄 하나·값 일치, `!rc=1` 없음. 추가로 결과 줄 개수(검증 1 `a=` 1개, 검증 2 `b=`·`c=` 1개씩)·rc 줄 2개 모두 `rc=0` |
 | 0~9단계 판정 | 명령 출력 전체(표준 출력·표준 오류 터미널 순서, 빈 줄 포함)가 기대와 문자 단위로 같음, rc 줄 하나·값 일치, `20-names.jp`·`out/names.jp` 끝 줄바꿈 유무 |
-| 음성 사본 | 풀이에서 sed로 만든 4종: ① `image_normalize(image)` → `image`: a `["app","side"]` ② 순서 반대: b `["api","init"]` ③ `ports[]` → `ports`: b ports 2 ④ `{{ }}` 감쌈: a 빈 값·`SyntaxError` rc=1, 모두 정답 상태와 다름 확인 |
-| 틀린 답안 확인 | 문항 작성 때 만든 오답 7종(정규화 누락·순서 반대·평탄화 누락·`{{ }}`·결과 상수·initContainers 생략·init 포트 포함) 모두 FAIL, 풀이 PASS |
-| 실습 쿼리와 풀이 | 실습은 필터(`[?…]`)·`starts_with`·`initContainers`·multi-select로 여러 키 묶기를 쓰지 않음, 입력 Pod·이름·이미지 모두 다름 |
 | 문항과 다른 점 | 검증 명령·정답 상태는 문항 원문과 같음(문항 수정 안 함), 아래 「문항 개선 제안」 |
 
 ## 문항 개선 제안 (KCA-D3-028, 수정 안 함)
@@ -171,17 +168,5 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | L3 출력 | `../_tools/guide_walk.py KCA_28 legacy` → `out/KCA_28-legacy.json`(있으면 우선) |
 | HTML 생성 | `../_tools/KCA_28_guide_build.py` (L3 수집본 → CLI 수집본, 없으면 중단) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_28 WSTEP=3`) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 1~9단계 설명·출력 | CLI v1.19.2 실행(L3 수집본 = CLI 수집본) | 대기(한도) | - | `out/KCA_28-legacy.json`, D239~D244 |
-| 없는 키 서술 범위 | 경로만 오류, 객체·함수·파이프 왼쪽 null, 투영은 빠짐 | 대기(한도) | - | 실행 8가지 식, D243 |
-| verify 판정 엄격성 | 출력 전체 비교, 과제 줄·개수·rc, 음성 4종, 오답 7종 FAIL | 대기(한도) | - | `qa/KCA_28_L3_verify.log` |
-| 실습 쿼리 ≠ 풀이 | 필터·starts_with·initContainers·multi-select 묶기 없음 | 대기(한도) | - | steps.json |
-| 과제 원문 대조 | 문자 단위 일치 | 대기(한도) | - | KCA-D3-028 |
-| 슬라이드 장 매핑·과제 pass 수 (2026-12-07) | 덱 data-id S01~S47 대조, steps 11·README 단계 표·가이드 카드 18곳·문항 `slide:` 8개, pass=94·81 = L3 로그 | 매핑·문항 장·pass 94·81 모두 일치 | 일치 | 덱 `revised/KCA_28` notes.md 순서표, `qa/KCA_28_L3_verify_{answer,pkg}.log` |
-| 표준 입력 대기 조건 (2026-12-07) | 「`-i`·식 없이 실행 → 대기」 | 둘 다 없으면 오류, 식만 → 문서 대기, `-i`만 → 식 대기 | 불일치 → 반영 | D239·KCA-D3-021 해설, 가이드 문제 해결·알려진 문제 수정(덱 S35 같은 문구는 덱 수정 금지로 남김) |
 
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

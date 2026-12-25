@@ -77,10 +77,9 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-027.md` |
 | 시작 상태 | `./reset.sh`: Namespace `kca15`만, 정책 없음 |
 | 판정 | `KCA_Q027_FILE=my-q027.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-027.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 2줄, `metadata.name` = `kca15-app-or-owner`·`kca15-allowed-images`) → reset → 답안 apply(실패면 판정 생략) → 두 정책 webhook 반영 대기 → 문항 검증 명령 5개(`!` 줄은 reject, 종료 코드 포함) + 추가 5개(라벨 없음·`app: ""` 거부, `owner` + busybox:1.36 단독 생성, `redis:7` 이미지 거부, `default` Namespace 미적용) + 정책 라벨·Pod 저장 없음 → `delete -f` → 음성 2개(풀이 파일일 때만, reset 뒤 `AnyNotIn` → `AllNotIn` 사본: `w-mixed` 생성, → `AnyIn` 사본: `w-pair` 거부) |
+| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 2줄, `metadata.name` = `kca15-app-or-owner`·`kca15-allowed-images`) → reset → 답안 apply(실패면 판정 생략) → 두 정책 webhook 반영 대기 → 문항 검증 명령 5개(`!` 줄은 reject, 종료 코드 포함) + 추가 5개(라벨 없음·`app: ""` 거부, `owner` + busybox:1.36 단독 생성, `redis:7` 이미지 거부, `default` Namespace 미적용) + 정책 라벨·Pod 저장 없음 → `delete -f` |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q027_FILE 없음`(실습 판정 전 중단) |
-| 실습·과제 차이 | 실습: `app`·`team` anyPattern, 빈 값 없는 Pod 판정 대신 `empty-app`(pattern), deny는 금지 목록 `AnyIn` 한 개. 과제: `app`·`owner` anyPattern, 허용 목록 두 개 `AnyNotIn`, 정책 2개 동시 |
 
 ## 알려진 문제
 
@@ -115,23 +114,3 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 출력 수집 | `../_tools/guide_walk.py KCA_15 legacy` → `out/KCA_15-legacy.json`, setup 출력 `out/KCA_15-setup-legacy.log` |
 | HTML 생성 | `../_tools/KCA_15_guide_build.py` (수집 출력 있으면 실제 출력, 없으면 「예상 출력」) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_15`) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 0~4단계 결과표 30칸 | CLI v1.19.2 판정과 같음 | 일치 | 일치 | D38, D145, `kyverno apply` 0~4단계 |
-| 거부 메시지 형식 | pattern `rule X failed at path`, anyPattern `X[0] … X[1]`, deny message만 | 일치 | 일치 | D148 `buildErrorMessage`·`buildAnyPatternErrorMessage`·`getDenyMessage` |
-| 과제 명령 5개·heredoc·sed 치환 | 문항 원문과 같음 | 일치(bash 3.2 해석 후 문자 단위) | 일치 | `KCA-D5-027.md` 검증 명령 |
-| 답안 사전 검사 | `kind:` 2줄 | 이름·apiVersion 미확인, 다른 정책 apply·delete 위험(치명) | 반영 | 최상위 `apiVersion`·`kind` 각 2줄 + `metadata.name` 2개 = 과제 이름일 때만 진행 |
-| reset 삭제 범위 | 소유 클러스터 안 실습 라벨·과제 이름 | 이름만으로 과제 정책 삭제·Namespace 통째 삭제(치명) | 미반영 | 소유 표식 일치 전용 kind 클러스터에서만 실행, 01~14 공통 방식, Namespace 삭제 전 실습 외 리소스 있으면 중단 |
-| 과제 채점 범위 | 문항 명령 5개 | 라벨 분기·허용 이미지 단독·목록 밖 이미지·Namespace 범위 미확인 | 반영 | verify 추가 5개(문항 미수정), CLI v1.19.2 판정 확인 |
-| settle | 기대 줄 하나 | 정책 공백 시점 오판 가능 | 반영 | 새 규칙 이름 있음 + 이전 규칙 이름 없음 동시 대기, 요청당 10초, 과제는 이미지 정책 반영 대기 |
-| 0a rc | 미확인 | `rc_is` 필요 | 반영 | 0a `rc_is -eq` |
-| 거부 블록과 규칙 연결 | Pod별 blocked 줄 + 규칙 줄 | 블록 단위 연결 아님 | 부분 반영 | 단계마다 정책 하나만 남겨 규칙 줄이 그 정책 것만 나오게 구성 |
-| 가이드 반영 대기 | `sleep 3;` 앞붙임 | 표시 명령에서 제거됨 | 반영 | `kubectl wait ... && sleep 3`로 이동(표시·복사 유지) |
-| 과제 예상 출력 머리말 | 없음 | `error when creating "STDIN":` 누락 | 반영 | steps.json 과제 exp 수정 |
-| 실습·풀이 유사도 | 다름 | 12번에서 team → owner면 라벨 정책 구조 같음 | 보고 | 이미지 정책(허용 목록 2개 `AnyNotIn`)·두 정책 동시는 실습에 없음, 문항 수정 금지 |
-| kubeconfig 덮어쓰기 | 공통 lib | 소유 확인 전 전용 파일 교체 | 미반영 | 전용 경로 `~/.kca-lab/kca15.*`만, 01~14 공통 방식 |
-| webhook 실제 출력 | 미확인 | 미확인 | 일치 | L3 2026-12-02: 예상 출력과 같음(deny 따옴표 없음, `STDIN` 머리말, 성공 줄 먼저·오류 끝) |
-| 슬라이드 장 매핑 | 덱 data-id S01~S44 · 장별 제목·「실습 NN」·문항 ID 스크립트 대조 일치 | 대기(한도) | - | 덱 `revised/KCA_15` 44장 data-id, notes.md 순서표 |

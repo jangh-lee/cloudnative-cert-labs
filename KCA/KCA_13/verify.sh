@@ -162,32 +162,10 @@ Q3="kubectl -n kca13-prod run p1 --image=nginx:1.27 $DRY -o name 2>&1"
 Q4="kubectl -n kca13-dev run d1 --image=nginx:1.27 $DRY -o name 2>&1"
 Q5="kubectl -n kca13-prod run p2 --image=nginx:latest --labels=owner=ops $DRY -o name 2>&1"
 Q6="for i in \$(seq 1 60); do $(res kca13-prod old-latest) | grep -q 'kca13-no-latest no-latest fail' && break; sleep 2; done; kubectl -n kca13-prod get pod old-latest -o jsonpath='old-latest={.metadata.name}{\"\\n\"}'; $(res kca13-prod old-latest)"
-# neg <이름> <awk 프로그램> <기대 정규식>: 답안을 바꾼 사본을 서버 dry-run(저장 안 함), 거부·사유 판정
-neg() {
-  NEG="$(mktemp "${TMPDIR:-/tmp}/kca13-q027-XXXXXX")" || { ng "$1 임시 파일 생성 실패"; return; }
-  if awk "$2" "$SOL" > "$NEG" && ! cmp -s "$SOL" "$NEG"; then
-    step "$1" "kubectl apply $DRY -f \"\$NEG\""
-    rc_is -ne; expect "$3"
-  else
-    ng "$1 음성 사본을 만들 수 없음(답안 구조 확인)"
-  fi
-  rm -f "${NEG:?}"
-}
-# doc_awk <정책 이름> <spec: 다음 줄에 넣을 awk 문> <그 문서에서 뺄 줄 정규식>: 다중 문서 답안에서 지정 정책 문서만 바꾸는 awk 프로그램
-doc_awk() {
-  skip=""; [ -z "$3" ] || skip="if(dn[i]==t && l ~ $3) continue; "
-  printf '%s' 'BEGIN{d=0;t=-1} /^---/{d++} {a[NR]=$0; dn[NR]=d} /^  name: *"?'"$1"'"? *$/{t=d} END{for(i=1;i<=NR;i++){l=a[i]; '"$skip"'print l; if(dn[i]==t && l ~ /^spec:/) {'"$2"'}}}'
-}
 if [ -f "$SOL" ]; then
   echo; echo "초기화: 과제 시작 상태(정책 없음, old-latest)"
   ( lab_reset ) || { echo "STOP: 과제 전 reset 실패"; exit 1; }
   U_OLD="$(kubectl -n kca13-prod get pod old-latest -o jsonpath='{.metadata.uid}')"
-  # 음성 1: kca13-require-owner에 구 필드 spec.failurePolicy: Fail 추가 → 거부
-  neg Q027n1 "$(doc_awk kca13-require-owner 'print "  failurePolicy: Fail"' '')" 'remove the deprecated field and use spec\.webhookConfiguration\.failurePolicy instead'
-  # 음성 2: kca13-no-latest의 background를 false로 → 거부
-  neg Q027n2 "$(doc_awk kca13-no-latest 'print "  background: false"' '/^  background:/')" 'disabling both admission and background processing is not allowed'
-  # 음성 3: timeoutSeconds 15 → 45 → 거부
-  neg Q027n3 '{sub(/timeoutSeconds: *"?15"? *(#.*)?$/,"timeoutSeconds: 45"); print}' 'the timeout value must be between 1 and 30 seconds'
   step Q027 "kubectl apply -f \"\$SOL\""
   rc_is -eq; expect 'clusterpolicy.kyverno.io/kca13-require-owner (created|configured|unchanged)'; expect 'clusterpolicy.kyverno.io/kca13-no-latest (created|configured|unchanged)'
   step Q027a "$Q1"

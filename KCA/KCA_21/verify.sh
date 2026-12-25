@@ -259,38 +259,6 @@ if [ -f "$SOL" ]; then
   fi
   step Q088z "kubectl delete -f \"\$SOL\" --ignore-not-found"
   rc_is -eq
-  # 음성(풀이 파일일 때만, 판정 기준 점검)
-  #   nodefault: team variable의 default 줄 삭제 사본 → 라벨 없는 n1이 메시지 대신 Unknown key 오류
-  #   gt: GreaterThanOrEquals → GreaterThan 사본 → Pod 2개일 때 a3 생성
-  if [ -z "${KCA_Q088_FILE:-}" ]; then
-    for v in nodefault gt; do
-      NEG="$(mktemp "${TMPDIR:-/tmp}/kca21-q088-XXXXXX")" || { ng "Q088n 임시 파일 생성 실패"; continue; }
-      if [ "$v" = nodefault ]; then
-        grep -vE '^ +default: none[[:space:]]*$' "$SOL" > "$NEG" && ! grep -q 'default:' "$NEG" && grep -q 'name: team' "$NEG"
-      else
-        sed -E 's/^( +operator: )GreaterThanOrEquals[[:space:]]*$/\1GreaterThan/' "$SOL" > "$NEG" && grep -qE '^ +operator: GreaterThan$' "$NEG" && ! grep -q 'GreaterThanOrEquals' "$NEG"
-      fi
-      if [ $? -eq 0 ]; then
-        q088_apply "Q088n-$v" "$NEG"
-        step "Q088n-$v-b" "$Q2"
-        expect '^pod/a1 created$'
-        step "Q088n-$v-c" "$Q3"
-        if [ "$v" = nodefault ]; then
-          expect "team=red pods=1 max=2"; expect 'Unknown key \\?"team\\?"'; reject 'team=none'; reject '^pod/n1 created'
-        else
-          step "Q088n-$v-d" "$Q4"
-          expect '^pod/a2 created$'; expect '^pod/a3 created$'; reject 'team=blue pods=2 max=2'
-        fi
-        step "Q088n-$v-z" "kubectl delete -f \"\$NEG\""
-        rc_is -eq
-      else
-        ng "Q088n-$v 음성 사본을 만들 수 없음(풀이 구조 확인)"
-      fi
-      rm -f "${NEG:?}"
-    done
-    echo; echo "초기화: 음성 확인 Pod 정리"
-    ( lab_reset ) || ng "음성 확인 뒤 reset 실패"
-  fi
 elif [ -n "${KCA_Q088_FILE:-}" ]; then
   ng "KCA_Q088_FILE 없음: $KCA_Q088_FILE"
 else

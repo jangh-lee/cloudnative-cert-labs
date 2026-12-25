@@ -36,7 +36,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 |---|---|
 | `./setup.sh` | 도구·버전 점검 → inotify 점검 → kind 생성 또는 재사용(소유 확인) → 레지스트리 다시 만들기·이미지 2개 build·push → Kyverno v1.19.2 설치(`allowInsecure`)·이미지 태그·`--allowInsecureRegistry=true` 확인 → 정책 webhook 대기 → reset과 같은 처음 상태 |
 | `source ./env.sh` | 현재 셸 KUBECONFIG·실습용 kubectl(PATH 앞) 지정, 실습 폴더로 이동, 소유 확인 실패 시 환경 미변경 |
-| `./verify.sh` | reset 후 0~14단계 자동 실행·판정, reset 후 문항 KCA-D5-088 풀이(또는 `KCA_Q088_FILE`) 판정, 풀이 파일이면 음성 사본 2개 |
+| `./verify.sh` | reset 후 0~14단계 자동 실행·판정, reset 후 문항 KCA-D5-088 풀이(또는 `KCA_Q088_FILE`) 판정 |
 | `./reset.sh` | Kyverno·레지스트리 준비 확인 → 실습 외 리소스 있으면 중단 → 라벨 정책·`kca21-ctx`·`kca21-ctx-nons`·`kca21-pod-gate` 삭제 → 라벨 ClusterRole·`kca21:admission-secret` 삭제 → Namespace 삭제(Pod·ConfigMap·Secret·Namespace 라벨 포함) → Namespace·`kca21-limits` 다시 생성 |
 | `./teardown.sh` | 소유 표식 일치 클러스터·소유 레지스트리 컨테이너·호스트 실습 태그·전용 kubeconfig만 삭제 |
 
@@ -106,12 +106,10 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-088.md` |
 | 시작 상태 | `./reset.sh`: Namespace `kca21` + ConfigMap `kca21-limits`(`maxPods: "2"`), Pod·정책 없음 |
 | 판정 | `KCA_Q088_FILE=my-q088.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-088.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca21-pod-gate`) → reset → 답안 apply(실패면 판정 생략) → webhook 반영 대기(`run probe --dry-run=server` 거부 `team=red pods=0 max=2`까지, 판정 아님) → 문항 검증 명령 6개(`!` 줄은 reject, context 3줄은 순서까지) → 정책 라벨 → `delete -f` → 음성 2개(풀이 파일일 때만) → reset |
-| 음성 사본 | `default: none` 삭제 → `n1`이 `Unknown key "team"` 오류(`team=none` 없음), `GreaterThanOrEquals` → `GreaterThan` → Pod 2개에서 `a3` 생성 |
+| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca21-pod-gate`) → reset → 답안 apply(실패면 판정 생략) → webhook 반영 대기(`run probe --dry-run=server` 거부 `team=red pods=0 max=2`까지, 판정 아님) → 문항 검증 명령 6개(`!` 줄은 reject, context 3줄은 순서까지) → 정책 라벨 → `delete -f` → reset |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q088_FILE 없음`(실습 판정 전 중단) |
 | 2~5 사이 | Pod 삭제 금지(Terminating Pod도 apiCall 목록 길이에 들어감), 실패 대비 reset이 Namespace째 삭제·`kca21-limits` 다시 적용 |
-| 실습·과제 차이 | 실습: 규칙마다 context 1~2개, env 라벨, ConfigMap·Namespace·Secret·이미지 값과 비교, 개수는 메시지 표시만. 과제: context 3개 순서, team 라벨 목록·Pod 수 상한 동시 판정, `to_number`, `operations: [CREATE]` |
 | 기본 values 차이 | 이 클러스터는 imageRegistry 단계 때문에 `allowInsecure=true`, 과제 판정(configMap·apiCall·variable)에는 영향 없음 |
 
 ## 알려진 문제
@@ -149,13 +147,5 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | D188 | v1.19.2 `imagedata.go` `fetchImageData` |
 | D111·D129 | chart 3.9.2 `features.registryClient.allowInsecure` → `--allowInsecureRegistry` |
 | D190·D191·D192 | CLI 로컬 모드 한계 |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 슬라이드 장 매핑 | 덱 data-id S01~S55 대조, steps.json 16단계·README 슬라이드 열·가이드 고정 카드 8개(S05·S06·S07 2·S39·S53·덱 미사용 2)·문항 slide 8개(081~087 S45~S51, 088 S40) | 대기(한도) | - | 덱 `revised/KCA_21` 55장, notes.md 순서표 |
-| 가이드 pass 수 | 과제 판정 214(`KCA_Q088_FILE` 지정 시 음성 생략, 229 − 음성 15), 전 단계 판정 186(과제 SKIP) | 대기(한도) | - | `qa/KCA_21_L3_verify.log` 구획별 PASS(실습 186·과제 28·음성 15), verify.sh 265행 |
-| 요약노트 21 수치 | 결과표 36칸 = README 결과표, 오류 문구 = legacy.json | 대기(한도) | - | `notes/src/KCA_21.html` |
 
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

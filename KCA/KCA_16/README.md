@@ -96,10 +96,9 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-038.md` |
 | 시작 상태 | `./reset.sh`: Namespace `kca16`만, 정책 없음 |
 | 판정 | `KCA_Q038_FILE=my-q038.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-038.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca16-host-guard`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 6개(`!` 줄은 reject, 종료 코드 포함, 2번 명령이 webhook 반영 대기) + 추가 2개(hostPath만 있는 Pod 거부, `hostNetwork: false` Pod 생성) + 정책 라벨·Pod 저장 없음 → `delete -f` → 음성 2개(풀이 파일일 때만, reset 뒤 `=(hostNetwork)` → `hostNetwork` 사본: `g-plain` 거부, `=(volumes)` → `^(volumes)` 사본: `g-hostpath` 생성) → 답안 정책 다시 적용·Ready(끝 상태, 정리는 `./reset.sh`) |
+| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca16-host-guard`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 6개(`!` 줄은 reject, 종료 코드 포함, 2번 명령이 webhook 반영 대기) + 추가 2개(hostPath만 있는 Pod 거부, `hostNetwork: false` Pod 생성) + 정책 라벨·Pod 저장 없음 → `delete -f` → 답안 정책 다시 적용·Ready(끝 상태, 정리는 `./reset.sh`) |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q038_FILE 없음`(실습 판정 전 중단) |
-| 실습·과제 차이 | 실습: 동등 앵커는 `hostPID`, 부정 앵커는 라벨 `X(debug)`, 목록은 `containers`의 `^()`, 앵커마다 정책 하나. 과제: `hostNetwork` 동등 + `=(volumes)` 목록 요소 안 `X(hostPath)`, 두 앵커를 정책 하나에, ServiceAccount projected 볼륨 고려 |
 
 ## 알려진 문제
 
@@ -137,21 +136,3 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 출력 수집 | `../_tools/guide_walk.py KCA_16 legacy` → `out/KCA_16-legacy.json`, setup 출력 `out/KCA_16-setup-legacy.log` |
 | HTML 생성 | `../_tools/KCA_16_guide_build.py` (수집 출력 있으면 실제 출력, 없으면 「예상 출력」) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_16`) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 1~12단계 결과·거부 path | CLI v1.19.2 판정 = 결과표 | Pod 32건 CLI 재현 일치 | 일치 | D149, D150, `kyverno apply` |
-| 서버 dry-run 차이 | projected 볼륨·`hostPID` 생략은 실습 단계 판정 영향 없음 | 같음, default ServiceAccount `imagePullSecrets` 전제 필요 | 반영 | 알려진 문제 `imagePullSecrets` 행 |
-| 13단계 `+(hostPID)` | 정책 생성 거부 | `pkg/policy/validate` 허용 앵커 5종 → `unsupported anchor` | 일치 | D151, CLI, L3 webhook 출력 |
-| pstep 판정 | 전체 출력의 path·규칙 줄 수 | 거부 Pod와 path 연결 안 됨 | 반영 | Pod별 블록 안 정책 이름·규칙 줄 1개(message·path), 경로를 맞바꾼 모의 변형 FAIL 2 확인 |
-| `grep -q` + `pipefail` | `printf` 파이프 | SIGPIPE 오판 가능 | 반영 | here-string 입력 |
-| default ServiceAccount 대기 | 요청 제한 없음 | 제한 필요 | 반영 | `--request-timeout=5s`, 15회 |
-| 과제 명령 6개·음성 2개 | 문항 원문과 같음 | 6/6 일치, sed가 한 줄만 바꿈 | 일치 | `KCA-D5-038.md` 검증 명령 |
-| 과제 거부 블록 연결·답안 문서 수 | 단건 제출이라 출력 = 블록 하나 | 블록 연결·문서 수 미확인 | 부분 반영 | 단건 제출 유지, 최상위 `apiVersion`·`kind` 각 1줄·이름 검사, 문항 수정 금지 |
-| 실습 YAML과 풀이 | 다름 | 같거나 합쳐 풀이가 되는 사례 없음 | 일치 | 실습 `=(hostPID)`·`X(debug)`·`^(containers)`, 풀이 `=(hostNetwork)`·`=(volumes)` 안 `X(hostPath)` |
-| 효과 문장·안내 | 3·7단계, setup, 13단계 막힐 때 | 3단계 첫 실패 위치, 7단계 범위, 재사용 시 reset, 정책 webhook 원인 누락 | 반영 | steps.json·가이드 빌더 문구 수정 |
-| 거부 path 설명 | 키 정렬 | 앵커 키 먼저, 나머지 정렬 | 반영 | 알려진 문제 거부 path 행 |
-| 슬라이드 장 매핑 | 덱 data-id S01~S51 · 장별 제목·「실습 NN」·파일명·문항 ID 스크립트 대조 31장 일치 | 대기(한도) | - | 덱 `revised/KCA_16` 51장 data-id, notes.md 순서표 |
-| 일괄 교차검증 · 과제 실행 순서 | 통과 | verify가 끝에 과제 정책을 지워 이어서 실행한 S37 `kubectl wait` 실패 | 일치(Codex) → 반영 | verify 끝에 답안 정책 재적용(`Q038r`), 덱 S36~S38 순서 정정은 덱 담당 |

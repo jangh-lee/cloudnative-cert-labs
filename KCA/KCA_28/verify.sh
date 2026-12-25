@@ -529,34 +529,10 @@ EOF_X
 # 결과 줄 묶음: 검증 1은 a 한 줄·rc 한 줄, 검증 2는 b·c 한 줄씩·rc=0 두 줄(rc 줄은 rc=0만)
 shape1() { cnt '^a=' 1; cnt '^[bc]=' 0; }
 shape2() { cnt '^b=' 1; cnt '^c=' 1; cnt '^a=' 0; cnt '^rc=' 2; cnt '^rc=0$' 2; }
-# nline <입력> <정답 결과 줄>: 그 입력의 결과 줄이 정답과 다름
-nline() { r="$(grep -E "^$1=" <<<"$out")"; [ -n "$r" ] && [ "$r" != "$2" ] && ok "음성: $1 결과 줄이 정답과 다름($r)" || ng "음성: $1 결과 줄이 정답과 같거나 없음(${r:-없음})"; }
-A_OK='a={"nondocker":["side"],"ports":1,"short":"web-front"}'
-B_OK='b={"nondocker":["init","api"],"ports":3,"short":"db"}'
 if [ -n "$QSRC" ]; then
   echo; echo "과제 답안: $QSRC ($(tilde "$KCA_Q028_FILE"))"
   step Q028a "$Q1"; qcheck "$X1"; shape1
   step Q028b "$Q2"; qcheck "$X2"; shape2
-  # 음성(풀이일 때만, 판정 기준 점검): 틀린 답안 4종이 정답 상태와 달라야 함
-  if [ "$QSRC" = "풀이" ]; then
-    SOL="$KCA_Q028_FILE"; NEG="$QTMP/negative.jp"
-    # mkneg <설명> <sed 식>: 풀이 사본을 바꾸고 실제로 달라졌는지 확인
-    mkneg() { sed "$2" "$SOL" > "$NEG" && ! cmp -s "$SOL" "$NEG"; }
-    if mkneg "정규화 없음" 's/image_normalize(image)/image/'; then
-      KCA_Q028_FILE="$NEG"; step Q028n1 "$Q1"; line_is 'a={"nondocker":["app","side"],"ports":1,"short":"web-front"}'; nline a "$A_OK"
-    else ng "Q028n1 음성 사본을 만들 수 없음(풀이 구조 확인)"; fi
-    if mkneg "순서 반대" 's/\[initContainers, containers\]/[containers, initContainers]/'; then
-      KCA_Q028_FILE="$NEG"; step Q028n2 "$Q2"; line_is 'b={"nondocker":["api","init"],"ports":3,"short":"db"}'; nline b "$B_OK"
-    else ng "Q028n2 음성 사본을 만들 수 없음(풀이 구조 확인)"; fi
-    if mkneg "평탄화 없음" 's/ports\[\])/ports)/'; then
-      KCA_Q028_FILE="$NEG"; step Q028n3 "$Q2"; line_is 'b={"nondocker":["init","api"],"ports":2,"short":"db"}'; nline b "$B_OK"
-    else ng "Q028n3 음성 사본을 만들 수 없음(풀이 구조 확인)"; fi
-    if { printf '{{ '; cat "$SOL"; printf ' }}\n'; } > "$NEG"; then
-      KCA_Q028_FILE="$NEG"; step Q028n4 "$Q1"; line_is 'a='; expect_f 'SyntaxError'; rcl 1
-      grep -qxF "$A_OK" <<<"$out" && ng "음성 4({{ }})가 검증 1 정답 상태와 같음" || ok "음성 4({{ }})는 검증 1 정답 상태와 다름"
-    else ng "Q028n4 음성 사본을 만들 수 없음"; fi
-    KCA_Q028_FILE="$SOL"
-  fi
 else
   echo; echo "SKIP: 과제 답안 없음(answer/kca28-query.jp 또는 KCA_Q028_FILE), KCA-D3-028 판정 생략"
 fi

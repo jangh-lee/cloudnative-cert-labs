@@ -34,7 +34,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 |---|---|
 | `./setup.sh` | 도구·버전 점검 → inotify 점검 → kind 생성 또는 재사용(소유 확인) → Kyverno v1.19.2 설치(helm 재시도 2회)·이미지 태그 확인 → 정책 webhook 대기 → cleanup webhook 대기(Secret CleanupPolicy 서버 dry-run 권한 거부 응답) → reset과 같은 처음 상태 |
 | `source ./env.sh` | 현재 셸 KUBECONFIG·실습용 kubectl(PATH 앞) 지정, 실습 폴더로 이동, 소유 확인 실패 시 환경 미변경 |
-| `./verify.sh` | reset 후 0~11단계 자동 실행·판정, reset 후 문항 KCA-D5-118 풀이(또는 `KCA_Q118_FILE`) 판정, 풀이 파일이면 음성 사본 2개 |
+| `./verify.sh` | reset 후 0~11단계 자동 실행·판정, reset 후 문항 KCA-D5-118 풀이(또는 `KCA_Q118_FILE`) 판정 |
 | `./reset.sh` | Kyverno 준비 확인 → 두 Namespace 실습 라벨 확인 → 실습 외 리소스(이 회차 라벨이 아닌 객체, 기본 SA·root CA·이벤트·Kyverno 보고서·실습 Deployment 하위 객체 제외) 있으면 아무것도 지우지 않고 중단 → 라벨·이름(`kca24-batch-other`) ClusterCleanupPolicy → 라벨·이름(`kca24-batch`·과제 `kca24-idle`) CleanupPolicy → 라벨·이름 ClusterRole 2개 → Namespace 2개 삭제 → 처음 상태 다시 생성 |
 | `./teardown.sh` | 소유 표식 일치 클러스터, 전용 kubeconfig·로컬 id 파일만 삭제 |
 
@@ -112,13 +112,11 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-118.md` |
 | 시작 상태 | `./reset.sh`: Namespace 2개, Deployment 5개, 집계 ClusterRole `kca24:cleanup-deployments`, 정리 정책 없음 |
 | 판정 | `KCA_Q118_FILE=my-q118.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-118.solution.yaml` |
-| verify 순서 | 답안 파일 확인(reset 전: 최상위 `apiVersion: kyverno.io/v2`·`kind: CleanupPolicy` 각 1줄, `name: kca24-idle`·`namespace: kca24`) → 실습 0~11 → reset → 시작 Deployment 5개 확인 → 답안 apply(실패면 판정 생략) → 공통 채점: 문항 검증 명령 3개(정답 상태와 전체 일치) + 정책 라벨 + 적용된 spec 구조(`tmp` match·`exclude`·`keep`·`target.spec.replicas`, `request.object` 없음) → `delete -f` → 음성 2개(풀이 파일일 때만) → reset |
-| 음성 사본 | 같은 공통 채점을 돌려 FAIL이 1건 이상 나와야 통과(음성 판정은 neg-PASS·neg-FAIL로 따로 셈). exclude 블록 삭제 → `d-keep`도 삭제·구조 검사 실패, `target.spec.replicas` → `request.object.spec.replicas` → 실행 오류로 `d-zero` 남음(150초)·`last` 빈 값·구조 검사 실패 |
+| verify 순서 | 답안 파일 확인(reset 전: 최상위 `apiVersion: kyverno.io/v2`·`kind: CleanupPolicy` 각 1줄, `name: kca24-idle`·`namespace: kca24`) → 실습 0~11 → reset → 시작 Deployment 5개 확인 → 답안 apply(실패면 판정 생략) → 공통 채점: 문항 검증 명령 3개(정답 상태와 전체 일치) + 정책 라벨 + 적용된 spec 구조 → `delete -f` → reset |
 | pass 수 | L3 실측: 학습자 답안 135(실습 112 + 과제 23), 패키지 SKIP 112, 풀이 파일 143(음성 8 포함) |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q118_FILE 없음`(실습 판정 전 중단) |
-| 실습·과제 차이 | 실습: ConfigMap 대상, exclude `names`, `target.data.phase`, 권한은 실습 2단계에서 추가. 과제: Deployment 대상, exclude 라벨 `keep`, `target.spec.replicas` 숫자 비교, 권한은 처음 상태에 포함 |
-| 문항과 다른 점 | 없음. 문항 개정본(2번 `wait ... >/dev/null && echo "d-zero=deleted"`, 3번 `wait --for=jsonpath='{.status.lastExecutionTime}' --timeout=30s`)의 정답 상태 3개가 L3 실제 출력(풀이·학습자 답안)과 일치. 터미널에는 kyverno.io/v2 deprecated Warning 줄이 함께 보임(판정은 제외). request.object 답안은 실행 오류로 `lastExecutionTime`이 기록되지 않아 3번 명령이 30초 뒤 출력 없이 끝남 |
+| 문항과 다른 점 | 없음. 문항 개정본(2번 `wait ... >/dev/null && echo "d-zero=deleted"`, 3번 `wait --for=jsonpath='{.status.lastExecutionTime}' --timeout=30s`)의 정답 상태 3개가 L3 실제 출력(풀이·학습자 답안)과 일치. 터미널에는 kyverno.io/v2 deprecated Warning 줄이 함께 보임(판정은 제외) |
 
 ## 알려진 문제
 
@@ -151,7 +149,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 9 | Orphan 전파 | `ttl-orphan` ReplicaSet 주인 `<none>`으로 남음, `ttl-bg` ReplicaSet 삭제 | 같음 |
 | 10 | TTL 값 경고 | `Warning: cleanup.kyverno.io/ttl label value cannot be parsed as any recognizable format (parsing time "soon" as "2006-01-02": cannot parse "soon" as "2006")`가 created 줄 앞에 표시 | 같음 |
 | 11 | Secret TTL | `can-i watch secrets` `no`, 30초 뒤 `ttl-secret`·`ttl-bad` 남음 | 같음 |
-| 과제 | 정답 상태 3개(문항 개정본) | 풀이·학습자 답안 모두 `kca24 schedule=* * * * * kind=Deployment`, `d-zero=deleted` + 4줄, `last=<t>` 일치. 음성 noexclude(FAIL 3건)·reqobj(FAIL 4건)를 같은 채점으로 검출 | 같음 |
+| 과제 | 정답 상태 3개(문항 개정본) | 풀이·학습자 답안 모두 `kca24 schedule=* * * * * kind=Deployment`, `d-zero=deleted` + 4줄, `last=<t>` 일치 | 같음 |
 
 ## 근거
 
@@ -181,22 +179,5 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 출력 수집 | `../_tools/guide_walk.py KCA_24 legacy` → `out/KCA_24-legacy.json`, setup 출력 `out/KCA_24-setup-legacy.log` |
 | HTML 생성 | `../_tools/KCA_24_guide_build.py` (수집 출력의 명령이 steps.json과 같을 때만 실제 출력, 아니면 「예상 출력」) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_24`) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 0~11단계 예상 결과 | L3 실측 | 전부 일치, 10단계 Warning 표시 확인 | 일치 | `qa/KCA_24_L3_verify.log`, response.go |
-| README 3·8단계 표기 | lastExecutionTime 미기록, 120초 표기 없음 | 표기 오류 지적 | 불일치(Codex 오지적) | README 직접 확인 |
-| rc_deny·settle·dropw·rm | 통과 | 통과 | 일치 | verify.sh |
-| 시간 초과 판정 | echo가 wait 종료값 덮음 | 7·8단계·Q2 종료값 지적 | 반영 | 7·8단계 `timed out·error` reject + elapsed, Q2는 `d-zero=deleted` 줄·목록 전체 일치 |
-| gap 계산 | 하루 넘김 1회만 | 날짜 다르면 무조건 하루 가산 | 반영 | 날짜 포함 초(자정·월·윤년·역방향) |
-| 학습자 답안 채점 | 결과만 | 구조 미검증 | 반영 | 적용된 spec 구조 검사 5개 |
-| 음성 사본 | 별도 판정 | 일반 채점 FAIL 미확인 | 반영 | 같은 채점을 음성 모드로 실행, FAIL 3·5건 |
-| reset 범위 | 이름 삭제 | 이름만 같은 객체 삭제 위험 | 반영 | 클러스터 범위 이름은 실습 라벨 확인 후 중단, 삭제는 라벨·Namespace만 |
-| pass 수 | 142 | 로그 141 | 반영 | L3 실측 풀이 143·학습자 답안 135·패키지 112 |
-| Orphan·YAML≠풀이·과제 명령·setup 전제 | 통과 | 통과 | 일치 | lib.sh, 문항 개정본 |
-| 슬라이드 장(2026-12-08) | steps·README·가이드 장 번호, 문항 slide 8개, 결과 비교 S35·S36 | 모두 일치, 결과 비교 「문서와 다른 곳 4행」 표현 지적 | 반영 | 덱 data-id S01~S51, 표현 「문서·v1.19.2 소스 대조 4행」 |
-| manifest sha(2026-12-08) | 21개 일치 | 21개 일치 | 일치 | 재계산 |
 
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

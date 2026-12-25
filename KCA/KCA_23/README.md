@@ -32,7 +32,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 |---|---|
 | `./setup.sh` | 도구·버전 점검 → inotify 점검 → kind 생성 또는 재사용(소유 확인) → Kyverno v1.19.2 설치(helm 재시도 2회)·이미지 태그 확인 → 정책 webhook 대기 → reset과 같은 처음 상태 |
 | `source ./env.sh` | 현재 셸 KUBECONFIG·실습용 kubectl(PATH 앞) 지정, 실습 폴더로 이동, 소유 확인 실패 시 환경 미변경 |
-| `./verify.sh` | reset 후 0~13단계 자동 실행·판정, 문항 KCA-D5-009 풀이(또는 `KCA_Q009_FILE`) 판정, 풀이 파일이면 음성 사본 1개 |
+| `./verify.sh` | reset 후 0~13단계 자동 실행·판정, 문항 KCA-D5-009 풀이(또는 `KCA_Q009_FILE`) 판정 |
 | `./reset.sh` | Kyverno 준비 확인 → 실습 외 리소스 있으면 중단 → 라벨 정책·실습 정책 7개 이름·과제 정책 `kca23-deploy-only` 삭제 → Namespace 삭제(Deployment·Pod 포함) → Namespace 다시 생성 |
 | `./teardown.sh` | 소유 표식 일치 클러스터·전용 kubeconfig만 삭제 |
 
@@ -98,7 +98,6 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 시작 상태 | 13단계 뒤 그대로(과제 정책은 이름이 달라 다른 정책과 무관) |
 | 판정 | `KCA_Q009_FILE=my-deploy-only.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-009.solution.yaml` |
 | verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca23-deploy-only`) → reset → 0~13단계 → 답안 apply(실패면 판정 생략) → 문항 검증 명령 3개(`condition met` 전체 일치, 자동 규칙 출력 = `autogen-image-tag  ["apps/v1/Deployment"]` 한 줄·`autogen-cronjob` 없음, 설정 한 줄 전체 일치) |
-| 음성 사본 | 주석 `Deployment` → `Deployment,CronJob` → `autogen-cronjob-image-tag` 줄 생김 → 정답 상태와 다름 확인 → 풀이 다시 apply |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q009_FILE 없음`(실습 판정 전 중단) |
 | 문항과 다른 점 | 없음(이번 정비에서 문항 수정 안 함), 검증 명령 3개 = 현재 문항 원문(문자 단위), 1번 `kubectl wait`는 2026-12-02 문항 정비에서 추가된 명령 → verify·가이드에 반영 |
@@ -146,20 +145,6 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 13 | deny key 원문 | `{{ request.object.spec.template.metadata.labels.team \|\| '' }}`·`{{ request.object.spec.jobTemplate.spec.template.metadata.labels.team \|\| '' }}` |
 | 13 | 다중 문서 dry-run | stdout `d-tpl created` 먼저, 오류 두 건 사이 빈 줄 1개, 메시지 따옴표 없음 `autogen-team-label: team label required`, 종료값 1 |
 | 과제 | 문항 정답 상태 | `condition met` → `autogen-image-tag  ["apps/v1/Deployment"]` 한 줄 → `Enforce kca23 !*:latest false kca23`, 문항과 같음 |
-| 과제 | 음성 사본·풀이 재적용 | `autogen-cronjob-image-tag` 생김 → 판정이 잡음, 풀이 재적용 rc 0 |
 | 전체 | 예상 출력과 차이 | 화면 표시만(rollout 첫 줄 유무·AGE·이벤트 시각·Pod 해시·오류 사이 빈 줄), 판정 차이 없음 |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 11단계 주석 값별 규칙·CronJob 패턴 경로 | CLI apply·D199·D200 | 일치 | 예 | D199 `computeRules`, D200 `generateCronJobRule` |
-| 12단계 selector 하나로 정책 전체 생략·latest Deployment 통과 | CLI apply `pass: 0`·D199 | 일치 | 예 | D199 `CanAutoGen` |
-| 13단계 deny key 변환·d-top·cj-top 거부·메시지 형식 | CLI apply·D200·15강 실행 출력 형식 | 일치(실제 webhook 문구는 미재현) | 예 | D200 `podReplacementRules`·`cronJobReplacementRules`, L3 2026-12-02 실제 문구 일치 |
-| autogen 경고 조건 | 11·12단계·과제 | 일치, 조건 설명 보강 제안 | 예 | D137 `podControllerAutoGenExclusion`, README 알려진 문제 수정 |
-| verify 함정(dropw·파이프 없음·`${VAR:?}`·bash 3.2·과제 원문·음성) | 반영 | 과제 settle 실패 미기록·음성 조회 종료값 누락·rc_deny 주석 부정확 | 아니오 | 지적 3건 수정, 모의 125/0·음성 모의 2건 FAIL 검출 |
-| reset 범위 | 정책 7개·과제 정책·Namespace 재생성 | 일치 | 예 | `lib.sh` `lab_reset` |
-| README 사실 | - | 경고 조건 설명·exp 출처·문항 차이 표현 | 아니오 | 3곳 수정 |
-| 슬라이드 장 매핑 | 덱 data-id S01~S59 대조, steps.json 15단계·README 슬라이드 열·가이드 고정 카드 9개(S05·S06·S07×2·S39·S40·S41·S57·덱 미사용 2)·문항 slide 13개 | 대기(한도, 2026-12-02 실행 시 사용 한도 오류) | - | 덱 `revised/KCA_23` 59장, notes.md 순서표 |
 
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

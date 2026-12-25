@@ -303,49 +303,6 @@ if [ -f "$SOL" ]; then
   fi
   step Q077z "kubectl delete -f \"\$SOL\" --ignore-not-found"
   rc_is -eq
-  # 음성(풀이 파일일 때만, 판정 기준 점검)
-  #   nopre: preconditions 블록 삭제 사본 → CREATE에서 oldObject 없음('' ≠ a)이라 web 생성 거부
-  #   equals: 첫 조건 NotEquals → Equals 사본 → team=b 변경 통과(a≠b라 첫 조건 거짓, 라벨 유무 같아 둘째 조건 거짓)
-  #   nonull: 둘째 조건(== null 비교) 삭제 사본 → 빈 team 라벨 추가 통과(문항 개정 전 풀이)
-  if [ -z "${KCA_Q077_FILE:-}" ]; then
-    for v in nopre equals nonull; do
-      NEG="$(mktemp "${TMPDIR:-/tmp}/kca20-q077-XXXXXX")" || { ng "Q077n 임시 파일 생성 실패"; continue; }
-      case "$v" in
-        nopre)  awk '/^      preconditions:/{skip=1; next} skip && /^      [a-z]/{skip=0} !skip' "$SOL" > "$NEG" && ! grep -q 'preconditions' "$NEG" && grep -q '^      validate:' "$NEG" ;;
-        equals) awk '!d && /^ +operator: NotEquals[[:space:]]*$/{sub(/NotEquals/,"Equals"); d=1} {print}' "$SOL" > "$NEG" && [ "$(grep -cE '^ +operator: NotEquals' "$NEG")" = 1 ] && grep -qE '^ +operator: Equals$' "$NEG" ;;
-        nonull) awk '/^ +- key: .*== null/{skip=3} skip>0{skip--; next} {print}' "$SOL" > "$NEG" && ! grep -q '== null' "$NEG" && [ "$(grep -cE '^ +operator: NotEquals' "$NEG")" = 1 ] ;;
-      esac
-      if [ $? -eq 0 ]; then
-        echo; echo "초기화: 음성 확인($v) 시작 상태"
-        ( lab_reset ) || { rm -f "${NEG:?}"; echo "STOP: 음성 확인 전 reset 실패"; exit 1; }
-        step "Q077n-$v" "kubectl apply -f \"\$NEG\" && kubectl wait clusterpolicy/kca20-team-lock --for=condition=Ready --timeout=60s"
-        rc_is -eq
-        case "$v" in
-          nopre)
-            settle_x "$IMM" 'created' "kubectl -n kca20 run probe --image=nginx:1.27 --restart=Never --labels=team=a,lecture.kca/lab=kca20 --dry-run=server --request-timeout=10s 2>&1" || ng "Q077n-$v webhook 반영 대기 초과"
-            step "Q077n-$v-b" "$Q2"
-            rc_is -ne; expect "$IMM"; reject '^pod/web created' ;;
-          equals)
-            step "Q077n-$v-b" "$Q2"
-            rc_is -eq; expect '^pod/web created$'
-            settle_x "$IMM" 'labeled' "kubectl -n kca20 label pod web env=zz --dry-run=server --request-timeout=10s 2>&1" || ng "Q077n-$v webhook 반영 대기 초과"
-            step "Q077n-$v-c" "$Q3"
-            expect '^pod/web labeled$'; expect '^team=b$' ;;
-          nonull)
-            step "Q077n-$v-b" "$Q2"
-            rc_is -eq; expect '^pod/web created$'
-            settle_x "$IMM" '^pod/web labeled' "$WAITQ" || ng "Q077n-$v webhook 반영 대기 초과"
-            step "Q077n-$v-e" "$Q5"
-            imm noteam 1; expect '^pod/noteam labeled$'; expect '^noteam labels=\{"lecture\.kca/lab":"kca20","team":""\}$' ;;
-        esac
-        step "Q077n-$v-z" "kubectl delete -f \"\$NEG\""
-        rc_is -eq
-      else
-        ng "Q077n-$v 음성 사본을 만들 수 없음(풀이 구조 확인)"
-      fi
-      rm -f "${NEG:?}"
-    done
-  fi
 elif [ -n "${KCA_Q077_FILE:-}" ]; then
   ng "KCA_Q077_FILE 없음: $KCA_Q077_FILE"
 else

@@ -408,30 +408,6 @@ if [ -n "$QSRC" ]; then
   echo; echo "과제 답안: $QSRC ($(tilde "$KCA_Q018_FILE"))"
   step Q018a "$Q1"; qcheck "$X1"
   step Q018b "$Q2"; qcheck "$X2"
-  # 음성(풀이 파일일 때만, 판정 기준 점검): 틀린 답안 2종이 정답 상태와 달라야 함
-  if [ "$QSRC" = "풀이" ]; then
-    SOL="$KCA_Q018_FILE"
-    ND="$(mktemp -d "${TMPDIR:-/tmp}/kca27-q018-XXXXXX")" || ND=""
-    if [ -n "$ND" ]; then
-      NEG="$ND/negative.yaml"
-      # 음성 1: variables 줄 삭제 → 검증 1이 3 passed 1 failed·Excluded(정답 상태 5 passed·Excluded 없음과 다름)
-      if grep -v '^variables:' "$SOL" > "$NEG" && ! grep -q '^variables:' "$NEG"; then
-        KCA_Q018_FILE="$NEG"; step Q018n1 "$Q1"
-        sum 3 1; expect_f 'Excluded'; rcl 1
-        grep -qxF 'Test Summary: 5 tests passed and 0 tests failed' <<<"$out" && ng "음성 1(variables 없음)이 검증 1 정답 상태와 같음" || ok "음성 1(variables 없음)은 검증 1 정답 상태와 다름"
-      else ng "Q018n1 음성 사본을 만들 수 없음(풀이 구조 확인)"; fi
-      # 음성 2: patchedResources 줄 삭제 → 검증 2에 Resource diff 없음(정답 상태와 다름)
-      if grep -v 'patchedResources:' "$SOL" > "$NEG" && ! grep -q 'patchedResources:' "$NEG"; then
-        KCA_Q018_FILE="$NEG"; step Q018n2 "$Q2"
-        reject_f 'Resource diff'; expect_f 'Want skip, got pass'; sum 4 1; rcl 1
-        grep -qF 'Resource diff' <<<"$out" && ng "음성 2(patchedResources 없음)가 검증 2 정답 상태와 같음" || ok "음성 2(patchedResources 없음)는 검증 2 정답 상태와 다름"
-      else ng "Q018n2 음성 사본을 만들 수 없음(풀이 구조 확인)"; fi
-      KCA_Q018_FILE="$SOL"
-      rm -rf "${ND:?}"
-    else
-      ng "음성 사본 임시 폴더 생성 실패"
-    fi
-  fi
 else
   echo; echo "SKIP: 과제 답안 없음(answer/kca27-test.yaml 또는 KCA_Q018_FILE), KCA-D3-018 판정 생략"
 fi

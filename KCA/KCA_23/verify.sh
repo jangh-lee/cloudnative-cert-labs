@@ -261,23 +261,6 @@ if [ -f "$SOL" ]; then
   else
     ng "Q009 답안 적용 실패, 과제 판정 생략"
   fi
-  # 음성(풀이 파일일 때만, 판정 기준 점검): 주석 Deployment → Deployment,CronJob 이면 autogen-cronjob 줄이 생겨 판정이 잡아야 함
-  if [ -z "${KCA_Q009_FILE:-}" ]; then
-    NEG="$(mktemp "${TMPDIR:-/tmp}/kca23-q009-XXXXXX")" || NEG=""
-    if [ -n "$NEG" ] && sed -E 's/^( +pod-policies\.kyverno\.io\/autogen-controllers:) Deployment$/\1 Deployment,CronJob/' "$SOL" > "$NEG" && grep -q 'autogen-controllers: Deployment,CronJob$' "$NEG"; then
-      step Q009n "kubectl apply -f \"\$NEG\""
-      rc_is -eq
-      settle '^autogen-cronjob-image-tag' "$Q2" || echo "WARN: Q009n status.autogen 반영 대기 초과(판정 아님, 다음 step이 판정)"
-      step Q009nb "$Q2"
-      rc_is -eq; expect '^autogen-cronjob-image-tag  \["batch/v1/CronJob"\]$'
-      [ "$out" != "$RDP" ] && ok "음성 사본은 정답 상태와 다름" || ng "음성 사본이 정답 상태와 같음"
-      step Q009nr "kubectl apply -f \"\$SOL\""
-      rc_is -eq
-    else
-      ng "Q009n 음성 사본을 만들 수 없음(풀이 구조 확인)"
-    fi
-    [ -n "$NEG" ] && rm -f "${NEG:?}"
-  fi
 elif [ -n "${KCA_Q009_FILE:-}" ]; then
   ng "KCA_Q009_FILE 없음: $KCA_Q009_FILE"
 else

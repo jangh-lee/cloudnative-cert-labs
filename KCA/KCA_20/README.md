@@ -33,7 +33,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 |---|---|
 | `./setup.sh` | 도구·버전 점검 → inotify 점검 → kind 생성 또는 재사용(소유 확인) → Kyverno v1.19.2 설치·이미지 태그 확인 → 정책 webhook 대기(webhook 구성 등록 + 서버 dry-run) → Namespace `kca20`, 재사용 클러스터의 실습 정책은 유지(처음 상태는 `./reset.sh`) |
 | `source ./env.sh` | 현재 셸 KUBECONFIG·실습용 kubectl(PATH 앞) 지정, 실습 폴더로 이동, 소유 확인 실패 시 환경 미변경 |
-| `./verify.sh` | reset 후 0~12단계 자동 실행·판정, reset 후 문항 KCA-D5-077 풀이(또는 `KCA_Q077_FILE`) 판정, 풀이 파일이면 음성 사본 3개 |
+| `./verify.sh` | reset 후 0~12단계 자동 실행·판정, reset 후 문항 KCA-D5-077 풀이(또는 `KCA_Q077_FILE`) 판정 |
 | `./reset.sh` | 실습 외 리소스 있으면 중단 → 라벨 정책·과제 정책(`kca20-team-lock`) 삭제 → Namespace 삭제(Pod·RBAC 포함) → 빈 Namespace 다시 생성 |
 | `./teardown.sh` | 소유 표식 일치 클러스터·전용 kubeconfig만 삭제 |
 
@@ -98,11 +98,10 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-077.md` |
 | 시작 상태 | `./reset.sh`: Namespace `kca20`만, 정책 없음 |
 | 판정 | `KCA_Q077_FILE=my-q077.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-077.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: `kubectl apply --dry-run=client -o name` 결과가 `clusterpolicy.kyverno.io/kca20-team-lock` 한 줄) → reset → 답안 apply(실패면 판정 생략, 생성 객체 1개) → 문항 검증 명령 7개(`!` 줄은 reject), 1번 뒤 정책 구조 확인, 2번 뒤 webhook 반영 대기(`label team=zz --dry-run=server` 거부까지, 판정 아님), 3~6번 거부는 Pod 블록·`kca20-team-lock:`·`team-lock:` 메시지 줄 개수 → 정책 라벨 → `delete -f` → 음성 3개(풀이 파일일 때만: preconditions 삭제 사본은 `web` 생성 거부, 첫 NotEquals → Equals 사본은 `team=b` 통과, `== null` 조건 삭제 사본은 빈 값 `team=` 추가 통과) |
+| verify 순서 | 답안 구조 확인(reset 전: `kubectl apply --dry-run=client -o name` 결과가 `clusterpolicy.kyverno.io/kca20-team-lock` 한 줄) → reset → 답안 apply(실패면 판정 생략, 생성 객체 1개) → 문항 검증 명령 7개(`!` 줄은 reject), 1번 뒤 정책 구조 확인, 2번 뒤 webhook 반영 대기(`label team=zz --dry-run=server` 거부까지, 판정 아님), 3~6번 거부는 Pod 블록·`kca20-team-lock:`·`team-lock:` 메시지 줄 개수 → 정책 라벨 → `delete -f` |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | pass 수 | L3 재실행(r2): 풀이 272(음성 21 포함), `KCA_Q077_FILE` 정답 251(음성 생략), 학습자 패키지 200, 모두 fail 0. 이전 L3: 238·227·200 |
 | 지정 파일 없음 | `STOP: KCA_Q077_FILE 없음`(실습 판정 전 중단) |
-| 실습·과제 차이 | 실습: tier·owner pattern, `request.operation`은 pattern 검증 앞 조건, oldObject는 메시지로 값 확인만. 과제: deny로 `object`·`oldObject` team 비교, 거부 메시지에 username |
 
 ## 알려진 문제
 
@@ -170,24 +169,3 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 10·11 | 메시지 따옴표·요청자 | 따옴표 없음, `user=kubernetes-admin sa=`(빈 값), deployer get·create·patch로 label·apply dry-run 동작 |
 | 12 | 거부 문구 변수 표기 | `variable {{ request.userInfo.username }} is not allowed`(공백 포함) |
 | 과제 | 문항 명령 7개(r2) | 정답 상태 줄 모두 포함(삭제 줄은 접두 일치), 정책 구조 `pre={{ request.operation }} Equals UPDATE`, `noteam` 거부 블록 2개(`team=x`·`team=`), `emptyteam` 거부 블록 1개, 삭제 출력 `pod "web" deleted from kca20 namespace` 꼴 3줄 |
-| 과제 음성 | preconditions 삭제 사본·Equals 사본 | `web` 생성 거부, `team=b` 통과 |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 0~12단계 예상 결과 | CLI v1.19.2 `apply`·소스 | 대기(한도) | - | D145, D148, D174, CLI 결과 |
-| 8·9단계 기존 위반 허용 | `validateOldObject` 이전 객체 CREATE 재평가 | 대기(한도) | - | D148, D176 |
-| verify 판정·재시도 | `settle_pods`·`settle_x`, 9단계 이전 정책 제거 확인 | 대기(한도) | - | verify.sh |
-| 과제 명령 7개 | 문항 원문과 같음(문자 단위, 077 개정본) | 대기(한도) | - | `KCA-D5-077.md` |
-| 실습 YAML과 풀이 | 다름(실습 pattern·메시지 확인, 풀이 deny 비교) | 대기(한도) | - | 파일 비교 |
-| NDA 금지 문구 | 0 | 대기(한도) | - | publish_check |
-| 슬라이드 장 매핑 | 덱 data-id S01~S51 대조, steps.json 14단계·README 슬라이드 열·가이드 고정 카드 8개(S05·S06·S07·S36·S49·덱 미사용 2)·문항 slide 7개 | 세 파일 장 번호·문항 7개 일치 | 일치 | 덱 `revised/KCA_20` 51장, notes.md 순서표 |
-| 가이드 pass 수 | 과제 판정 251(`KCA_Q077_FILE` 지정 시 음성 생략), 전 단계 판정 200(판정 보강 뒤 모의 실행) | 이전 값 227·200 일치(L3 238 − 11) | 일치 | 모의 실행(L3 출력 재생, 바뀐 step만 예상 출력), L3 재실행(r2) 같은 값 |
-| 출처 D202~D204 | AddServiceAccount·GetBlockedMessages·schedulingGates | D202 「둘로 안 나뉘면」은 3조각 이상과 어긋남 | 반영 | D202 「2개 이상이면 첫 두 조각, 2개 미만이면 빈 문자열」, 알려진 문제 `sa=` 행 |
-| 실행 기록 | 2026-12-02 1차 사용 한도로 출력 없음, 마무리 1회(장 매핑·pass 수·노트 수치·출처) 판정 출력 있음 | - | - | 위 4행 외 항목은 1차 대기 그대로 |
-| 일괄 교차검증 · 반영 대기 | 0·7단계 한 번 조회, 9단계 이전 정책 차단 없음만 | 정책 삭제 후 webhook 잔존 시 실패 가능, 9단계 CREATE 성공 미확인 | 불일치 → 반영 | 0단계 `settle_pods ""`, 7단계 ops 서버 dry-run 생성 대기·`SchedulingGated` 대기, 9단계 UPDATE 거부 + 5개 생성 |
-| 일괄 교차검증 · 4·6단계 | 결과로 반영 확인 | 규칙 Skip과 미적용 구분 불가 | 부분 일치 | 4단계는 같은 이름 교체라 미등록 상태 없음, 3단계 거부(prod·notier)가 사라질 때까지 대기해 반영 확인. 6단계는 이 입력에서 any·AnyIn 결과가 같아 API spec 확인 + 결과 기록(한계 주석) |
-| 일괄 교차검증 · 구조 채점 | 동작 검사 6개 | 항상 참 조건을 any로 묶은 답안 오통과, 사전 grep이 문서 수·이름 보장 못 함 | 불일치 → 반영 | 정책 구조 step `Q077s`, client dry-run 객체 목록, 거부 블록 연결 |
-| 일괄 교차검증 · 빈 라벨 | `\|\| ''` 비교 | 키 없음과 `team=""` 같음 | 불일치 → 반영(문항 077 개정) | `== null` 둘째 조건, Q5 `team=`·Q6 `emptyteam` 판정, 음성 `nonull` |
-| 일괄 교차검증 · 임시 파일 | `${TMPDIR}` 직하 mktemp | 작업별 하위 폴더 아님 | 참고(수정 안 함) | 학습자 스크립트 임시 파일, 작업 규칙 대상 아님 |

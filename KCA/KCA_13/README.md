@@ -50,7 +50,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 5 | `13-cpol-team-to25.yaml` → webhook, `14-cpol-team-to5.yaml` → 정책 값·webhook, `15-cpol-to40.yaml`, `16-cpol-dup-timeout.yaml` | `Ignore 25`, 정책 `5`·webhook `Ignore 10`, `must be between 1 and 30 seconds`, `remove the deprecated field and use spec.webhookConfiguration.timeoutSeconds instead` | - | S24·S25·S26 |
 | 6 | `kca13-team` 삭제 → `17-cpol-scan-off.yaml` → `18-cpol-scan.yaml` → webhook → `t1` 서버 dry-run → `old-latest` 리포트 | `disabling both admission and background processing is not allowed`, ADMISSION `false`·BACKGROUND `true`, `svc-` 줄 없음, `pod/t1`, `kca13-scan need-team fail` | - | S29·S30 |
 | 7 | `19-cpol-ns-override.yaml` → `05-pod-prod-a.yaml`·`04-pod-dev-a.yaml` → `dev-a` 리포트(최대 120초) | `prod-a` 거부, `pod/dev-a created`, `kca13-ns-team need-team fail` | - | S33·S34 |
-| 과제 | `exams/items/KCA-D4-027.solution.yaml` (공개 zip 제외) | reset → 음성 3개 거부 → `fp=Ignore to=15 adm=true`·`adm=false` → `svc-ignore Ignore 15`(svc-fail 없음) → `p1` 거부·`d1`·`p2` 허용 → `old-latest` fail·UID 유지 | - | S36·S37 |
+| 과제 | `exams/items/KCA-D4-027.solution.yaml` (공개 zip 제외) | reset → `fp=Ignore to=15 adm=true`·`adm=false` → `svc-ignore Ignore 15`(svc-fail 없음) → `p1` 거부·`d1`·`p2` 허용 → `old-latest` fail·UID 유지 | - | S36·S37 |
 
 ## 파일
 
@@ -79,7 +79,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D4-027.md` |
 | 시작 상태 | `./reset.sh`: 정책 없음, Namespace 2개, `kca13-prod/old-latest`, kyverno 프로세스 실행 중 |
 | 판정 | `KCA_Q027_FILE=my-q027.yaml ./verify.sh`, 경로는 호출 위치 기준(없으면 실습 폴더 기준) 또는 절대 경로, 기본값 `../../exams/items/KCA-D4-027.solution.yaml` |
-| verify 순서 | reset·`old-latest` UID 기록 → 음성 3개(서버 dry-run: `kca13-require-owner`에 `spec.failurePolicy: Fail` 추가, `kca13-no-latest` `background: false`, `timeoutSeconds: 45`) → 답안 apply → 문항 검증 명령 6개 + 정책 라벨·`svc-fail` 부재·`kca13-dev/d2`(owner 없음) 생성·리포트 `fail`·`kca13-prod/p3`(owner 있음) 허용·UID 보존 → 답안 delete |
+| verify 순서 | reset·`old-latest` UID 기록 → 답안 apply → 문항 검증 명령 6개 + 정책 라벨·`svc-fail` 부재·`kca13-dev/d2`(owner 없음) 생성·리포트 `fail`·`kca13-prod/p3`(owner 있음) 허용·UID 보존 → 답안 delete |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | reset 전 `STOP: KCA_Q027_FILE 없음` |
 
@@ -124,23 +124,3 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 출력 수집 | `../_tools/guide_walk.py KCA_13 legacy` → `out/KCA_13-legacy.json`, setup 출력 `out/KCA_13-setup-legacy.log` |
 | HTML 생성 | `../_tools/KCA_13_guide_build.py` (수집 출력 있으면 실제 출력, 없으면 「예상 출력」) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_13`) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 0·1·3단계 webhook 줄 | 정책 0개 `protect-generation-labels` 1줄, 생략 → `svc-fail Fail 10`, Ignore → `svc-ignore`만 | 동일 | 일치 | D87 `controller.go` 1242~1264·1386~1470, D122 277~295행, verify 0c·6e 전체 줄 비교로 강화 |
-| 2·4단계 호출 실패 문구 | `no endpoints available` | ClusterIP 호출이라 고정 근거 없음 | 반영 | 프로세스 정지 방식 L3 실제 `context deadline exceeded` |
-| 2단계 복구 확인 | 규칙 지킨 Pod 허용 | 호출 복구 증명 불가 | 반영 | 위반 Pod가 `need-team`으로 거부될 때까지 대기 |
-| 2·4단계 중단 방법 | replicas 0 | 지적 없음 | L3로 교정 | replicas 0이면 webhook 구성이 지워져 Fail도 통과(L3 1차 FAIL 4건), selector 교체는 기존 연결 유지로 Fail도 통과(2차 FAIL 9건), 프로세스 SIGSTOP으로 변경 |
-| 5단계 timeout | 5 → 10, 25 → 25, 40·구 필드 거부 | 일치, 5 대기는 이전 10으로 바로 통과 | 반영 | 25 → 5 순서, 정책 값 `5` 조회 추가, D87 1767~1773행, D122 343~385행 |
-| 6·7단계 동작 | 거부·webhook 제외·리포트 fail | 일치, 리포트 시차 | 반영 | 결과 줄까지 60회 재시도, D137 235행, D138 218~263행, D140 121행 |
-| verify 판정 | settle 후 최종 판정 | `settle_not` 조회 오류 통과, `; $ADM`이 실패 가림, rc 누락 | 반영 | 단계 분리·rc 검사, 조회 실패는 미충족 |
-| EXIT trap | 종료 코드 보존 | 보존, 복구 실패 시 0 가능 | 반영 | 복구 실패면 비정상 종료 |
-| 답안 경로 | 판정 끝에 FAIL | reset 전 확인 권장 | 반영 | reset 전 STOP |
-| 음성 사본 awk | 문서 단위 변환 | 들여쓰기·따옴표 의존 | 부분 반영 | 이름 따옴표·timeout 따옴표·주석 허용, 변환 실패는 FAIL 메시지 |
-| reset 순서·bash 3.2 | 적합 | 적합, Namespace 삭제 시한 없음 | 반영 | `--timeout=180s` |
-| teardown `rm --` | 회차 공통 파일 유지 | `rm -f --` 권장 | 미반영 | 01~12 teardown과 동일 유지, 경로는 고정 파일명 |
-| 과제 채점 범위 | 문항 검증 6개 | dev를 매칭에서 빼도 통과 가능 | 반영(verify만) | `d2` 생성·리포트 fail, `p3` 허용 추가, 문항 미수정 |
-| 과제와 실습 유사도 | 라벨·값·이름 다름 | 19+13/14 조합과 구조 유사 | 미반영 | 규칙 `namespaces` 형식이 공식 기본 형식, 라벨(team↔owner)·timeout(25/5↔15)·Fail↔Ignore 다름 |
-| 슬라이드 장 매핑 | 덱 data-id S01~S49 · 장별 제목·「n단계」·문항 ID 스크립트 대조 일치 | 대기(한도) | - | 덱 `revised/KCA_13` 49장 data-id, notes.md 순서표 |

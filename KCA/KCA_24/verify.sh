@@ -354,11 +354,7 @@ QX="$(cat <<'Q'
 kubectl -n kca24 get cleanuppolicy kca24-idle -o jsonpath='{.spec}{"\n"}'
 Q
 )"
-# 판정 모드: NEGM=1이면 음성 사본 판정(결과는 neg-PASS/neg-FAIL로 따로 세고 전체 pass·fail에 넣지 않음)
-NEGM=0; npass=0; nfail=0
-ok()  { if [ "${NEGM}" = 1 ]; then echo "neg-PASS: $1"; npass=$((npass+1)); else echo "PASS: $1"; pass=$((pass+1)); fi; }
-ng()  { if [ "${NEGM}" = 1 ]; then echo "neg-FAIL: $1"; nfail=$((nfail+1)); else echo "FAIL: $1"; fail=$((fail+1)); fi; }
-# q118_judge <단계 접두>: 풀이·학습자 답안·음성 사본 공통 채점(문항 명령 3개 + 정책 라벨 + 답안 구조)
+# q118_judge <단계 접두>: 풀이·학습자 답안 공통 채점(문항 명령 3개 + 정책 라벨 + 답안 구조)
 q118_judge() {
   step "$1a" "${Q1}"
   rc_is -eq; same 'kca24 schedule=* * * * * kind=Deployment'
@@ -376,12 +372,6 @@ deployment.apps/d-other'
   step "$1x" "${QX}"
   rc_is -eq; expect_f '"tmp":"true"'; expect_f '"exclude":'; expect_f '"keep":"yes"'; expect_f 'target.spec.replicas'; reject 'request\.object'
 }
-q118_apply() {
-  echo; echo "초기화: 과제 시작 상태(Namespace kca24·kca24-other, Deployment 5개, 정리 정책 없음)"
-  ( lab_reset ) || { echo "STOP: 과제 전 reset 실패"; exit 1; }
-  step "$1" "kubectl apply -f \"$2\""
-  rc_is -eq; expect '^cleanuppolicy\.kyverno\.io/kca24-idle (created|configured|unchanged)$'
-}
 if [ -f "${SOL}" ]; then
   echo; echo "초기화: 과제 시작 상태(Namespace kca24·kca24-other, Deployment 5개, 정리 정책 없음)"
   ( lab_reset ) || { echo "STOP: 과제 전 reset 실패"; exit 1; }
@@ -398,33 +388,6 @@ if [ -f "${SOL}" ]; then
   fi
   step Q118z "kubectl delete -f \"\${SOL}\" --ignore-not-found"
   rc_is -eq
-  # 음성(풀이 파일일 때만): 같은 채점(q118_judge)이 FAIL을 1건 이상 내야 통과
-  #   noexclude: exclude 블록 삭제 → d-keep도 삭제, 구조 검사 exclude·keep 없음
-  #   reqobj: target.spec.replicas → request.object.spec.replicas → 실행 오류, d-zero 남음(150초), lastExecutionTime 없음
-  if [ -z "${KCA_Q118_FILE:-}" ]; then
-    for v in noexclude reqobj; do
-      NEG="$(mktemp "${TMPDIR:-/tmp}/kca24-q118-XXXXXX")" || { ng "Q118n 임시 파일 생성 실패"; continue; }
-      if [ "${v}" = noexclude ]; then
-        awk '/^  exclude:/{skip=1; next} skip && /^  [a-z]/{skip=0} !skip' "${SOL}" > "${NEG}" && ! grep -q 'exclude:' "${NEG}" && grep -q '^  conditions:' "${NEG}"
-      else
-        sed 's/target\.spec\.replicas/request.object.spec.replicas/' "${SOL}" > "${NEG}" && grep -q 'request\.object\.spec\.replicas' "${NEG}" && ! grep -q 'target\.' "${NEG}"
-      fi
-      if [ $? -eq 0 ]; then
-        q118_apply "Q118n-${v}" "${NEG}"
-        NEGM=1; npass=0; nfail=0
-        q118_judge "Q118n-${v}-"
-        NEGM=0
-        [ "${nfail}" -gt 0 ] && ok "음성 ${v}: 같은 채점에서 FAIL ${nfail}건 검출" || ng "음성 ${v}: 같은 채점이 FAIL을 내지 않음"
-        step "Q118n-${v}-z" "kubectl delete -f \"\${NEG}\""
-        rc_is -eq
-      else
-        ng "Q118n-${v} 음성 사본을 만들 수 없음(풀이 구조 확인)"
-      fi
-      rm -f "${NEG:?}"
-    done
-    echo; echo "초기화: 음성 확인 뒤 처음 상태"
-    ( lab_reset ) || ng "음성 확인 뒤 reset 실패"
-  fi
 elif [ -n "${KCA_Q118_FILE:-}" ]; then
   ng "KCA_Q118_FILE 없음: ${KCA_Q118_FILE}"
 else

@@ -27,12 +27,12 @@ files:
   - {path: 15-cpol-clone.yaml, sha256: 2b82603181bcc538069eee59905f42686c48b15d67410bc67e51f732aaabd757}
   - {path: 16-cpol-clone-sync.yaml, sha256: e98fd9e3f430daba775001208379cf51782d30e36472ab480b41fe9bf08ef775}
   - {path: 17-cpol-clone-secret.yaml, sha256: f1ffb56bf67405027b244a2cb14189bcd8a8469fe842f4c8612575da08b6e1d2}
-  - {path: README.md, sha256: ad4361dd446f6eee2db934eb3392646bee7c246f12b60b567b23221f7c29665b}
+  - {path: README.md, sha256: ee2c858a0ad167d49da4da199cac3ebed6e6ac1daf9aaa4ba865e68e74d51a2d}
   - {path: env.sh, sha256: cc626b4a9963be0d77f9fe5aaf392fc0406e621a5333c865d62a08a5d4eed35f}
   - {path: guide.html, sha256: 3f578ea8c9849b2aea8a24d424447d24e94ae7755a5bd545acf6c5aca1e4c6c1}
   - {path: lib.sh, sha256: 4ebf3fcc8d253ec251439487cf5fc5be77ad5072d6666d628a0580380f52d607}
   - {path: reset.sh, sha256: 8f17f2d4bca234bd15151bb0ad37d3513a2e62a1feccc21ef18125158bb4e78c}
   - {path: setup.sh, sha256: 3eecc861752b40cca0d378e74881a82852560e51436815e6790fa0794e7ef330}
   - {path: teardown.sh, sha256: f2fdc2145a282756fc1d61049c93a91458fef3fb4b8809aacf59766478460eb4}
-  - {path: verify.sh, sha256: f0fcf49c920ee88f825aeb594b13773c34a7b7110015ceec57d563adb52be068}
+  - {path: verify.sh, sha256: d61facbce1dde4c64e0cc9b4c81af319721fa32e68415717aaeb4ebe1a79ee71}
 sources: [D63, D84, D86, D113, D115, D129, D160, D161, D162]

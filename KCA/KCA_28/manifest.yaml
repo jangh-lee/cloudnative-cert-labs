@@ -10,12 +10,12 @@ files:
   - {path: 10-pod.yaml, sha256: 7db9e62201c5d4be85ef7670b2229b7b0a5996d2386a0e41a6449b3135401aa6}
   - {path: 11-request.yaml, sha256: 1c653927aba0d2dc81af94310e07ea515be1613cd1dd65c70d6b2a68a5dc6134}
   - {path: 20-names.jp, sha256: 46d9ce1baea8b8d72c3f751384a3dad3217a9cabfed9e9c8e8757823242ede52}
-  - {path: README.md, sha256: bcea24c3df8b9cd1623ff4795522fa00c032ee4263cfba8028d0fb4f01e390e5}
+  - {path: README.md, sha256: 391900365de2b90282fbd6f4023815ba0114f072a8368773057a7b70f4b272d4}
   - {path: env.sh, sha256: 6d6fd696c92e268bfe196afb8b676cd10d8b4c8a2107fb11ec8e8ec83a62cd5b}
   - {path: guide.html, sha256: e35557366c897e44d76f87c77983af85a9f6b2ead616ab0480588ac73d61a32a}
   - {path: lib.sh, sha256: f155bfcc183473af221b87257d9f6fe42139e5d0f1b80d8fcc4241a9b8a0d888}
   - {path: reset.sh, sha256: 5f26d9f7d58e30fa9988dae1445f0f98ee8f184bf4fe704d93ce0e662bbb5496}
   - {path: setup.sh, sha256: c5824d04feb958ab0cfcdf0e3aa28801ad80f5c4234e1970b7e5bcdaa0fec74f}
   - {path: teardown.sh, sha256: 4c27edd6ac6959a4d785e29480e006391ed7af71668d0ef385fdd4d351f30b48}
-  - {path: verify.sh, sha256: 88129d193c9067976ef3eec4714d10cb4bf9f33b06fce8a5bda6c2b933a21b56}
+  - {path: verify.sh, sha256: 21b96d2fd943bc7a5027c1ef35f9e84cad467ac63de41828760b4cd7f48a4952}
 sources: [D227, D239, D240, D241, D242, D243, D244, D193, D198, D229, D233]

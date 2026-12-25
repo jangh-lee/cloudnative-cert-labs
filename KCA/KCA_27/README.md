@@ -7,7 +7,7 @@
 | 커리큘럼 | KCA_Curriculum.pdf fff366a0 (2024-11-28), D3 Kyverno CLI · test |
 | 클러스터 | 없음(0~9단계·과제 전부 로컬 파일) |
 | 클러스터 판단 | `kyverno test` v1.19.2 플래그에 `--cluster` 없음(전역 `--kubeconfig`만), 리소스·apiCall 응답·userinfo·변수 모두 테스트 파일로 받음 → kind·kubectl·kubeconfig 불필요 |
-| 격리 | `~/.kube/config`·현재 context·helm 설정 미변경, 실습 중 만드는 파일은 실습 폴더 `out/`, 과제 검증·음성 사본은 `mktemp -d` 임시 폴더(끝나면 삭제) |
+| 격리 | `~/.kube/config`·현재 context·helm 설정 미변경, 실습 중 만드는 파일은 실습 폴더 `out/`, 과제 검증은 `mktemp -d` 임시 폴더(끝나면 삭제) |
 | 로컬 파일 | 0·8·9단계 `out/owner`·`out/ci`·`out/none`(reset·teardown이 `out/` 삭제), 과제 `answer/kca27-test.yaml`(삭제 안 함) |
 | 지원 | macOS(bash 3.2·zsh에서 `source`)·Linux, CLI arm64·x86_64 |
 | 검증 | L3 2026-12-02 fail 0(`qa/KCA_27_L3_*.log`, 가이드 출력 = guide_walk 수집본 `_tools/out/KCA_27-legacy.json`), L1 2026-12-02 (아래 「검증 기록」) |
@@ -36,7 +36,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 |---|---|
 | `source ./env.sh` | kyverno v1.19.2 확인 → 실습 폴더로 이동 → PATH 앞, 확인 실패 시 PATH·함수·현재 폴더·셸 변수 미변경(함수 지역 변수), KUBECONFIG 미변경 |
 | `./setup.sh` | OS·kyverno 버전 점검 → `out/` 정리, 클러스터 만들지 않음(선택) |
-| `./verify.sh` | `out/` 삭제 후 0~9단계 자동 실행·판정, 과제 KCA-D3-018 판정, 풀이 파일이면 음성 사본 2개 |
+| `./verify.sh` | `out/` 삭제 후 0~9단계 자동 실행·판정, 과제 KCA-D3-018 판정 |
 | `./reset.sh` | `out/` 삭제 |
 | `./teardown.sh` | `out/` 삭제(`~/.kca-lab/bin/kyverno`·`answer/` 유지) |
 
@@ -124,9 +124,6 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 구조 확인 | 초기화 전, `apiVersion: cli.kyverno.io/v1alpha1`·`kind: Test` 문서 1개 |
 | 판정 | 문항 검증 명령 2개(문항 원문 그대로), 정답 상태 줄: `rc=N`은 `rc=`로 시작하는 줄이 하나·값 일치, `Test Summary: ...`는 한 줄 전체, `!`는 없어야 함, 나머지는 포함 |
 | 0~9단계 판정 | 결과 행은 정책·규칙·리소스·RESULT·REASON(·MESSAGE 앞부분)이 맞는 줄이 정확히 1개, `Test Summary:` 줄 정확히 1개·값 일치, `rc=` 줄 정확히 1개 |
-| 음성 사본 | 전용 임시 폴더의 `negative.yaml`: ① `variables:` 줄 삭제 → 검증 1 `3 tests passed and 1 tests failed`·`Excluded` rc=1 ② `patchedResources:` 줄 삭제 → 검증 2 `Resource diff` 없음·`4 tests passed and 1 tests failed` rc=1, 둘 다 정답 상태와 다름 확인 |
-| 틀린 답안 확인 | 문항 작성 때 만든 오답 4종 FAIL(variables 누락 9·patchedResources 누락 2·legacy pass 4·noteam 누락 1), resources 이름만 PASS |
-| 실습 YAML과 풀이 | 라벨(owner vs team), mutate 대상(annotation `cost-center` vs label `tier`), preconditions(실습 없음 vs 풀이 `request.operation`), 정책·파일 이름 모두 다름 |
 | 문항과 다른 점 | 검증 명령·정답 상태는 문항 원문과 같음(문항 수정 안 함). 문항 판정은 출력 전체 줄 대조라 문구를 정책·규칙·리소스 행에 묶지 않음, 검증 명령은 `mktemp -d` 실패 시에도 다음 명령 진행(아래 「문항 개선 제안」) |
 | out/ 안 답안 | `STOP`(초기화가 `out/` 삭제) |
 
@@ -193,25 +190,5 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | L3 출력 | `../_tools/guide_walk.py KCA_27 legacy` → `out/KCA_27-legacy.json`(있으면 우선) |
 | HTML 생성 | `../_tools/KCA_27_guide_build.py` (L3 수집본 → CLI 수집본, 없으면 중단) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_27 WSTEP=3`) |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 클러스터 없는 설계 | `test`에 `--cluster` 없음 | 일치(`test.go` `cluster.NewFake()`, apiCallResponses 주입) | 예 | D234·D191 |
-| 0~9단계 출력·단계 표 | CLI v1.19.2 실행 | 30~39 재실행 일치 | 예 | `out/KCA_27-cli.json` |
-| deny 조건 거짓 → pass(2) | 실행·D148 | 일치 | 예 | D148 |
-| exclude → Pass·Excluded(4) | 실행·D235 | 일치, 요약 passed 포함 명시 제안 | 예 | 4단계 문장·README 반영 |
-| 1.19 문서 비교 문구 | 「표 예시 #·RESULT」「exclude skip 기대」 | 문서 예시에 ID·REASON·`v1/...`·Excluded도 있음 | 아니오 | 문서 결과 설명·섞인 예시 형식 기준으로 수정 |
-| 5단계 0/0 원인 | null 치환 로그 | 로그만으로 설명 부족, `not found in manifest` 행 생략 분기 | 아니오 | 「이 예제」로 한정, 소스 해석 병기 |
-| verify 판정 엄격성 | rc 숫자 줄·요약 줄 | 추가 rc 줄·중복 요약·행 중복 통과 | 아니오 | `rc=`·`Test Summary:` 줄 1개, 결과 행 정확히 1개, 8단계 행 대조 추가, 재실행 fail 0 |
-| 음성 사본 2종 | 정답 상태와 다름 | 일치, 음성 2 요약 확인 제안 | 예 | `sum 4 1` 추가 |
-| 답안 경로 | 우선순위 | out/ 안 답안이 초기화로 삭제됨 | 아니오 | out/ 안 답안 STOP |
-| env.sh 실패 시 | PATH 미변경 | 셸 변수 `_d` 덮어씀·`_kca_rc` 남음 | 아니오 | 함수 지역 변수, `cd` 성공 뒤 PATH 적용, bash·zsh 재확인 |
-| 과제 검증 명령 mktemp 실패 | - | 실패 후에도 진행 | - | 문항 원문 유지, 「문항 개선 제안」에 기록 |
-| verify `cd` 실패 | - | errexit 없음 | 아니오 | `cd "$LAB_DIR" \|\| STOP` |
-| 실습 YAML ≠ 풀이 | 겹침 없음 | 일치 | 예 | 라벨·mutate 대상·preconditions 다름 |
-| 과제 원문 대조 | 문자 단위 일치 | 일치 | 예 | KCA-D3-018 |
-| 슬라이드 장 매핑·과제 pass 수 (2026-12-02 2차) | 덱 data-id S01~S47 대조, steps 11·README 17행·가이드 카드·문항 `slide:` 8개, pass=95·84 = L3 로그 | 대기(한도, 「try again at Dec 3rd, 2026 12:40 AM」) | - | 덱 `revised/KCA_27` notes.md 순서표 |
 
 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.

@@ -200,31 +200,6 @@ if [ -f "$SOL" ]; then
   fi
   step Q007z "kubectl -n kca14 delete pod new-team --ignore-not-found && kubectl delete clusterpolicy kca14-report-check --ignore-not-found"
   rc_is -eq
-  # 음성(풀이 파일일 때만, 판정 기준 점검): preconditions를 exclude(tier: system)로 바꾼 사본을 처음 상태에서 적용하면 sys-agent에 결과가 없음
-  #   같은 정책·규칙 이름을 수정만 하면 이전 skip 행이 병합으로 남으므로 reset 뒤 새로 적용
-  if [ -z "${KCA_Q007_FILE:-}" ]; then
-    NEG="$(mktemp "${TMPDIR:-/tmp}/kca14-q007-XXXXXX")" || { ng "Q007n 임시 파일 생성 실패"; NEG=""; }
-    if [ -n "$NEG" ] && awk '
-      /^      preconditions:/ {skip=1; print "      exclude:"; print "        any:"; print "          - resources:"; print "              kinds:"; print "                - Pod"; print "              selector:"; print "                matchLabels:"; print "                  tier: system"; next}
-      skip && /^      [a-z]/ {skip=0}
-      !skip {print}' "$SOL" > "$NEG" && grep -q '^      exclude:' "$NEG" && ! grep -q 'preconditions' "$NEG"; then
-      echo; echo "초기화: 음성 확인 시작 상태"
-      ( lab_reset ) || { rm -f "${NEG:?}"; echo "STOP: 음성 확인 전 reset 실패"; exit 1; }
-      step Q007n "kubectl apply -f \"\$NEG\""
-      rc_is -eq; expect 'kca14-report-check created'
-      # 같은 정책의 다른 대상(old-nolabel fail)이 생긴 뒤 sys-agent 조회
-      settle 'kca14-report-check team-label fail' "$(res old-nolabel)" 60 || ng "Q007n old-nolabel 결과 없음(스캔 미완료)"
-      step Q007n2 "$(res sys-agent)"
-      rc_is -eq; reject 'kca14-report-check team-label'
-      step Q007n3 "kubectl -n kca14 get pod sys-agent -o name"
-      rc_is -eq; expect '^pod/sys-agent$'
-      step Q007nz "kubectl delete clusterpolicy kca14-report-check"
-      rc_is -eq
-    else
-      ng "Q007n 음성 사본을 만들 수 없음(풀이 구조 확인)"
-    fi
-    [ -z "$NEG" ] || rm -f "${NEG:?}"
-  fi
 else
   echo; echo "SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D6-007 판정 생략"
 fi

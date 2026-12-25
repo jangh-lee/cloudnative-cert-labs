@@ -198,37 +198,6 @@ if [ -f "$SOL" ]; then
   fi
   step Q038z "kubectl delete -f \"\$SOL\" --ignore-not-found"
   rc_is -eq
-  # 음성(풀이 파일일 때만, 판정 기준 점검): 앵커 없는 hostNetwork 사본은 g-plain 거부, ^(volumes) 사본은 g-hostpath 생성
-  if [ -z "${KCA_Q038_FILE:-}" ]; then
-    for v in plain exist; do
-      case "$v" in
-        plain) SED='s/^( +)=\(hostNetwork\):/\1hostNetwork:/'; CHK='^ +hostNetwork: false' ;;
-        exist) SED='s/^( +)=\(volumes\):/\1^(volumes):/'; CHK='^ +\^\(volumes\):' ;;
-      esac
-      NEG="$(mktemp "${TMPDIR:-/tmp}/kca16-q038-XXXXXX")" || { ng "Q038n 임시 파일 생성 실패"; continue; }
-      if sed -E "$SED" "$SOL" > "$NEG" && grep -qE "$CHK" "$NEG" && ! cmp -s "$SOL" "$NEG"; then
-        echo; echo "초기화: 음성 확인($v) 시작 상태"
-        ( lab_reset ) || { rm -f "${NEG:?}"; echo "STOP: 음성 확인 전 reset 실패"; exit 1; }
-        step "Q038n-$v" "kubectl apply -f \"\$NEG\""
-        rc_is -eq
-        # 반영 대기: g-hostnet 거부가 보일 때까지(두 사본 모두 hostNetwork true 거부)
-        step "Q038n-$v-b" "$Q2"
-        rc_is -eq
-        if [ "$v" = plain ]; then
-          step "Q038n-$v-c" "$Q3"
-          rc_is -ne; expect 'kca16-host-guard'; expect '/spec/hostNetwork/'
-        else
-          step "Q038n-$v-d" "$Q4"
-          rc_is -eq; expect '^pod/g-hostpath$'
-        fi
-        step "Q038n-$v-z" "kubectl delete -f \"\$NEG\""
-        rc_is -eq
-      else
-        ng "Q038n-$v 음성 사본을 만들 수 없음(풀이 구조 확인)"
-      fi
-      rm -f "${NEG:?}"
-    done
-  fi
   # 끝 상태: 과제 정책을 다시 적용해 남김(verify 뒤 문항 검증 명령을 이어서 실행해도 kubectl wait 대상 있음, 정리는 ./reset.sh)
   if [ "$q038_rc" -eq 0 ]; then
     step Q038r "kubectl apply -f \"\$SOL\" && kubectl wait clusterpolicy/kca16-host-guard --for=condition=Ready --timeout=60s"

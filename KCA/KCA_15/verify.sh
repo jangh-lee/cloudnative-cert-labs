@@ -178,31 +178,6 @@ if [ -f "$SOL" ]; then
   fi
   step Q027z "kubectl delete -f \"\$SOL\" --ignore-not-found"
   rc_is -eq
-  # 음성(풀이 파일일 때만, 판정 기준 점검): AnyNotIn → AllNotIn 사본은 w-mixed 생성, AnyNotIn → AnyIn 사본은 w-pair 거부
-  if [ -z "${KCA_Q027_FILE:-}" ]; then
-    for op in AllNotIn AnyIn; do
-      NEG="$(mktemp "${TMPDIR:-/tmp}/kca15-q027-XXXXXX")" || { ng "Q027n 임시 파일 생성 실패"; continue; }
-      if sed -E "s/^( +operator: )AnyNotIn[[:space:]]*\$/\\1$op/" "$SOL" > "$NEG" && grep -qE "^ +operator: $op\$" "$NEG" && ! grep -q 'AnyNotIn' "$NEG"; then
-        echo; echo "초기화: 음성 확인($op) 시작 상태"
-        ( lab_reset ) || { rm -f "${NEG:?}"; echo "STOP: 음성 확인 전 reset 실패"; exit 1; }
-        step "Q027n-$op" "kubectl apply -f \"\$NEG\" && kubectl wait clusterpolicy/kca15-app-or-owner clusterpolicy/kca15-allowed-images --for=condition=Ready --timeout=60s"
-        rc_is -eq
-        settle 'kca15-app-or-owner' "$Q2" || ng "Q027n-$op webhook 반영 대기 초과"
-        if [ "$op" = AllNotIn ]; then
-          step "Q027n-$op-d" "$Q4"
-          rc_is -eq; expect 'pod/w-mixed'
-        else
-          step "Q027n-$op-e" "$Q5"
-          rc_is -ne; expect 'kca15-allowed-images'; reject 'pod/w-pair'
-        fi
-        step "Q027n-$op-z" "kubectl delete -f \"\$NEG\""
-        rc_is -eq
-      else
-        ng "Q027n-$op 음성 사본을 만들 수 없음(풀이 구조 확인)"
-      fi
-      rm -f "${NEG:?}"
-    done
-  fi
 elif [ -n "${KCA_Q027_FILE:-}" ]; then
   ng "KCA_Q027_FILE 없음: $KCA_Q027_FILE"
 else

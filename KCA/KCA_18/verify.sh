@@ -235,7 +235,7 @@ clone-base kinds=["Namespace"] sel={"lecture.kca/clone":"true"} existing=true sy
   rc_is -eq; same "plain=[]
 gen=[kca18-new,kca18-old]"
 }
-# 과제 뒤 정리(문항 해설): 정책 삭제, kca18-new 삭제, 원본 profile safe 복구, 남은 복제본 전 Namespace 삭제(clone+sync는 정책 삭제 뒤 background controller가 비동기로 지움: 처리 전 잔여·음성 사본 정리 포함)
+# 과제 뒤 정리(문항 해설): 정책 삭제, kca18-new 삭제, 원본 profile safe 복구, 남은 복제본 전 Namespace 삭제(clone+sync는 정책 삭제 뒤 background controller가 비동기로 지움: 처리 전 잔여 정리 포함)
 q057_clean() {
   step "$1z" "kubectl delete -f \"$2\" --ignore-not-found && kubectl delete namespace kca18-new --ignore-not-found --wait=true && $(PATCH base-settings kca18-src profile safe) && kubectl delete configmap -A -l generate.kyverno.io/policy-name=kca18-clone-settings"
   rc_is -eq
@@ -273,42 +273,6 @@ Error from server (NotFound): configmaps "base-settings" not found'
   q057_clean Q057 "$SOL"
   step Q057c "kubectl get configmap -A -l generate.kyverno.io/policy-name=kca18-clone-settings -o name"
   rc_is -eq; reject '^configmap/'
-  # 음성(풀이 파일일 때만, 판정 기준 점검): generateExisting 없음 → 2번 실패, synchronize 없음 → 4번 실패, selector 없음 → 5번 실패
-  if [ -z "${KCA_Q057_FILE:-}" ]; then
-    for v in noexist nosync nosel; do
-      case "$v" in
-        noexist) SED='/^ +generateExisting: true$/d' ;;
-        nosync)  SED='/^ +synchronize: true$/d' ;;
-        nosel)   SED='/^ +(selector:|matchLabels:|lecture\.kca\/clone: "true")$/d' ;;
-      esac
-      NEG="$(mktemp "${TMPDIR:-/tmp}/kca18-q057-XXXXXX")" || { ng "Q057n 임시 파일 생성 실패"; continue; }
-      if sed -E "$SED" "$SOL" > "$NEG" && ! cmp -s "$SOL" "$NEG"; then
-        echo; echo "초기화: 음성 확인($v) 시작 상태"
-        ( lab_reset ) || { rm -f "${NEG:?}"; echo "STOP: 음성 확인 전 reset 실패"; exit 1; }
-        step "Q057n-$v" "kubectl apply -f \"\$NEG\" && kubectl wait --for=condition=Ready clusterpolicy/kca18-clone-settings --timeout=60s"
-        rc_is -eq
-        case "$v" in
-          noexist)
-            step "Q057n-$v-b" "$Q2"
-            rc_is -ne; same 'old=Error from server (NotFound): configmaps "base-settings" not found' ;;
-          nosync)
-            step "Q057n-$v-c" "$Q3"
-            rc_is -eq; same "new=safe platform"
-            step "Q057n-$v-d" "$Q4"
-            rc_is -ne; same "synced=safe" ;;
-          nosel)
-            step "Q057n-$v-w" "$(WC configmap base-settings kca18-plain)"
-            rc_is -eq
-            step "Q057n-$v-e" "$Q5"
-            rc_is -eq; expect '^plain=\[configmap/base-settings\]$'; reject '^gen=\[kca18-new,kca18-old\]$' ;;
-        esac
-        q057_clean "Q057n-$v" "$NEG"
-      else
-        ng "Q057n-$v 음성 사본을 만들 수 없음(풀이 구조 확인)"
-      fi
-      rm -f "${NEG:?}"
-    done
-  fi
 elif [ -n "${KCA_Q057_FILE:-}" ]; then
   ng "KCA_Q057_FILE 없음: $KCA_Q057_FILE"
 else

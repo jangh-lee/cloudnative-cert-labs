@@ -54,7 +54,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp cosign.XXXXXX)" && 
 |---|---|
 | `./setup.sh` | 도구·버전 점검(cosign v3 필수) → inotify 점검 → kind 생성 또는 재사용(소유 확인) → 레지스트리 삭제 후 새로 생성(소유·포트 확인)·kind 네트워크 연결·노드 hosts.toml → Kyverno v1.19.2(`allowInsecure`)·이미지 태그·플래그 확인 → 정책 webhook 대기 → 키 쌍 새로 생성 → 이미지 6개 build·push → app 서명 2개 → 공개키 Secret → reset(Namespace `kca19`) |
 | `source ./env.sh` | 현재 셸 KUBECONFIG·실습용 kubectl·cosign(PATH 앞) 지정, 실습 폴더로 이동, 소유 확인 실패 시 환경 미변경 |
-| `./verify.sh` | reset 후 0~9단계 자동 실행·판정, reset 후 문항 KCA-D5-068 풀이(또는 `KCA_Q068_FILE`) 판정, 풀이 파일일 때 오답 사본 6개 판정 |
+| `./verify.sh` | reset 후 0~9단계 자동 실행·판정, reset 후 문항 KCA-D5-068 풀이(또는 `KCA_Q068_FILE`) 판정 |
 | `./reset.sh` | 레지스트리·이미지·공개키 Secret 확인 → 실습 외 리소스 있으면 중단 → 라벨 정책·과제 정책(`kca19-verify-app`)·실습 정책 이름 삭제 → Namespace 삭제 → `kca19/web` 서명 tag 삭제(manifest DELETE) → 빈 Namespace 다시 생성 |
 | `./teardown.sh` | 소유 레지스트리 컨테이너(볼륨 포함)·호스트 `localhost:5019/kca19/*` 태그·소유 표식 일치 클러스터·키 폴더 `~/.kca-lab/kca19`·전용 kubeconfig 삭제 |
 
@@ -104,11 +104,9 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp cosign.XXXXXX)" && 
 | 문항 | `exams/items/KCA-D5-068.md` |
 | 시작 상태 | `./reset.sh`: Namespace `kca19`만, 정책 없음 |
 | 판정 | `KCA_Q068_FILE=my-q068.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-068.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca19-verify-app`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 6개(`!` 줄은 reject, 2번 앞에 서버 dry-run 거부가 과제 정책 블록으로 보일 때까지 대기, 3·4번은 Pod 블록·정책·규칙 줄에 이미지와 사유) + 이름·라벨이 다른 서버 dry-run Pod 거부 + 붙은 digest = 레지스트리 `app:signed` digest·정책 라벨 → `delete -f`·Pod 삭제 → 음성 6개(풀이 파일일 때만) |
-| 음성 | `…/kca19/*` 한 줄 → tools `no signatures found`, `…/kca19/app` 한 줄 → 풀이 정책 거부가 사라진 뒤 `app-unsigned created`, `app:*` → `app*` → app-extra 거부, rekor 줄 삭제 → signed `transparency log`, `mutateDigest: false` → signed `missing digest`, `Audit` → 정책 거부 |
+| verify 순서 | 답안 구조 확인(reset 전: 최상위 `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, `metadata.name` = `kca19-verify-app`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 6개(`!` 줄은 reject, 2번 앞에 서버 dry-run 거부가 과제 정책 블록으로 보일 때까지 대기, 3·4번은 Pod 블록·정책·규칙 줄에 이미지와 사유) + 이름·라벨이 다른 서버 dry-run Pod 거부 + 붙은 digest = 레지스트리 `app:signed` digest·정책 라벨 → `delete -f`·Pod 삭제 |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q068_FILE 없음`(실습 판정 전 중단) |
-| 실습·과제 차이 | 실습: 저장소 `kca19/web`, `web:*`·`web@*` 두 패턴, 정책 `kca19-verify-web`·규칙 `verify-web`, 단계마다 설정 하나씩. 과제: 저장소 `kca19/app`의 모든 tag·digest 참조(`kca19/tools`·`kca19/app-extra` 제외)를 `app:*`·`app@*` 패턴으로 직접 정하기, 정책 `kca19-verify-app`·규칙 `verify-app`, 라벨 |
 
 ## 알려진 문제
 
@@ -180,22 +178,3 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp cosign.XXXXXX)" && 
 | 키 | `~/.kca-lab/kca19` 권한 700, `cosign.key` 600, teardown 후 폴더 없음 | checks C8·teardown |
 | 가이드 복사 경로 | guide_walk가 가이드 명령 그대로 실행(`~/.kca-lab/kca19` 키 경로) | walk |
 | 재실행 r2 | 가이드 출력 변화는 setup마다 새로 만드는 web:v1 digest(2·5·6단계)뿐, 과제 `app-extra` `pod/app-extra created` 실측 | r2 walk |
-
-## Codex 교차검증
-
-| 항목 | Claude | Codex | 일치 | 최종 근거 |
-|---|---|---|---|---|
-| 0~9단계 예상 결과 | cosign v3.1.2·Kyverno CLI v1.19.2 실측, 거부 형식은 v1.19.2 소스 기준 | 대기(한도, 2026-12-03 19:15 KST 이후) | - | D164·D165·D166·D168, crane registry 재현 |
-| verifyImages 캐시 | `k8s://` 공개키는 캐시 꺼짐(재실행 오판 없음) | 대기(한도) | - | D166 `hasUnbindableKeyMaterial` |
-| web 서명 초기화 | manifest DELETE가 tag도 제거 | `Lookup` 후 `Untag` 확인 (2026-12-02 마무리) | 일치 | D201 distribution v2.8.3 `DeleteManifest` |
-| verify 판정·음성 5개 | 모의 실행 118/0, 오답 FAIL | 대기(한도) | - | verify 모의 실행 |
-| 실습 YAML과 풀이 | 다름(저장소·패턴·이름) | 대기(한도) | - | 실습 `web:*`·`web@*`, 풀이 `app:*`·`app@*`(문항 068 개정) |
-| 과제 명령 6개 | 문항 원문과 같음 | 대기(한도) | - | `KCA-D5-068.md` 검증 명령(6번 app-extra 추가) |
-| 비밀키·NDA 문구 | 저장소·zip 0 / 0 | 대기(한도) | - | publish_check, zip 내용 검사 |
-| 슬라이드 장 매핑 | 덱 data-id S01~S48 · 제목·「실습 NN」·문항 ID 스크립트 대조, 실습 단계 10·과제 1·준비 4·정리 1·문항 8 일치 | steps.json·빌더 fixed()·README·문항 `slide:` 모두 일치 | 일치 | 덱 `revised/KCA_19` 48장 data-id, notes.md 순서표 |
-| guide 자동 판정 수 | 학습자 답안 113(음성 제외)·SKIP 79 = 판정 보강 뒤 모의 실행, L3 재실행(r2) 같은 값 | 일치(2026-12-02 이전 값 118·76 = L3) | 일치 | 모의 실행(L3 출력 재생, 바뀐 step만 예상 출력) |
-| 일괄 교차검증 · settle | probe 결과 정규식 1개, 시간 초과 성공 | 미등록·미매치에도 created, 시간 초과 성공 처리 | 불일치 → 반영 | `settle_all` 시간 초과 FAIL, 5·7단계 image·주석 전체 비교, 4·6단계·과제 webhook·정책·규칙·사유 |
-| 일괄 교차검증 · 정규식 | `rekor\|tlog`·`created` 넓게 | 과대 수용·`.` 미이스케이프 | 불일치 → 반영 | 4단계 `signature not found in transparency log` 또는 `rekor.sigstore.dev`만, `^pod/<이름> created`, `clusterpolicy\.kyverno\.io` |
-| 일괄 교차검증 · 3b 주석 | cosign 종료 1 | 실측 10 | 불일치 → 반영 | `qa/KCA_19_L3_verify.log:76` |
-| 일괄 교차검증 · 가이드 재현성 | walk JSON 있으면 실측 표시 | 명령·개수·종료값 확인 필요 | 불일치 → 반영 | 빌더가 명령마다 명령·종료값·출력(exp 정규화 비교) 확인, 어긋난 명령만 「예상 출력」 |
-| 일괄 교차검증 · zip·manifest | 통과 | README·guide.html sha256 불일치 | 일치(Codex) → 반영 | manifest files sha256 갱신 후 재패키징 |

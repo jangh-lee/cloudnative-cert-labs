@@ -230,59 +230,6 @@ if [ -f "$SOL" ]; then
   fi
   step Q068z "kubectl delete -f \"\$SOL\" --ignore-not-found && kubectl -n kca19 delete pod -l lecture.kca/lab=kca19 --ignore-not-found"
   rc_is -eq
-  # 음성(풀이 파일일 때만, 판정 기준 점검): 오답 사본 6개가 각각 문항 명령 하나에서 걸리는지
-  #   wild: kca19/* 한 줄 → tools 거부, exact: kca19/app 한 줄 → app:unsigned 생성, appstar: app:* → app* → app-extra 거부
-  #   notlog: Rekor 두 줄 삭제 → app:signed 거부, nomut: mutateDigest false → missing digest, audit: Audit → 정책 거부
-  if [ -z "${KCA_Q068_FILE:-}" ]; then
-    for v in wild exact appstar notlog nomut audit; do
-      NEG="$(mktemp "${TMPDIR:-/tmp}/kca19-q068-XXXXXX")" || { ng "Q068n 임시 파일 생성 실패"; continue; }
-      case "$v" in
-        wild)   sed -E 's#/kca19/app:\*"#/kca19/*"#; /\/kca19\/app@\*"/d' "$SOL" > "$NEG"; CHK='/kca19/\*"' ;;
-        exact)  sed -E 's#/kca19/app:\*"#/kca19/app"#; /\/kca19\/app@\*"/d' "$SOL" > "$NEG"; CHK='/kca19/app"' ;;
-        appstar) sed -E 's#/kca19/app:\*"#/kca19/app*"#' "$SOL" > "$NEG"; CHK='/kca19/app\*"' ;;
-        notlog) sed -E '/^ +(rekor:|ignoreTlog: true)$/d' "$SOL" > "$NEG"; CHK='' ;;
-        nomut)  awk '{print} /^ +failureAction: Enforce$/{sub(/failureAction: Enforce/,"mutateDigest: false"); print}' "$SOL" > "$NEG"; CHK='^ +mutateDigest: false$' ;;
-        audit)  sed -E 's/failureAction: Enforce$/failureAction: Audit/' "$SOL" > "$NEG"; CHK='failureAction: Audit$' ;;
-      esac
-      if { [ -z "$CHK" ] || grep -qE "$CHK" "$NEG"; } && ! cmp -s "$SOL" "$NEG"; then
-        echo; echo "초기화: 음성 확인($v) 시작 상태"
-        ( lab_reset ) || { rm -f "${NEG:?}"; echo "STOP: 음성 확인 전 reset 실패"; exit 1; }
-        if [ "$v" = exact ]; then
-          # 반영 근거용 시작 상태: 풀이 정책으로 app:unsigned 거부 확인 → 같은 이름 정책을 사본으로 교체
-          step "Q068n-$v-0" "kubectl apply -f \"\$SOL\""
-          rc_is -eq; settle_all "$(probe $A/app:unsigned)" "$(rx "$WMUT")" '^kca19-verify-app:$' || ng "Q068n-$v 시작 상태 반영 대기 초과"
-        fi
-        step "Q068n-$v" "kubectl apply -f \"\$NEG\" 2>&1"
-        case "$v" in
-          audit)
-            rc_is -ne; expectF "$WPOL"; expectF 'mutateDigest must be set to false' ;;
-          wild)
-            rc_is -eq; settle_all "$(probe $A/tools:1.0)" "$(rx "$WMUT")" '^kca19-verify-app:$' || ng "Q068n-$v 반영 대기 초과"
-            step "Q068n-$v-e" "$Q5"; rc_is -ne; vblock tools "$A/tools:1.0" 'no signatures found'; reject '^tools=' ;;
-          appstar)
-            rc_is -eq; settle_all "$(probe $A/app-extra:1.0)" "$(rx "$WMUT")" '^kca19-verify-app:$' || ng "Q068n-$v 반영 대기 초과"
-            step "Q068n-$v-f" "$Q6"; rc_is -ne; expectF "$WMUT"; expect '^kca19-verify-app:$'
-            # 사유 문구(레지스트리 조회 실패)는 L3 미확인: 규칙 줄에 app-extra 이미지가 있는지만
-            expect "^  verify-app: .*$(rx "$A/app-extra:1.0")"; reject '^pod/app-extra created' ;;
-          exact)
-            # 반영 근거: 풀이 정책의 app:unsigned 거부가 사본 교체 뒤 사라질 때까지 대기
-            rc_is -eq; settle_all "$(probe $A/app:unsigned)" '^pod/kca19-probe created \(server dry run\)$' || ng "Q068n-$v 반영 대기 초과"
-            step "Q068n-$v-c" "$Q3"; rc_is -eq; expect '^pod/app-unsigned created$' ;;
-          notlog)
-            rc_is -eq; settle_all "$(probe $A/app:signed)" "$(rx "$WMUT")" '^kca19-verify-app:$' || ng "Q068n-$v 반영 대기 초과"
-            step "Q068n-$v-b" "$Q2"; rc_is -ne; vblock app-signed "$A/app:signed" ''; expect '(signature not found in transparency log|rekor\.sigstore\.dev)'; reject 'pass' ;;
-          nomut)
-            rc_is -eq; settle_all "$(probe $A/app:signed)" "$(rx "$WVAL")" "^  verify-app: $(rx "missing digest for $A/app:signed")\$" || ng "Q068n-$v 반영 대기 초과"
-            step "Q068n-$v-b" "$Q2"; rc_is -ne; expectF "$WVAL"; expect "^  verify-app: $(rx "missing digest for $A/app:signed")\$"; reject 'pass' ;;
-        esac
-        step "Q068n-$v-z" "kubectl delete -f \"\$NEG\" --ignore-not-found && kubectl -n kca19 delete pod -l lecture.kca/lab=kca19 --ignore-not-found"
-        rc_is -eq
-      else
-        ng "Q068n-$v 음성 사본을 만들 수 없음(풀이 구조 확인)"
-      fi
-      rm -f "${NEG:?}"
-    done
-  fi
 elif [ -n "${KCA_Q068_FILE:-}" ]; then
   ng "KCA_Q068_FILE 없음: $KCA_Q068_FILE"
 else

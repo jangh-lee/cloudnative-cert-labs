@@ -25,7 +25,7 @@ files:
   - {path: 32-polex-tool-autogen.yaml, sha256: 8c5225d8b1011c3d531defbf3e530d037e2642a418c73a237813489e53d5f335}
   - {path: 33-polex-purpose.yaml, sha256: c5589ef335d2ac49905250a964e57ba0a72ef39ffa94318b071f9c9f5f395949}
   - {path: 40-polex-psa.yaml, sha256: df79e982013254ce183ac3d313b45c3fe5df15597c35035ec946cebd27ce525b}
-  - {path: README.md, sha256: 4532be2dc56cdf9ab13e0e5d62f92199776697b46bc7f4d75b4b11a4b33028f0}
+  - {path: README.md, sha256: 6259f9f684e7ede765165cc551d893e38e03de63cf061e594d69da287e465da9}
   - {path: env.sh, sha256: a5d1416397ef6c008f3e3f45e9dbc54c41a9b0d435dafae8a37f5787f5169de8}
   - {path: guide.html, sha256: 9124f6631f8f78c5cb502923551a789c1303e1aec1a29ae28030b746d4a2aa59}
   - {path: lib.sh, sha256: 8453372cec9e1b38854c279f1881c8c47cb8f9b69564260d2f28543c50a5236c}

@@ -56,7 +56,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 8 | `jp parse 'to_title(…)'` / `query` 같은 식 / `parse -f 20-names.jp` / 괄호 빠진 식 | AST rc=0 / `unknown function: to_title` rc=1 / AST / `Expected tRbracket`·`^` rc=1 | 없음 | 비교 (parse ↔ query) | S28·S29 |
 | 9 | `name[0]` · `\| [0]` query / parse | `[]` · `"api"` / `ASTProjection` · `ASTPipe` | 없음 | 비교 (투영 안 ↔ 파이프 뒤) | S31 |
 | 과제 | `answer/kca28-query.jp` (풀이 `exams/items/KCA-D3-028.solution.yaml`, 공개 zip 제외) | 문항 정답 상태 `a=`·`b=`·`c=` 결과 줄, rc=1 없음 | 없음 | - | S33·S34 |
-| 자료 받기 | `KCA_28_lab.zip` | `cd KCA_28 && ls` 파일 목록 | 없음 | - | S06 |
+| 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_28 && ls` 파일 목록 | 없음 | - | S06 |
 | setup·env·reset | `./setup.sh` → `source ./env.sh` → `kyverno version` / `./reset.sh` | `준비 완료: 클러스터 없음`, `Version: 1.19.2` / `초기화 완료: 로컬 out/ 삭제` | 없음 | - | S07 |
 | 결과 비교 | 가이드 결과 표 | 단계별 결과·종료 코드 | 없음 | - | S32 |
 | 진단 | 「알려진 문제」·가이드 문제 해결 | - | 없음 | - | S35 |

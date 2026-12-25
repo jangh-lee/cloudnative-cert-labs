@@ -76,7 +76,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 10 | `kubectl … get namespace kyverno` → `kubectl … apply -f 01` → 10 `--cluster --kubeconfig … --context kind-kca26 -n kca26` | NotFound → Pod 3개 created → `pass: 2, fail: 1` rc=1(L3 일치) | kca26 | 파일 ↔ 클러스터 (0 ↔ 10) | S34 |
 | 과제 | `answer/kca26-cli.yaml` (풀이 `exams/items/KCA-D3-008.solution.yaml`, 공개 zip 제외) | 문항 정답 상태 4개 | 없음 | - | S36·S37 |
 | 준비 | 실습 전제(0~9단계·과제 클러스터 없음, 10단계만 kind) | - | - | - | S05 |
-| 자료 받기 | `KCA_26_lab.zip` | `cd KCA_26 && ls` 파일 목록 | 없음 | - | S06 |
+| 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_26 && ls` 파일 목록 | 없음 | - | S06 |
 | 자료 받기 대안 | `git clone` | 같은 파일 목록 | 없음 | - | 덱 미사용 |
 | CLI 연결 | `source ./env.sh` | `kyverno=1.19.2`, 클러스터 미연결 | 없음 | - | S09 |
 | 10 준비 | `./setup.sh` → `source ./env.sh` | `준비 완료: kca26 (Kyverno 미설치, …)`, `context=kind-kca26` | kca26 | - | S33 |

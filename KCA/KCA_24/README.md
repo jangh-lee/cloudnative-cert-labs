@@ -55,7 +55,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 10 | `22-cm-ttl-bad.yaml`(ttl soon) | 경고 `cleanup.kyverno.io/ttl label value cannot be parsed as any recognizable format`, 생성 | - | S33 |
 | 11 | `23-secret-ttl.yaml`(ttl 10s), `auth can-i watch secrets` | `no`, 30초 뒤 `ttl-bad`·`ttl-secret` 모두 남음 | - | S34 |
 | 과제 | `exams/items/KCA-D5-118.solution.yaml` (공개 zip 제외) | reset → Deployment 5개 → 정책 구조 1줄 → `d-zero`만 삭제 → `last=<t>` | - | S37·S38 |
-| 자료 받기 | `KCA_24_lab.zip` | `cd KCA_24 && ls` 파일 목록 | - | S06 |
+| 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_24 && ls` 파일 목록 | - | S06 |
 | 도구 확인 | Docker·kind·helm·`~/.kca-lab/bin/kubectl` v1.35.8 | 버전 4줄 | - | S05 (실습 전제 표, 출력 없음) |
 | setup·env·reset | `./setup.sh` → `source ./env.sh` / `./reset.sh` | `준비 완료: kca24 (Kyverno v1.19.2)` / `초기화 완료: kca24, …` | - | S07 |
 | 결과 비교 | 가이드 결과 표 | 대상 9행·문서·v1.19.2 소스 대조 4행 | - | S35 (CleanupPolicy·TTL 비교) · S36 (시뮬레이션, 3·4·6단계 실측) |

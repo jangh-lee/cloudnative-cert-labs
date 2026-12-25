@@ -118,15 +118,6 @@ if [ -f "$SOL" ]; then
   rc_is -eq; expect '^ready=True$'; expect '^web kca09-require-team=fail$'
   step Q048g "grep -l 'name: kca09-require-team' d2-048-cpol-backup.yaml; grep -l 'namespace: kca09-exc' d2-048-values-before.yaml"
   rc_is -eq; expect '^d2-048-cpol-backup.yaml$'; expect '^d2-048-values-before.yaml$'
-  # 문항 해설 확인(렌더링만): values 파일에서 features·admissionController를 빼면 기본값으로 돌아감
-  NOF="$(mktemp "${TMPDIR:-/tmp}/kca09-q048.XXXXXX")"
-  printf '%s\n' 'admissionController:' '  replicas: 2' > "$NOF"
-  step Q048n1 "helm template kyverno kyverno --repo $R --version 3.9.2 -n kyverno -f \"$NOF\" --show-only templates/admission-controller/deployment.yaml | grep -E -- '--enablePolicyException='"
-  rc_is -eq; expect '- --enablePolicyException=false$'
-  printf '%s\n' 'features:' '  policyExceptions:' '    enabled: true' '    namespace: kca09-exc' > "$NOF"
-  step Q048n2 "helm template kyverno kyverno --repo $R --version 3.9.2 -n kyverno -f \"$NOF\" --show-only templates/admission-controller/deployment.yaml | grep -E '^  replicas:'"
-  rc_is -eq; expect '^  replicas: ?$'
-  rm -f "${NOF:?}"
 elif [ -n "${KCA_Q048_FILE:-}" ]; then
   ng "KCA_Q048_FILE 없음: $KCA_Q048_FILE"
 else

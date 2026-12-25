@@ -11,7 +11,7 @@
 | kubectl | v1.35.x 실습용 `~/.kca-lab/bin/kubectl` (node v1.35.8, 지원 1.34~1.36), 순서 `KCA_KUBECTL` → `~/.kca-lab/bin/kubectl` → PATH, 시스템 kubectl 미변경 |
 | 공통 | 이후 회차도 같은 스크립트 5개 + `lib.sh`, 클러스터 이름만 `kca<NN>` |
 | 검증 | `qa/KCA_00_qa.md` |
-| 슬라이드 | 기준 덱 `revised/KCA_00` 36장: S07 (A1 자료 받기·A2 Docker), S10 (A2 kind·kubectl·helm), S13·S14·S16 (1~5·12단계), S11 (9단계 설명), S18·S26 (7·6단계), S34 (13~16단계 실행·verify, 순서 S25), S26·S34 (과제), S17·S20~S23 (데모, 가이드 단계 없음), 덱 미사용: A1b·8·10·11단계 |
+| 슬라이드 | 기준 덱 `revised/KCA_00` 36장: S07 (A1 자료 받기·A2 Docker), S10 (A2 kind·kubectl·helm), S13·S14·S16 (1~5·12단계), S11 (9단계 설명), S18·S26 (7·6단계), S34 (13~16단계 실행·verify, 순서 S25), S26·S34 (과제), S17·S20~S23 (데모, 가이드 단계 없음), 덱 미사용: 8·10·11단계 |
 
 ## kubectl v1.35
 

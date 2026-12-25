@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca25-gen
+  labels:
+    lecture.kca/lab: kca25
+spec:
+  background: false
+  rules:
+    - name: max-five
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - kca25
+      validate:
+        failureAction: Enforce
+        cel:
+          expressions:
+            - expression: "object.spec.replicas <= 5"
+              messageExpression: "'replicas ' + string(object.spec.replicas) + ' > 5'"

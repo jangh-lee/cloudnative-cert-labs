@@ -1,0 +1,31 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca22-each
+  labels:
+    lecture.kca/lab: kca22
+spec:
+  background: false
+  rules:
+    - name: no-latest
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca22
+              selector:
+                matchLabels:
+                  part: each
+      validate:
+        failureAction: Enforce
+        message: "{{ element.name }} uses latest"
+        foreach:
+          - list: request.object.spec.containers
+            deny:
+              conditions:
+                any:
+                  - key: "{{ ends_with(element.image, ':latest') }}"
+                    operator: Equals
+                    value: true

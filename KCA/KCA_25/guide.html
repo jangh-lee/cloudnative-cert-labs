@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 25 실습 · validate.cel</title>
+<script>try{var t=localStorage.getItem("kca25-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 25 실습 · validate.cel</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 A · 메시지</span><ol><li><a href="#step-5" data-page="step-5" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 시작 상태</a></li><li><a href="#step-6" data-page="step-6" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> message 없는 식</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> 식 message와 규칙 message</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> messageExpression이 먼저</a></li><li><a href="#step-9" data-page="step-9" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> 첫 실패 하나만</a></li></ol></li><li class="sec"><span>실습 B · 변수와 has()</span><ol><li><a href="#step-10" data-page="step-10" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> has() 없이 없는 키</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> has()로 키 확인</a></li><li><a href="#step-12" data-page="step-12" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> oldObject · request.operation</a></li><li><a href="#step-13" data-page="step-13" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> namespaceObject</a></li><li><a href="#step-14" data-page="step-14" data-k="legacy-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> variables를 뒤에서 참조</a></li><li><a href="#step-15" data-page="step-15" data-k="legacy-10"><span class="mk" aria-hidden="true"></span><span class="nn">10</span> variables 순서 고치기</a></li></ol></li><li class="sec"><span>실습 C · 사전 조건과 파라미터</span><ol><li><a href="#step-16" data-page="step-16" data-k="legacy-11"><span class="mk" aria-hidden="true"></span><span class="nn">11</span> celPreconditions + pattern</a></li><li><a href="#step-17" data-page="step-17" data-k="legacy-12"><span class="mk" aria-hidden="true"></span><span class="nn">12</span> celPreconditions + cel</a></li><li><a href="#step-18" data-page="step-18" data-k="legacy-13"><span class="mk" aria-hidden="true"></span><span class="nn">13</span> paramRef에 parameterNotFoundAction 없음</a></li><li><a href="#step-19" data-page="step-19" data-k="legacy-14"><span class="mk" aria-hidden="true"></span><span class="nn">14</span> 파라미터 없음 + Deny</a></li><li><a href="#step-20" data-page="step-20" data-k="legacy-15"><span class="mk" aria-hidden="true"></span><span class="nn">15</span> 파라미터 없음 + Allow</a></li></ol></li><li class="sec"><span>실습 D · VAP 생성</span><ol><li><a href="#step-21" data-page="step-21" data-k="legacy-16"><span class="mk" aria-hidden="true"></span><span class="nn">16</span> generate 없음 · Kyverno가 검사</a></li><li><a href="#step-22" data-page="step-22" data-k="legacy-17"><span class="mk" aria-hidden="true"></span><span class="nn">17</span> cel.generate: true</a></li><li><a href="#step-23" data-page="step-23" data-k="legacy-18"><span class="mk" aria-hidden="true"></span><span class="nn">18</span> 정책 삭제와 VAP</a></li><li><a href="#step-24" data-page="step-24" data-k="D-결과"><span class="mk" aria-hidden="true"></span><span class="nn">결과</span> 결과 비교</a></li><li><a href="#step-25" data-page="step-25" data-k="D-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D5-128</a></li><li><a href="#step-26" data-page="step-26" data-k="D-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-27" data-page="step-27" data-k="E-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code>(main 브랜치)</td></tr>
+<tr><td>목표</td><td>ClusterPolicy <code>validate.cel</code>의 메시지 우선순위, <code>object</code>·<code>oldObject</code>·<code>request</code>·<code>namespaceObject</code>, <code>has()</code>, variables 순서, celPreconditions, paramKind·paramRef, <code>cel.generate</code> VAP 생성을 서버 dry-run 결과로 확인</td></tr>
+<tr><td>범위</td><td>단계 0~18 + 과제, 클러스터 <code>kca25</code>, Namespace <code>kca25</code>·<code>kca25-other</code>, Deployment 제출은 모두 서버 dry-run(저장 안 함)</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정 · <b>v1.20 이상 설치 금지</b></td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+ · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 4분, 실습 약 15분</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart·pause 이미지 다운로드</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context·helm repo 설정 변경 없음</td></tr>
+<tr><td>검증</td><td>아래 명령·출력 그대로 실행 확인(kind kca25, Kyverno v1.19.2)</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소를 받으면 실습 폴더 KCA/KCA_25가 생긴다.</p><div class="grp"><div class="cn">저장소 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_25&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-deploy-base.yaml
+10-cpol-cap-nomsg.yaml
+11-cpol-cap-msg.yaml
+12-cpol-cap-msgexpr.yaml
+13-cpol-tier-nohas.yaml
+14-cpol-tier.yaml
+15-cpol-scale.yaml
+16-cpol-frozen.yaml
+17-cpol-vars-bad.yaml
+18-cpol-vars.yaml
+19-cpol-pre-pattern.yaml
+20-cpol-pre.yaml
+21-cm-limits.yaml
+22-cpol-param-noaction.yaml
+23-cpol-param-deny.yaml
+24-cpol-param-allow.yaml
+25-cpol-gen-off.yaml
+26-cpol-gen.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: 막히면 git --version과 LAB_REPO 값을 확인</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.XXXXXX: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인 (출력 예시)</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">setup.sh가 kind 클러스터 kca25, Kyverno v1.19.2(chart 3.9.2), Namespace kca25·kca25-other와 Deployment web·plain을 준비한다(v1.20 이상 설치 금지).</p><div class="grp"><div class="cn">클러스터·Kyverno·Namespace 준비</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca25
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+    --generateValidatingAdmissionPolicy=true
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace kca25 kca25-other
+준비 완료: kca25 (Kyverno v1.19.2)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca25.kubeconfig  context=kind-kca25  kubectl=v1.35.8  dir=.../KCA_25</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="legacy-0" data-title="시작 상태"><p class="crumb">실습 A · 메시지</p><header><h2 tabindex="-1"><span class="no">0</span> 시작 상태 <span class="bd bd-before">적용 전</span><span class="bdt">정책 없음</span></h2><span class="sl">슬라이드 S10</span></header><p class="eff">정책이 없으면 replicas 6 Deployment도 서버 dry-run을 통과한다(저장 안 함).</p><div class="grp"><div class="cn">시작 Deployment 2개 · team 라벨</div><div class="cmd"><pre><code>kubectl -n kca25 get deploy -o custom-columns=&#x27;NAME:.metadata.name,REPLICAS:.spec.replicas,TEAM:.metadata.labels.team&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">NAME    REPLICAS   TEAM
+plain   1          &lt;none&gt;
+web     1          a</pre></div><div class="grp"><div class="cn">ClusterPolicy 없음 · replicas 6 서버 dry-run</div><div class="cmd"><pre><code>kubectl get clusterpolicy
+kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=6 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">No resources found
+deployment.apps/big</pre></div><p class="stuck">막힐 때: web·plain이 없거나 정책이 남아 있으면 ./reset.sh 후 다시</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-1" data-title="message 없는 식"><p class="crumb">실습 A · 메시지</p><header><h2 tabindex="-1"><span class="no">1</span> message 없는 식 <span class="bd bd-after">적용 후</span><span class="bdt">식만</span></h2><span class="sl">슬라이드 S11·S12</span></header><p class="eff">식에 message가 없고 규칙 message도 없으면 거부 메시지는 failed expression: &lt;식&gt; 이다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>정책 없음 (0단계)<br><code>deployment.apps/big</code></td><td>식만 있는 정책<br><code>failed expression: object.spec.replicas &lt;= 4</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">식 하나(replicas 4 이하) 정책 적용</div><div class="cmd"><pre><code>kubectl apply -f 10-cpol-cap-nomsg.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca25-cap --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-cap created
+Warning: You are matching on replicas but not including the scale subresource in the policy.
+clusterpolicy.kyverno.io/kca25-cap condition met</pre></div><div class="gy"><details class="yp" open data-file="10-cpol-cap-nomsg.yaml" data-sha="996aa3157354b5a0f98d3034d63901392250911162e2dbb9d7c8e05d8e780c21"><summary>YAML 보기 · 10-cpol-cap-nomsg.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-cap</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> cap</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+<span class="hl hl-bad" data-n="← message 없음">            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 4&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">같은 replicas 6 제출</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=6 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/big was blocked due to the following policies 
+
+kca25-cap:
+  cap: &#x27;failed expression: object.spec.replicas &lt;= 4&#x27;</pre></div><p class="stuck">막힐 때: created로 나오면 정책 반영 전, 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-2" data-title="식 message와 규칙 message"><p class="crumb">실습 A · 메시지</p><header><h2 tabindex="-1"><span class="no">2</span> 식 message와 규칙 message <span class="bd bd-after">적용 후</span><span class="bdt">message</span></h2><span class="sl">슬라이드 S14</span></header><p class="eff">식의 message가 규칙의 validate.message보다 먼저 쓰인다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>message 없음 (1단계)<br><code>failed expression: object.spec.replicas &lt;= 4</code></td><td>식 message + validate.message<br><code>replicas는 4 이하</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">validate.message와 식 message를 함께 둔 정책</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-cap-msg.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-cap configured
+Warning: You are matching on replicas but not including the scale subresource in the policy.</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-cap-msg.yaml" data-sha="b454b8353e20762482548340fcf4e5979ce50e7c943ce7d3a8b931d15a99f4a8"><summary>YAML 보기 · 11-cpol-cap-msg.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-cap</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> cap</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+<span class="hl hl-key" data-n="← 규칙 message">        <span class="yk">message</span>:<span class="ys"> &quot;rule message: replicas 상한&quot;</span></span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 4&quot;</span>
+<span class="hl hl-good" data-n="← 식 message">              <span class="yk">message</span>:<span class="ys"> &quot;replicas는 4 이하&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">같은 replicas 6 제출</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=6 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/big was blocked due to the following policies 
+
+kca25-cap:
+  cap: replicas는 4 이하</pre></div><p class="stuck">막힐 때: 이전 문구가 나오면 반영 전, 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-3" data-title="messageExpression이 먼저"><p class="crumb">실습 A · 메시지</p><header><h2 tabindex="-1"><span class="no">3</span> messageExpression이 먼저 <span class="bd bd-after">적용 후</span><span class="bdt">messageExpression</span></h2><span class="sl">슬라이드 S15</span></header><p class="eff">messageExpression이 있으면 그 결과가 message보다 먼저 쓰이고 실제 값이 메시지에 들어간다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>message만 (2단계)<br><code>replicas는 4 이하</code></td><td>messageExpression 추가<br><code>replicas 6 &gt; 4</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">messageExpression 추가 · latest 식 추가</div><div class="cmd"><pre><code>kubectl apply -f 12-cpol-cap-msgexpr.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-cap configured
+Warning: You are matching on replicas but not including the scale subresource in the policy.</pre></div><div class="gy"><details class="yp" open data-file="12-cpol-cap-msgexpr.yaml" data-sha="5b74ca91dd9f92f601a675775db0ed48a2c65ad0c49eeb503988f56fd17f4c5e"><summary>YAML 보기 · 12-cpol-cap-msgexpr.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-cap</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> cap</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;rule message: replicas 상한&quot;</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 4&quot;</span>
+              <span class="yk">message</span>:<span class="ys"> &quot;replicas는 4 이하&quot;</span>
+<span class="hl hl-good" data-n="← 식 결과가 메시지">              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; 4&#x27;&quot;</span></span>
+<span class="hl hl-key" data-n="← 두 번째 식">            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.template.spec.containers.all(c, !c.image.endsWith(&#x27;:latest&#x27;))&quot;</span></span>
+              <span class="yk">message</span>:<span class="ys"> &quot;latest 태그 금지&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">같은 replicas 6 제출</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=6 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/big was blocked due to the following policies 
+
+kca25-cap:
+  cap: replicas 6 &gt; 4</pre></div><p class="stuck">막힐 때: replicas는 4 이하가 나오면 반영 전, 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-4" data-title="첫 실패 하나만"><p class="crumb">실습 A · 메시지</p><header><h2 tabindex="-1"><span class="no">4</span> 첫 실패 하나만 </h2><span class="sl">슬라이드 S16</span></header><p class="eff">식 두 개가 모두 실패해도 메시지는 순서상 첫 실패 식 하나만 나온다.</p><div class="grp"><div class="cn">replicas 6 + latest (두 식 모두 실패)</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment lat --image=nginx:latest --replicas=6 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/lat was blocked due to the following policies 
+
+kca25-cap:
+  cap: replicas 6 &gt; 4</pre></div><div class="grp"><div class="cn">replicas 2 + latest (두 번째 식만 실패)</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment lat --image=nginx:latest --replicas=2 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/lat was blocked due to the following policies 
+
+kca25-cap:
+  cap: latest 태그 금지</pre></div><div class="grp has-y"><div class="gl"><div class="cn">정리: 정책 삭제</div><div class="cmd"><pre><code>kubectl delete -f 12-cpol-cap-msgexpr.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca25-cap&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="12-cpol-cap-msgexpr.yaml" data-sha="5b74ca91dd9f92f601a675775db0ed48a2c65ad0c49eeb503988f56fd17f4c5e"><summary>YAML 보기 · 12-cpol-cap-msgexpr.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-cap</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> cap</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;rule message: replicas 상한&quot;</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 4&quot;</span>
+              <span class="yk">message</span>:<span class="ys"> &quot;replicas는 4 이하&quot;</span>
+<span class="hl hl-good" data-n="← 식 결과가 메시지">              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; 4&#x27;&quot;</span></span>
+<span class="hl hl-key" data-n="← 두 번째 식">            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.template.spec.containers.all(c, !c.image.endsWith(&#x27;:latest&#x27;))&quot;</span></span>
+              <span class="yk">message</span>:<span class="ys"> &quot;latest 태그 금지&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-5" data-title="has() 없이 없는 키"><p class="crumb">실습 B · 변수와 has()</p><header><h2 tabindex="-1"><span class="no">5</span> has() 없이 없는 키 <span class="bd bd-before">적용 전</span><span class="bdt">키 확인 없음</span></h2><span class="sl">슬라이드 S18</span></header><p class="eff">없는 라벨 키를 바로 읽으면 평가 오류가 나고, 그 오류가 거부로 처리된다.</p><div class="grp has-y"><div class="gl"><div class="cn">labels[&#x27;tier&#x27;]를 바로 읽는 정책</div><div class="cmd"><pre><code>kubectl apply -f 13-cpol-tier-nohas.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca25-tier --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-tier created
+clusterpolicy.kyverno.io/kca25-tier condition met</pre></div><div class="gy"><details class="yp" open data-file="13-cpol-tier-nohas.yaml" data-sha="e321832f8394c73c1affc72cf79f47693a871c08ede26ab83eae3e1daaf325e2"><summary>YAML 보기 · 13-cpol-tier-nohas.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-tier</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> tier</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+<span class="hl hl-bad" data-n="← 키가 없으면 평가 오류">            - <span class="yk">expression</span>:<span class="ys"> &quot;object.metadata.labels[&#x27;tier&#x27;] in [&#x27;web&#x27;, &#x27;batch&#x27;]&quot;</span></span>
+              <span class="yk">message</span>:<span class="ys"> &quot;tier는 web 또는 batch&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">tier 없는 plain replicas 변경 · tier=web 추가</div><div class="cmd"><pre><code>kubectl -n kca25 patch deployment plain --type=merge -p &#x27;{&quot;spec&quot;:{&quot;replicas&quot;:2}}&#x27; --dry-run=server -o name
+kubectl -n kca25 label deployment plain tier=web --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/plain was blocked due to the following policies 
+
+kca25-tier:
+  tier: &#x27;expression &#x27;&#x27;object.metadata.labels[&#x27;&#x27;tier&#x27;&#x27;] in [&#x27;&#x27;web&#x27;&#x27;, &#x27;&#x27;batch&#x27;&#x27;]&#x27;&#x27; resulted in error: no such key: tier&#x27;
+deployment.apps/plain</pre></div><p class="stuck">막힐 때: replicas 패치가 통과하면 정책 반영 전, 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="legacy-6" data-title="has()로 키 확인"><p class="crumb">실습 B · 변수와 has()</p><header><h2 tabindex="-1"><span class="no">6</span> has()로 키 확인 <span class="bd bd-after">적용 후</span><span class="bdt">has()</span></h2><span class="sl">슬라이드 S19</span></header><p class="eff">has()로 키가 있는지 먼저 보면 tier 없는 Deployment는 통과하고 허용 밖 값만 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>labels[&#x27;tier&#x27;] (5단계)<br><code>no such key: tier</code></td><td>!has(...tier) || ...<br><code>deployment.apps/plain</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">!has(object.metadata.labels.tier) || ...</div><div class="cmd"><pre><code>kubectl apply -f 14-cpol-tier.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-tier configured</pre></div><div class="gy"><details class="yp" open data-file="14-cpol-tier.yaml" data-sha="6f19944ea502ab5ce08c16046e25cfa366584ab604a8ae06afff40ca978f0a06"><summary>YAML 보기 · 14-cpol-tier.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-tier</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> tier</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+<span class="hl hl-good" data-n="← 키 확인 먼저">            - <span class="yk">expression</span>:<span class="ys"> &quot;!has(object.metadata.labels.tier) || object.metadata.labels.tier in [&#x27;web&#x27;, &#x27;batch&#x27;]&quot;</span></span>
+<span class="hl hl-key" data-n="← 실제 값">              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;tier &#x27; + object.metadata.labels.tier + &#x27; not allowed&#x27;&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">tier 없는 plain · tier=db</div><div class="cmd"><pre><code>kubectl -n kca25 patch deployment plain --type=merge -p &#x27;{&quot;spec&quot;:{&quot;replicas&quot;:2}}&#x27; --dry-run=server -o name
+kubectl -n kca25 label deployment plain tier=db --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/plain
+Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/plain was blocked due to the following policies 
+
+kca25-tier:
+  tier: tier db not allowed</pre></div><div class="grp has-y"><div class="gl"><div class="cn">정리: 정책 삭제</div><div class="cmd"><pre><code>kubectl delete -f 14-cpol-tier.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca25-tier&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="14-cpol-tier.yaml" data-sha="6f19944ea502ab5ce08c16046e25cfa366584ab604a8ae06afff40ca978f0a06"><summary>YAML 보기 · 14-cpol-tier.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-tier</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> tier</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+<span class="hl hl-good" data-n="← 키 확인 먼저">            - <span class="yk">expression</span>:<span class="ys"> &quot;!has(object.metadata.labels.tier) || object.metadata.labels.tier in [&#x27;web&#x27;, &#x27;batch&#x27;]&quot;</span></span>
+<span class="hl hl-key" data-n="← 실제 값">              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;tier &#x27; + object.metadata.labels.tier + &#x27; not allowed&#x27;&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: no such key가 계속 나오면 반영 전, 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="legacy-7" data-title="oldObject · request.operation"><p class="crumb">실습 B · 변수와 has()</p><header><h2 tabindex="-1"><span class="no">7</span> oldObject · request.operation </h2><span class="sl">슬라이드 S21</span></header><p class="eff">UPDATE에서만 oldObject(기존 객체)와 object(새 객체)를 비교하고, CREATE는 request.operation 검사로 건너뛴다.</p><div class="grp has-y"><div class="gl"><div class="cn">replicas 감소 금지 정책</div><div class="cmd"><pre><code>kubectl apply -f 15-cpol-scale.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca25-scale --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-scale created
+Warning: You are matching on replicas but not including the scale subresource in the policy.
+clusterpolicy.kyverno.io/kca25-scale condition met</pre></div><div class="gy"><details class="yp" open data-file="15-cpol-scale.yaml" data-sha="76b6a0e42e6be61be6fa880d7c4ca40829d92aaaed7a01557f9968179c0bad76"><summary>YAML 보기 · 15-cpol-scale.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-scale</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> no-scale-down</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+<span class="hl hl-key" data-n="← CREATE는 oldObject null">            - <span class="yk">expression</span>:<span class="ys"> &quot;request.operation != &#x27;UPDATE&#x27; || object.spec.replicas &gt;= oldObject.spec.replicas&quot;</span></span>
+<span class="hl hl-key" data-n="← 기존 값">              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;scale down &#x27; + string(oldObject.spec.replicas) + &#x27; -&gt; &#x27; + string(object.spec.replicas)&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">CREATE(oldObject null) · web 1→0 · web 1→3</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=1 --dry-run=server -o name
+kubectl -n kca25 patch deployment web --type=merge -p &#x27;{&quot;spec&quot;:{&quot;replicas&quot;:0}}&#x27; --dry-run=server -o name
+kubectl -n kca25 patch deployment web --type=merge -p &#x27;{&quot;spec&quot;:{&quot;replicas&quot;:3}}&#x27; --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">deployment.apps/big
+Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/web was blocked due to the following policies 
+
+kca25-scale:
+  no-scale-down: scale down 1 -&gt; 0
+deployment.apps/web</pre></div><div class="grp has-y"><div class="gl"><div class="cn">정리: 정책 삭제</div><div class="cmd"><pre><code>kubectl delete -f 15-cpol-scale.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca25-scale&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="15-cpol-scale.yaml" data-sha="76b6a0e42e6be61be6fa880d7c4ca40829d92aaaed7a01557f9968179c0bad76"><summary>YAML 보기 · 15-cpol-scale.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-scale</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> no-scale-down</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+<span class="hl hl-key" data-n="← CREATE는 oldObject null">            - <span class="yk">expression</span>:<span class="ys"> &quot;request.operation != &#x27;UPDATE&#x27; || object.spec.replicas &gt;= oldObject.spec.replicas&quot;</span></span>
+<span class="hl hl-key" data-n="← 기존 값">              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;scale down &#x27; + string(oldObject.spec.replicas) + &#x27; -&gt; &#x27; + string(object.spec.replicas)&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: web 0이 통과하면 반영 전, 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="legacy-8" data-title="namespaceObject"><p class="crumb">실습 B · 변수와 has()</p><header><h2 tabindex="-1"><span class="no">8</span> namespaceObject </h2><span class="sl">슬라이드 S22</span></header><p class="eff">namespaceObject는 요청 객체가 속한 Namespace라서 Namespace 라벨을 바꾸면 같은 제출 결과가 바뀐다.</p><div class="grp has-y"><div class="gl"><div class="cn">Namespace 라벨을 읽는 정책</div><div class="cmd"><pre><code>kubectl apply -f 16-cpol-frozen.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca25-frozen --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-frozen created
+clusterpolicy.kyverno.io/kca25-frozen condition met</pre></div><div class="gy"><details class="yp" open data-file="16-cpol-frozen.yaml" data-sha="6f9143038ba464971259fe34be227d88dca9eb35075efe02bfab27d36e9184de"><summary>YAML 보기 · 16-cpol-frozen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-frozen</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> frozen-ns</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+<span class="hl hl-key" data-n="← 두 Namespace">                - kca25-other</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+<span class="hl hl-good" data-n="← Namespace 라벨">            - <span class="yk">expression</span>:<span class="ys"> &quot;!has(namespaceObject.metadata.labels) || !(&#x27;frozen&#x27; in namespaceObject.metadata.labels)&quot;</span></span>
+<span class="hl hl-key" data-n="← Namespace 이름">              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;namespace &#x27; + namespaceObject.metadata.name + &#x27; is frozen&#x27;&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">frozen 라벨 전 · 후 같은 제출</div><div class="cmd"><pre><code>kubectl -n kca25-other create deployment big --image=registry.k8s.io/pause:3.10 --replicas=1 --dry-run=server -o name
+kubectl label namespace kca25-other frozen=true
+kubectl -n kca25-other create deployment big --image=registry.k8s.io/pause:3.10 --replicas=1 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">deployment.apps/big
+namespace/kca25-other labeled
+error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25-other/big was blocked due to the following policies 
+
+kca25-frozen:
+  frozen-ns: namespace kca25-other is frozen</pre></div><div class="grp has-y"><div class="gl"><div class="cn">정리: 라벨 제거 · 정책 삭제</div><div class="cmd"><pre><code>kubectl label namespace kca25-other frozen-
+kubectl delete -f 16-cpol-frozen.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">namespace/kca25-other unlabeled
+clusterpolicy.kyverno.io &quot;kca25-frozen&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="16-cpol-frozen.yaml" data-sha="6f9143038ba464971259fe34be227d88dca9eb35075efe02bfab27d36e9184de"><summary>YAML 보기 · 16-cpol-frozen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-frozen</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> frozen-ns</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+<span class="hl hl-key" data-n="← 두 Namespace">                - kca25-other</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">expressions</span>:
+<span class="hl hl-good" data-n="← Namespace 라벨">            - <span class="yk">expression</span>:<span class="ys"> &quot;!has(namespaceObject.metadata.labels) || !(&#x27;frozen&#x27; in namespaceObject.metadata.labels)&quot;</span></span>
+<span class="hl hl-key" data-n="← Namespace 이름">              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;namespace &#x27; + namespaceObject.metadata.name + &#x27; is frozen&#x27;&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 라벨 뒤에도 통과하면 몇 초 뒤 그 제출만 다시. 마지막에 frozen- 로 라벨을 꼭 지움</p><label class="chk"><input type="checkbox" data-k="legacy-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="legacy-9" data-title="variables를 뒤에서 참조"><p class="crumb">실습 B · 변수와 has()</p><header><h2 tabindex="-1"><span class="no">9</span> variables를 뒤에서 참조 <span class="bd bd-before">적용 전</span><span class="bdt">순서 틀림</span></h2><span class="sl">슬라이드 S24</span></header><p class="eff">변수는 앞에 선언한 변수만 참조할 수 있어, 뒤 변수를 읽는 limit은 컴파일 오류가 나고 replicas 1도 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">limit이 뒤에 선언한 base를 참조</div><div class="cmd"><pre><code>kubectl apply -f 17-cpol-vars-bad.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca25-vars --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-vars created
+Warning: You are matching on replicas but not including the scale subresource in the policy.
+clusterpolicy.kyverno.io/kca25-vars condition met</pre></div><div class="gy"><details class="yp" open data-file="17-cpol-vars-bad.yaml" data-sha="aae8862670417d2f0fa5f051b8ef5fc2c0ed4a86f4bd0db1f24f5da12e54d218"><summary>YAML 보기 · 17-cpol-vars-bad.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-vars</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> limit</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">variables</span>:
+            - <span class="yk">name</span>:<span class="ys"> limit</span>
+<span class="hl hl-bad" data-n="← 뒤에 선언한 base 참조">              <span class="yk">expression</span>:<span class="ys"> &quot;variables.base + 1&quot;</span></span>
+<span class="hl hl-bad" data-n="← 나중에 선언">            - <span class="yk">name</span>:<span class="ys"> base</span></span>
+              <span class="yk">expression</span>:<span class="ys"> &quot;2&quot;</span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= variables.limit&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; &#x27; + string(variables.limit)&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">replicas 1 제출</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=1 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/big was blocked due to the following policies 
+
+kca25-vars:
+  limit: |-
+    expression &#x27;object.spec.replicas &lt;= variables.limit&#x27; resulted in error: composited variable &quot;limit&quot; fails to compile: compilation failed: ERROR: &lt;input&gt;:1:10: undefined field &#x27;base&#x27;
+     | variables.base + 1
+     | .........^</pre></div><p class="stuck">막힐 때: created 뒤 통과하면 반영 전, 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-9"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="legacy-10" data-title="variables 순서 고치기"><p class="crumb">실습 B · 변수와 has()</p><header><h2 tabindex="-1"><span class="no">10</span> variables 순서 고치기 <span class="bd bd-after">적용 후</span><span class="bdt">순서 고침</span></h2><span class="sl">슬라이드 S25</span></header><p class="eff">base를 먼저 선언하면 limit = 3이 되고 식·messageExpression 모두 variables.limit을 읽는다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>limit → base (9단계)<br><code>composited variable &quot;limit&quot; fails to compile</code></td><td>base → limit<br><code>replicas 4 &gt; 3</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">base → limit 순서로 선언</div><div class="cmd"><pre><code>kubectl apply -f 18-cpol-vars.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-vars configured
+Warning: You are matching on replicas but not including the scale subresource in the policy.</pre></div><div class="gy"><details class="yp" open data-file="18-cpol-vars.yaml" data-sha="e71d924a8465a13b850d003e2b67166eb12816e87ff118bd0efc4806be6d668f"><summary>YAML 보기 · 18-cpol-vars.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-vars</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> limit</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">variables</span>:
+<span class="hl hl-good" data-n="← 먼저 선언">            - <span class="yk">name</span>:<span class="ys"> base</span></span>
+              <span class="yk">expression</span>:<span class="ys"> &quot;2&quot;</span>
+            - <span class="yk">name</span>:<span class="ys"> limit</span>
+<span class="hl hl-good" data-n="← 앞 변수 참조">              <span class="yk">expression</span>:<span class="ys"> &quot;variables.base + 1&quot;</span></span>
+          <span class="yk">expressions</span>:
+<span class="hl hl-key" data-n="← 식에서 읽기">            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= variables.limit&quot;</span></span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; &#x27; + string(variables.limit)&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">replicas 3 · 4</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=3 --dry-run=server -o name
+kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=4 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/big
+error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/big was blocked due to the following policies 
+
+kca25-vars:
+  limit: replicas 4 &gt; 3</pre></div><div class="grp has-y"><div class="gl"><div class="cn">정리: 정책 삭제</div><div class="cmd"><pre><code>kubectl delete -f 18-cpol-vars.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca25-vars&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="18-cpol-vars.yaml" data-sha="e71d924a8465a13b850d003e2b67166eb12816e87ff118bd0efc4806be6d668f"><summary>YAML 보기 · 18-cpol-vars.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-vars</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> limit</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">variables</span>:
+<span class="hl hl-good" data-n="← 먼저 선언">            - <span class="yk">name</span>:<span class="ys"> base</span></span>
+              <span class="yk">expression</span>:<span class="ys"> &quot;2&quot;</span>
+            - <span class="yk">name</span>:<span class="ys"> limit</span>
+<span class="hl hl-good" data-n="← 앞 변수 참조">              <span class="yk">expression</span>:<span class="ys"> &quot;variables.base + 1&quot;</span></span>
+          <span class="yk">expressions</span>:
+<span class="hl hl-key" data-n="← 식에서 읽기">            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= variables.limit&quot;</span></span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; &#x27; + string(variables.limit)&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: fails to compile이 계속 나오면 반영 전, 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-10"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="legacy-11" data-title="celPreconditions + pattern"><p class="crumb">실습 C · 사전 조건과 파라미터</p><header><h2 tabindex="-1"><span class="no">11</span> celPreconditions + pattern <span class="bd bd-before">적용 전</span><span class="bdt">pattern</span></h2><span class="sl">슬라이드 S27</span></header><p class="eff">celPreconditions는 validate.cel 규칙에서만 쓸 수 있어 pattern 규칙에 붙이면 정책 생성이 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">celPreconditions + validate.pattern</div><div class="cmd"><pre><code>kubectl apply -f 19-cpol-pre-pattern.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server: error when creating &quot;19-cpol-pre-pattern.yaml&quot;: admission webhook &quot;validate-policy.kyverno.svc&quot; denied the request: path: spec.rules[0].validate..: celPrecondition can only be used with validate.cel</pre></div><div class="gy"><details class="yp" open data-file="19-cpol-pre-pattern.yaml" data-sha="4852f3885327780c3ffc9e752c250cc5d84b2ce93062115d0e98157f1ff0df89"><summary>YAML 보기 · 19-cpol-pre-pattern.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-pre</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> team-only</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+<span class="hl hl-key" data-n="← CEL 사전 조건">      <span class="yk">celPreconditions</span>:</span>
+        - <span class="yk">name</span>:<span class="ys"> has-team</span>
+          <span class="yk">expression</span>:<span class="ys"> &quot;has(object.metadata.labels.team)&quot;</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;team Deployment replicas 2 이하&quot;</span>
+<span class="hl hl-bad" data-n="← cel이 아님">        <span class="yk">pattern</span>:</span>
+          <span class="yk">spec</span>:
+            <span class="yk">replicas</span>:<span class="ys"> &quot;&lt;=2&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">정책이 없는지 확인</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca25-pre</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server (NotFound): clusterpolicies.kyverno.io &quot;kca25-pre&quot; not found</pre></div><label class="chk"><input type="checkbox" data-k="legacy-11"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="legacy-12" data-title="celPreconditions + cel"><p class="crumb">실습 C · 사전 조건과 파라미터</p><header><h2 tabindex="-1"><span class="no">12</span> celPreconditions + cel <span class="bd bd-after">적용 후</span><span class="bdt">cel</span></h2><span class="sl">슬라이드 S28</span></header><p class="eff">celPreconditions가 false인 plain은 규칙을 건너뛰고(skip), team 라벨이 있는 web만 식으로 검사한다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>validate.pattern (11단계)<br><code>celPrecondition can only be used with validate.cel</code></td><td>validate.cel<br><code>team a replicas 3 &gt; 2</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">team 라벨이 있을 때만 검사</div><div class="cmd"><pre><code>kubectl apply -f 20-cpol-pre.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca25-pre --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-pre created
+Warning: You are matching on replicas but not including the scale subresource in the policy.
+clusterpolicy.kyverno.io/kca25-pre condition met</pre></div><div class="gy"><details class="yp" open data-file="20-cpol-pre.yaml" data-sha="d5930be60160b16ce9633b48e4785fadecf91d6ba956ce32f03e6738393b30e2"><summary>YAML 보기 · 20-cpol-pre.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-pre</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> team-only</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+<span class="hl hl-key" data-n="← CEL 사전 조건">      <span class="yk">celPreconditions</span>:</span>
+        - <span class="yk">name</span>:<span class="ys"> has-team</span>
+<span class="hl hl-key" data-n="← team 있을 때만">          <span class="yk">expression</span>:<span class="ys"> &quot;has(object.metadata.labels.team)&quot;</span></span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+<span class="hl hl-good" data-n="← validate.cel">        <span class="yk">cel</span>:</span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 2&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;team &#x27; + object.metadata.labels.team + &#x27; replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; 2&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">plain 1→3 · web 1→3</div><div class="cmd"><pre><code>kubectl -n kca25 patch deployment plain --type=merge -p &#x27;{&quot;spec&quot;:{&quot;replicas&quot;:3}}&#x27; --dry-run=server -o name
+kubectl -n kca25 patch deployment web --type=merge -p &#x27;{&quot;spec&quot;:{&quot;replicas&quot;:3}}&#x27; --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/plain
+Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/web was blocked due to the following policies 
+
+kca25-pre:
+  team-only: team a replicas 3 &gt; 2</pre></div><div class="grp has-y"><div class="gl"><div class="cn">정리: 정책 삭제</div><div class="cmd"><pre><code>kubectl delete -f 20-cpol-pre.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca25-pre&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="20-cpol-pre.yaml" data-sha="d5930be60160b16ce9633b48e4785fadecf91d6ba956ce32f03e6738393b30e2"><summary>YAML 보기 · 20-cpol-pre.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-pre</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> team-only</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+<span class="hl hl-key" data-n="← CEL 사전 조건">      <span class="yk">celPreconditions</span>:</span>
+        - <span class="yk">name</span>:<span class="ys"> has-team</span>
+<span class="hl hl-key" data-n="← team 있을 때만">          <span class="yk">expression</span>:<span class="ys"> &quot;has(object.metadata.labels.team)&quot;</span></span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+<span class="hl hl-good" data-n="← validate.cel">        <span class="yk">cel</span>:</span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 2&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;team &#x27; + object.metadata.labels.team + &#x27; replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; 2&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: web 3이 통과하면 반영 전, 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-12"> 이 단계 완료</label></section>
+<section class="page step" id="step-18" data-k="legacy-13" data-title="paramRef에 parameterNotFoundAction 없음"><p class="crumb">실습 C · 사전 조건과 파라미터</p><header><h2 tabindex="-1"><span class="no">13</span> paramRef에 parameterNotFoundAction 없음 </h2><span class="sl">슬라이드 S31</span></header><p class="eff">paramRef에는 parameterNotFoundAction이 꼭 있어야 하며, 없으면 정책 생성이 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">파라미터 ConfigMap(kca25, maxReplicas 2)</div><div class="cmd"><pre><code>kubectl apply -f 21-cm-limits.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">configmap/kca25-limits created</pre></div><div class="gy"><details class="yp" open data-file="21-cm-limits.yaml" data-sha="7612866609a93c8e513cb908ed6dc10625ffb8dc556dedadf865cacfa2ac3669"><summary>YAML 보기 · 21-cm-limits.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-limits</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca25</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="hl hl-key" data-n="← selector 대상">    <span class="yk">role</span>:<span class="ys"> limits</span></span>
+<span class="yk">data</span>:
+<span class="hl hl-key" data-n="← params.data">  <span class="yk">maxReplicas</span>:<span class="ys"> &quot;2&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">parameterNotFoundAction 없는 정책</div><div class="cmd"><pre><code>kubectl apply -f 22-cpol-param-noaction.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;22-cpol-param-noaction.yaml&quot;: admission webhook &quot;validate-policy.kyverno.svc&quot; denied the request: path: spec.rules[0].validate..: cel.paramRef.parameterNotFoundAction is required</pre></div><div class="gy"><details class="yp" open data-file="22-cpol-param-noaction.yaml" data-sha="121bf693bb8f2920060659e94dc6ec7e7c44ef69255512656c6381a3da2ce1eb"><summary>YAML 보기 · 22-cpol-param-noaction.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-param</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> max-from-param</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+                - kca25-other
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+<span class="hl hl-key" data-n="← 파라미터 종류">          <span class="yk">paramKind</span>:</span>
+            <span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+            <span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="hl hl-bad" data-n="← parameterNotFoundAction 없음">          <span class="yk">paramRef</span>:</span>
+            <span class="yk">selector</span>:
+              <span class="yk">matchLabels</span>:
+                <span class="yk">role</span>:<span class="ys"> limits</span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= int(params.data.maxReplicas)&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; &#x27; + params.data.maxReplicas + &#x27; (&#x27; + params.metadata.name + &#x27;)&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: ConfigMap이 unchanged면 이전 실습 잔여, 그대로 진행</p><label class="chk"><input type="checkbox" data-k="legacy-13"> 이 단계 완료</label></section>
+<section class="page step" id="step-19" data-k="legacy-14" data-title="파라미터 없음 + Deny"><p class="crumb">실습 C · 사전 조건과 파라미터</p><header><h2 tabindex="-1"><span class="no">14</span> 파라미터 없음 + Deny <span class="bd bd-before">적용 전</span><span class="bdt">Deny</span></h2><span class="sl">슬라이드 S30·S32</span></header><p class="eff">paramRef에 Namespace가 없으면 요청 Namespace에서 파라미터를 찾고, kca25-other처럼 없으면 Deny가 요청을 거부한다.</p><div class="grp has-y"><div class="gl"><div class="cn">selector role=limits · Deny</div><div class="cmd"><pre><code>kubectl apply -f 23-cpol-param-deny.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca25-param --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-param created
+Warning: You are matching on replicas but not including the scale subresource in the policy.
+clusterpolicy.kyverno.io/kca25-param condition met</pre></div><div class="gy"><details class="yp" open data-file="23-cpol-param-deny.yaml" data-sha="08be19b00fe3b17d4c169d2e16a08ef98c9dadb99ed3b5f741318688766f9bc1"><summary>YAML 보기 · 23-cpol-param-deny.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-param</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> max-from-param</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+                - kca25-other
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">paramKind</span>:
+            <span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+            <span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+          <span class="yk">paramRef</span>:
+            <span class="yk">selector</span>:
+              <span class="yk">matchLabels</span>:
+<span class="hl hl-key" data-n="← 요청 Namespace에서 선택">                <span class="yk">role</span>:<span class="ys"> limits</span></span>
+<span class="hl hl-bad" data-n="← 없으면 거부">            <span class="yk">parameterNotFoundAction</span>:<span class="ys"> Deny</span></span>
+          <span class="yk">expressions</span>:
+<span class="hl hl-key" data-n="← 파라미터 값">            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= int(params.data.maxReplicas)&quot;</span></span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; &#x27; + params.data.maxReplicas + &#x27; (&#x27; + params.metadata.name + &#x27;)&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">kca25: replicas 3 · 2</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=3 --dry-run=server -o name
+kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=2 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/big was blocked due to the following policies 
+
+kca25-param:
+  max-from-param: replicas 3 &gt; 2 (kca25-limits)
+deployment.apps/big</pre></div><div class="grp"><div class="cn">kca25-other: 파라미터 없음</div><div class="cmd"><pre><code>kubectl -n kca25-other create deployment big --image=registry.k8s.io/pause:3.10 --replicas=3 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25-other/big was blocked due to the following policies 
+
+kca25-param:
+  max-from-param: &#x27;error in parameterized resource: no params found&#x27;</pre></div><p class="stuck">막힐 때: kca25 replicas 3이 통과하면 반영 전, 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-14"> 이 단계 완료</label></section>
+<section class="page step" id="step-20" data-k="legacy-15" data-title="파라미터 없음 + Allow"><p class="crumb">실습 C · 사전 조건과 파라미터</p><header><h2 tabindex="-1"><span class="no">15</span> 파라미터 없음 + Allow <span class="bd bd-after">적용 후</span><span class="bdt">Allow</span></h2><span class="sl">슬라이드 S33</span></header><p class="eff">Allow면 파라미터가 없는 Namespace에서는 검사 없이 통과하고, 파라미터가 있는 kca25는 그대로 검사한다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>Deny (14단계)<br><code>no params found</code></td><td>Allow<br><code>deployment.apps/big</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">parameterNotFoundAction: Allow</div><div class="cmd"><pre><code>kubectl apply -f 24-cpol-param-allow.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-param configured
+Warning: You are matching on replicas but not including the scale subresource in the policy.</pre></div><div class="gy"><details class="yp" open data-file="24-cpol-param-allow.yaml" data-sha="b2bbcf7380a856311f24e3900ce285b1e04d1ac75d4ba2f19eab539e3a9d1413"><summary>YAML 보기 · 24-cpol-param-allow.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-param</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> max-from-param</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+                - kca25-other
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">paramKind</span>:
+            <span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+            <span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+          <span class="yk">paramRef</span>:
+            <span class="yk">selector</span>:
+              <span class="yk">matchLabels</span>:
+                <span class="yk">role</span>:<span class="ys"> limits</span>
+<span class="hl hl-good" data-n="← 없으면 통과">            <span class="yk">parameterNotFoundAction</span>:<span class="ys"> Allow</span></span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= int(params.data.maxReplicas)&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; &#x27; + params.data.maxReplicas + &#x27; (&#x27; + params.metadata.name + &#x27;)&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">kca25-other · kca25 replicas 3</div><div class="cmd"><pre><code>kubectl -n kca25-other create deployment big --image=registry.k8s.io/pause:3.10 --replicas=3 --dry-run=server -o name
+kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=3 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/big
+error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/big was blocked due to the following policies 
+
+kca25-param:
+  max-from-param: replicas 3 &gt; 2 (kca25-limits)</pre></div><div class="grp has-y"><div class="gl"><div class="cn">정리: 정책·ConfigMap 삭제</div><div class="cmd"><pre><code>kubectl delete -f 24-cpol-param-allow.yaml -f 21-cm-limits.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca25-param&quot; deleted
+configmap &quot;kca25-limits&quot; deleted from kca25 namespace</pre></div><div class="gy"><details class="yp" open data-file="24-cpol-param-allow.yaml" data-sha="b2bbcf7380a856311f24e3900ce285b1e04d1ac75d4ba2f19eab539e3a9d1413"><summary>YAML 보기 · 24-cpol-param-allow.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-param</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> max-from-param</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+                - kca25-other
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+          <span class="yk">paramKind</span>:
+            <span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+            <span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+          <span class="yk">paramRef</span>:
+            <span class="yk">selector</span>:
+              <span class="yk">matchLabels</span>:
+                <span class="yk">role</span>:<span class="ys"> limits</span>
+<span class="hl hl-good" data-n="← 없으면 통과">            <span class="yk">parameterNotFoundAction</span>:<span class="ys"> Allow</span></span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= int(params.data.maxReplicas)&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; &#x27; + params.data.maxReplicas + &#x27; (&#x27; + params.metadata.name + &#x27;)&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="21-cm-limits.yaml" data-sha="7612866609a93c8e513cb908ed6dc10625ffb8dc556dedadf865cacfa2ac3669"><summary>YAML 보기 · 21-cm-limits.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> ConfigMap</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca25-limits</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca25</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="hl hl-key" data-n="← selector 대상">    <span class="yk">role</span>:<span class="ys"> limits</span></span>
+<span class="yk">data</span>:
+<span class="hl hl-key" data-n="← params.data">  <span class="yk">maxReplicas</span>:<span class="ys"> &quot;2&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: kca25-other가 계속 거부되면 반영 전, 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-15"> 이 단계 완료</label></section>
+<section class="page step" id="step-21" data-k="legacy-16" data-title="generate 없음 · Kyverno가 검사"><p class="crumb">실습 D · VAP 생성</p><header><h2 tabindex="-1"><span class="no">16</span> generate 없음 · Kyverno가 검사 <span class="bd bd-before">적용 전</span><span class="bdt">generate 없음</span></h2><span class="sl">슬라이드 S35</span></header><p class="eff">생성 플래그가 켜져 있어도 cel.generate가 없으면 ValidatingAdmissionPolicy는 만들어지지 않고 Kyverno webhook이 거부한다.</p><div class="grp"><div class="cn">admission controller 생성 플래그(chart 기본값)</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy kyverno-admission-controller -o jsonpath=&#x27;{.spec.template.spec.containers[0].args}&#x27; | grep -o -- &#x27;--generateValidatingAdmissionPolicy=[a-z]*&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">--generateValidatingAdmissionPolicy=true</pre></div><div class="grp has-y"><div class="gl"><div class="cn">generate 없는 단일 규칙 정책</div><div class="cmd"><pre><code>kubectl apply -f 25-cpol-gen-off.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca25-gen --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-gen created
+Warning: You are matching on replicas but not including the scale subresource in the policy.
+clusterpolicy.kyverno.io/kca25-gen condition met</pre></div><div class="gy"><details class="yp" open data-file="25-cpol-gen-off.yaml" data-sha="d123e49605993c93b185c959cb785061f5add912b57e84d82e1b62b802eec591"><summary>YAML 보기 · 25-cpol-gen-off.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← VAP 이름 후보">  <span class="yk">name</span>:<span class="ys"> kca25-gen</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> max-five</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+<span class="hl hl-bad" data-n="← generate 없음">        <span class="yk">cel</span>:</span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 5&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; 5&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">생성 상태 · 생성된 VAP · replicas 6</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca25-gen -o jsonpath=&#x27;{.status.validatingadmissionpolicy}{&quot;\n&quot;}&#x27;
+kubectl get validatingadmissionpolicy,validatingadmissionpolicybinding -l app.kubernetes.io/managed-by=kyverno -o name
+kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=6 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">{&quot;generated&quot;:false,&quot;message&quot;:&quot;&quot;}
+error: failed to create deployment: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca25/big was blocked due to the following policies 
+
+kca25-gen:
+  max-five: replicas 6 &gt; 5</pre></div><p class="stuck">막힐 때: status message가 비어 있을 수 있음(상태 갱신 충돌, 정상). generated가 비어 있으면 몇 초 뒤 status 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-16"> 이 단계 완료</label></section>
+<section class="page step" id="step-22" data-k="legacy-17" data-title="cel.generate: true"><p class="crumb">실습 D · VAP 생성</p><header><h2 tabindex="-1"><span class="no">17</span> cel.generate: true <span class="bd bd-after">적용 후</span><span class="bdt">VAP 생성</span></h2><span class="sl">슬라이드 S36·S37</span></header><p class="eff">generate: true면 Kyverno가 cpol-&lt;정책명&gt; ValidatingAdmissionPolicy와 바인딩을 만들고, 같은 요청을 API 서버가 거부한다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>generate 없음 (16단계)<br><code>admission webhook &quot;validate.kyverno.svc-fail&quot; denied</code></td><td>cel.generate: true<br><code>ValidatingAdmissionPolicy &#x27;cpol-kca25-gen&#x27; ... denied request</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">generate: true 추가</div><div class="cmd"><pre><code>kubectl apply -f 26-cpol-gen.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-gen configured
+Warning: You are matching on replicas but not including the scale subresource in the policy.</pre></div><div class="gy"><details class="yp" open data-file="26-cpol-gen.yaml" data-sha="8537e8e89752eff803ec87f9d768f95e90320c599ed63d94305f3af9da723b38"><summary>YAML 보기 · 26-cpol-gen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← VAP 이름 cpol-kca25-gen">  <span class="yk">name</span>:<span class="ys"> kca25-gen</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> max-five</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+<span class="hl hl-good" data-n="← VAP 생성">          <span class="yk">generate</span>:<span class="ys"> true</span></span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 5&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; 5&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">생성 상태 · VAP 이름 · 바인딩</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca25-gen -o jsonpath=&#x27;{.status.validatingadmissionpolicy}{&quot;\n&quot;}&#x27;
+kubectl get validatingadmissionpolicy,validatingadmissionpolicybinding -l app.kubernetes.io/managed-by=kyverno -o name
+kubectl get validatingadmissionpolicybinding cpol-kca25-gen-binding -o jsonpath=&#x27;{.spec.policyName} {.spec.validationActions}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">{&quot;generated&quot;:true,&quot;message&quot;:&quot;&quot;}
+validatingadmissionpolicy.admissionregistration.k8s.io/cpol-kca25-gen
+validatingadmissionpolicybinding.admissionregistration.k8s.io/cpol-kca25-gen-binding
+cpol-kca25-gen [&quot;Deny&quot;]</pre></div><div class="grp"><div class="cn">같은 replicas 6</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=6 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">error: failed to create deployment: deployments.apps &quot;big&quot; is forbidden: ValidatingAdmissionPolicy &#x27;cpol-kca25-gen&#x27; with binding &#x27;cpol-kca25-gen-binding&#x27; denied request: replicas 6 &gt; 5</pre></div><p class="stuck">막힐 때: VAP 목록이 비어 있으면 몇 초 뒤 그 명령부터 다시. 거부 문구가 Kyverno webhook이면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-17"> 이 단계 완료</label></section>
+<section class="page step" id="step-23" data-k="legacy-18" data-title="정책 삭제와 VAP"><p class="crumb">실습 D · VAP 생성</p><header><h2 tabindex="-1"><span class="no">18</span> 정책 삭제와 VAP </h2><span class="sl">슬라이드 S39</span></header><p class="eff">생성된 VAP·바인딩은 ClusterPolicy를 주인(ownerReferences)으로 가져 정책을 지우면 함께 지워진다.</p><div class="grp has-y"><div class="gl"><div class="cn">ClusterPolicy 삭제</div><div class="cmd"><pre><code>kubectl delete -f 26-cpol-gen.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io &quot;kca25-gen&quot; deleted</pre></div><div class="gy"><details class="yp" open data-file="26-cpol-gen.yaml" data-sha="8537e8e89752eff803ec87f9d768f95e90320c599ed63d94305f3af9da723b38"><summary>YAML 보기 · 26-cpol-gen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+<span class="hl hl-key" data-n="← VAP 이름 cpol-kca25-gen">  <span class="yk">name</span>:<span class="ys"> kca25-gen</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca25</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> max-five</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Deployment
+              <span class="yk">namespaces</span>:
+                - kca25
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">cel</span>:
+<span class="hl hl-good" data-n="← VAP 생성">          <span class="yk">generate</span>:<span class="ys"> true</span></span>
+          <span class="yk">expressions</span>:
+            - <span class="yk">expression</span>:<span class="ys"> &quot;object.spec.replicas &lt;= 5&quot;</span>
+              <span class="yk">messageExpression</span>:<span class="ys"> &quot;&#x27;replicas &#x27; + string(object.spec.replicas) + &#x27; &gt; 5&#x27;&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">VAP 삭제 대기(2초 간격, 최대 60초) · 목록</div><div class="cmd"><pre><code>for i in $(seq 1 30); do kubectl get validatingadmissionpolicy cpol-kca25-gen &gt;/dev/null 2&gt;&amp;1 || break; sleep 2; done; kubectl get validatingadmissionpolicy,validatingadmissionpolicybinding -l app.kubernetes.io/managed-by=kyverno -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">같은 replicas 6</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=registry.k8s.io/pause:3.10 --replicas=6 --dry-run=server -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">deployment.apps/big</pre></div><p class="stuck">막힐 때: 마지막 명령이 거부되면 몇 초 뒤 다시</p><label class="chk"><input type="checkbox" data-k="legacy-18"> 이 단계 완료</label></section>
+<section class="page step" id="step-24" data-k="D-결과" data-title="결과 비교"><p class="crumb">실습 D · VAP 생성</p><header><h2 tabindex="-1"><span class="no">결과</span> 결과 비교 </h2><span class="sl">슬라이드 S41·S53</span></header><p class="eff">단계별 결과와 문서·v1.19.2 동작이 다른 곳을 표로 모은다.</p><table>
+<tr><th>항목</th><th>결과</th><th>단계</th></tr>
+<tr><td>메시지 순서</td><td><code>messageExpression</code> → 식 <code>message</code> → 규칙 <code>validate.message</code> → <code>failed expression: &lt;식&gt;</code></td><td>1~3</td></tr>
+<tr><td>식 여러 개</td><td>첫 실패 식 메시지 하나만</td><td>4</td></tr>
+<tr><td>없는 키 읽기</td><td>평가 오류 = 거부(<code>no such key</code>), <code>has()</code>로 먼저 확인</td><td>5~6</td></tr>
+<tr><td><code>oldObject</code></td><td>CREATE에서 null, UPDATE에서 기존 객체</td><td>7</td></tr>
+<tr><td><code>namespaceObject</code></td><td>요청 객체의 Namespace(라벨 변경이 바로 반영)</td><td>8</td></tr>
+<tr><td>variables</td><td>앞에 선언한 변수만 참조, 어기면 컴파일 오류 = 거부</td><td>9~10</td></tr>
+<tr><td>celPreconditions</td><td>validate.cel 전용, false면 skip</td><td>11~12</td></tr>
+<tr><td>paramRef</td><td><code>parameterNotFoundAction</code> 필수, Namespace 없으면 요청 Namespace에서 찾음, 없을 때 Deny 거부·Allow 통과</td><td>13~15</td></tr>
+<tr><td>VAP 생성</td><td><code>cel.generate: true</code> + 단일 규칙 → <code>cpol-&lt;정책명&gt;</code>·<code>-binding</code>, API 서버가 거부, 정책 삭제 시 함께 삭제</td><td>16~18</td></tr>
+</table>
+<table>
+<tr><th>항목</th><th>문서(1.19)</th><th>v1.19.2 동작</th><th>단계</th></tr>
+<tr><td>VAP 생성 조건</td><td>생성 플래그·권한, 예시 정책에 <code>generate</code> 없음</td><td><code>validate.cel.generate: true</code> 필요(기본 false), 생략 이유 message는 빈 값일 수 있음</td><td>16~17</td></tr>
+<tr><td>VAP 작업 범위</td><td>-</td><td>CREATE·UPDATE·CONNECT·DELETE, 삭제 요청도 평가 오류로 거부</td><td>문제 해결</td></tr>
+<tr><td>VAP 이름</td><td>정책 이름과 같음, 바인딩 <code>&lt;정책명&gt;-binding</code></td><td><code>cpol-&lt;정책명&gt;</code>, <code>cpol-&lt;정책명&gt;-binding</code></td><td>17</td></tr>
+<tr><td>VAP 거부 문구</td><td>예시 <code>is invalid</code></td><td>생성(CREATE) 거부는 <code>is forbidden</code></td><td>17</td></tr>
+<tr><td>생성 플래그</td><td><code>--generateValidatingAdmissionPolicy=true</code>로 설정</td><td>chart 3.9.2 기본 true</td><td>16</td></tr>
+<tr><td>평가 오류</td><td>설명 없음</td><td>오류가 거부로 처리(결과 fail)</td><td>5·9</td></tr>
+</table><label class="chk"><input type="checkbox" data-k="D-결과"> 이 단계 완료</label></section>
+<section class="page step" id="step-25" data-k="D-과제" data-title="실습 과제 KCA-D5-128"><p class="crumb">실습 D · VAP 생성</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D5-128 </h2><span class="sl">슬라이드 S42·S43</span></header><p class="eff">아래 조건의 my-q128.yaml을 직접 써서 kca25 Deployment의 replicas 상한과 team 라벨 변경 금지를 validate.cel 하나로 검사한다.</p><table class="req"><tr><th>파일</th><td><code>my-q128.yaml 하나, ClusterPolicy kca25-cel, 라벨 lecture.kca/lab: kca25, background: false</code></td></tr><tr><th>규칙</th><td><code>replicas-team 하나, Namespace kca25의 Deployment만, failureAction: Enforce</code></td></tr><tr><th>cel.variables</th><td><code>newTeam(새 객체 team 라벨, 없으면 빈 문자열) → oldTeam(기존 객체 team 라벨, 객체·라벨 없으면 빈 문자열) 순서</code></td></tr><tr><th>식 1</th><td><code>replicas 3 이하, messageExpression replicas &lt;값&gt; &gt; 3</code></td></tr><tr><th>식 2</th><td><code>UPDATE면 team 값 유지, messageExpression team &lt;이전&gt; -&gt; &lt;새 값&gt;</code></td></tr><tr><th>오류 방지</th><td><code>team 라벨 없는 Deployment 생성·수정에서 평가 오류 없음(has()·null 검사)</code></td></tr></table><div class="grp"><div class="cn">과제 시작 상태(정책 없음, Deployment web·plain)</div><div class="cmd"><pre><code>./reset.sh
+kubectl -n kca25 get deploy -o custom-columns=&#x27;NAME:.metadata.name,REPLICAS:.spec.replicas,TEAM:.metadata.labels.team&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca25, Namespace kca25·kca25-other, Deployment web·plain, 실습 정책 없음
+NAME    REPLICAS   TEAM
+plain   1          &lt;none&gt;
+web     1          a</pre></div><div class="grp"><div class="cn">내 정책 적용</div><div class="cmd"><pre><code>kubectl apply -f my-q128.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca25-cel created
+Warning: You are matching on replicas but not including the scale subresource in the policy.</pre></div><div class="grp"><div class="cn">정책 구조 확인</div><div class="cmd"><pre><code>kubectl wait clusterpolicy/kca25-cel --for=condition=Ready --timeout=60s &gt;/dev/null &amp;&amp; kubectl get clusterpolicy kca25-cel -o jsonpath=&#x27;{.metadata.labels.lecture\.kca/lab} bg={.spec.background} rule={.spec.rules[0].name} action={.spec.rules[0].validate.failureAction} vars={.spec.rules[0].validate.cel.variables[*].name}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kca25 bg=false rule=replicas-team action=Enforce vars=newTeam oldTeam</pre></div><div class="grp"><div class="cn">생성 검사(서버 dry-run)</div><div class="cmd"><pre><code>kubectl -n kca25 create deployment big --image=nginx:1.27 --replicas=5 --dry-run=server -o name 2&gt;&amp;1 | grep -o &#x27;replicas 5 &gt; 3&#x27;; kubectl -n kca25 create deployment small --image=nginx:1.27 --replicas=2 --dry-run=server -o name 2&gt;&amp;1; kubectl -n kca25-other create deployment big --image=nginx:1.27 --replicas=5 --dry-run=server -o name 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">replicas 5 &gt; 3
+deployment.apps/small
+deployment.apps/big</pre></div><div class="grp"><div class="cn">수정 검사(서버 dry-run)</div><div class="cmd"><pre><code>kubectl -n kca25 label deployment web team=b --overwrite --dry-run=server 2&gt;&amp;1 | grep -o &#x27;team a -&gt; b&#x27;; kubectl -n kca25 patch deployment web --type=merge -p &#x27;{&quot;spec&quot;:{&quot;replicas&quot;:2}}&#x27; --dry-run=server -o name 2&gt;&amp;1; kubectl -n kca25 patch deployment plain --type=merge -p &#x27;{&quot;spec&quot;:{&quot;replicas&quot;:2}}&#x27; --dry-run=server -o name 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">team a -&gt; b
+deployment.apps/web
+deployment.apps/plain</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q128_FILE=my-q128.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+RESULT pass=221 fail=0</pre></div><p class="stuck">막힐 때: plain 수정이 거부되면 newTeam·oldTeam 식의 has()·in 검사, kca25-other가 거부되면 match의 namespaces, team 메시지가 다르면 messageExpression 확인. 처음부터 다시는 ./reset.sh</p><label class="chk"><input type="checkbox" data-k="D-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-26" data-k="D-판정" data-title="자동 판정(선택)"><p class="crumb">실습 D · VAP 생성</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~18단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP, 약 5분).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D5-128 판정 생략
+
+RESULT pass=204 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="D-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-27" data-k="E-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S54</span></header><p class="eff">reset은 실습 정책과 그 정책이 만든 VAP, 두 Namespace 안 리소스를 지우고 처음 상태를 다시 만들고, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca25, Namespace kca25·kca25-other, Deployment web·plain, 실습 정책 없음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca25&quot; ...
+Deleted nodes: [&quot;kca25-control-plane&quot;]
+정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="E-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><p><span class="sl">슬라이드 S44</span></p><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>kind 생성 중 control-plane 실패</td><td>메모리 부족, 다른 kind 클러스터 실행 중</td><td><code>kind get clusters</code>, Docker 메모리 4GiB 이상, 필요 없는 클러스터는 소유자가 직접 정리</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca25</code></td></tr>
+<tr><td>setup: <code>WARN: kubectl ... 1.34~1.36 밖</code></td><td>실습용 kubectl 없음, PATH의 다른 버전 사용</td><td>도구 확인 단계로 <code>~/.kca-lab/bin/kubectl</code> v1.35.8 받기, 또는 <code>KCA_KUBECTL=&lt;v1.35 kubectl 경로&gt;</code></td></tr>
+<tr><td>정책을 바꿨는데 이전 메시지가 나옴</td><td>Kyverno webhook·VAP 반영 전(수 초)</td><td>몇 초 뒤 그 제출 명령만 다시</td></tr>
+<tr><td>정책 apply가 <code>unchanged</code>·<code>configured</code></td><td>이전 실습 정책 잔여</td><td><code>./reset.sh</code> 후 0단계부터</td></tr>
+<tr><td>8단계 뒤 kca25-other 제출이 계속 거부</td><td><code>frozen</code> 라벨이 남음</td><td><code>kubectl label namespace kca25-other frozen-</code></td></tr>
+<tr><td>17단계 VAP 목록 출력 없음</td><td>생성 반영 전, 또는 생성 플래그 꺼짐</td><td>status 명령의 <code>message</code> 확인, setup 출력의 <code>--generateValidatingAdmissionPolicy=true</code> 확인</td></tr>
+<tr><td>Deployment 삭제가 거부됨</td><td>남은 실습 정책(CEL)·생성된 VAP가 삭제 요청도 검사(<code>object</code>가 null → <code>no such key: spec</code>로 거부)</td><td>정책을 먼저 지우거나 <code>./reset.sh</code></td></tr>
+<tr><td>reset: <code>실습 외 리소스 존재</code></td><td>kca25·kca25-other에 실습 라벨 없이 직접 만든 리소스(web·plain 제외)</td><td>출력된 리소스를 확인해 직접 정리 후 <code>./reset.sh</code></td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+<tr><td>거부 문구·VAP 동작이 출력과 다름</td><td>Kyverno v1.19.2가 아님</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+</table><p class="note">Deployment 제출은 모두 서버 dry-run이라 저장되지 않습니다. 긴 줄은 ...로 줄였고, kyverno.io deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca25-guide-v1", TOTAL=27;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

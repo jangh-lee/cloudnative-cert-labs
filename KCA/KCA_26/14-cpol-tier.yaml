@@ -1,0 +1,22 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca26-tier
+  labels:
+    lecture.kca/lab: kca26
+spec:
+  background: false
+  rules:
+    - name: tier-match
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        failureAction: Enforce
+        message: "tier must be {{ request.tier }}"
+        pattern:
+          metadata:
+            labels:
+              tier: "{{ request.tier }}"

@@ -1,0 +1,36 @@
+lesson: KCA_29
+verified: {level: L3, date: "2026-12-08", host: "macOS arm64 colima", result: "L3 setup rc=0 → guide_walk 12단계(출력 = steps.json 예상 출력) → verify 풀이 136/0·학습자 답안 122/0·패키지 SKIP 117/0 → teardown rc=0, 로그 qa/KCA_29_L3_*.log; L1 bash -n·zsh -n·YAML·명령 43개 대조·UI 17/17·publish_check, Codex 1회 반영"}
+clusters:
+  - {tool: kind, name: kca29, nodeImage: "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"}
+tools: {kind: v0.33.0, kubectl: v1.35.8, helm: v4.3.2, kyverno-cli: v1.19.2}
+charts:
+  - {name: kyverno (repo https://kyverno.github.io/kyverno/), version: 3.9.2, appVersion: v1.19.2, values: 01-values.yaml}
+images: ["registry.k8s.io/pause:3.10 (7단계 Pod tool-debug)"]
+podSubmit: "7단계 Pod tool-debug만 실제 생성, 나머지 Pod·Deployment는 서버 dry-run"
+kubeconfig: "~/.kca-lab/<cluster>.kubeconfig"
+files:
+  - {path: 00-namespace.yaml, sha256: 4ab2c6fb0f15fc86cb5f629c8c5b1f771a42f928d266e36e2b3a44de2529bd76}
+  - {path: 01-values.yaml, sha256: 1f17a990f7fbf106601cb93fb47427415e0f98ce53ecfc5c71fc3eb3b8705c60}
+  - {path: 10-cpol-no-privileged.yaml, sha256: a2df7c36c2e360daa44728c3d707b9e710d8cef766233ef77451d568972ee414}
+  - {path: 11-cpol-no-privileged-exclude.yaml, sha256: 1541981453d3085d3a1d85002dbb8f4ebff17014fa181324460074bcc3ec11b4}
+  - {path: 12-cpol-psa-baseline.yaml, sha256: d7c6cb2ad2dc4df1a5a08f7f6947069c1f8ae38ab1e5be176190a70e69fb6ffb}
+  - {path: 20-pod-tool-debug.yaml, sha256: 4ab0b2178f94cf470523c192f1143f3e5aa7f81ab0a7c1a8f870400ee56fb8a6}
+  - {path: 21-deploy-tool.yaml, sha256: eaa36073bc1a96d9a3bcac56af590a42436053d44bcd57950bd369da7a59769f}
+  - {path: 22-pod-tool-scan.yaml, sha256: c5d755387edbb7df6950c3779723098737829748c0b098e1028e1d415a00151b}
+  - {path: 23-pod-tool-batch.yaml, sha256: 7cac1b8b87ee7e81788c72cb12214727e4601e115db32a527892d6e254b6de70}
+  - {path: 24-pod-net-tool.yaml, sha256: 4a5ae3d80ea654bcd3b4e442cd216b0af033fec3fa6bb0431b60f06257741305}
+  - {path: 25-pod-net-tool-admin.yaml, sha256: 91acf6396c30c25b294ac907c31fcee4ba99e55b81763f9821192dee532082f1}
+  - {path: 30-polex-wrong-ns.yaml, sha256: 608dda04687d9aa45f066f5fc3fa7dfc9dd237bc1101db3fe84146a500b0981f}
+  - {path: 31-polex-tool.yaml, sha256: bced65856e8bd4eacedbfb982467748b80c8cbbd9c1bb2fc50c5227f87692b3a}
+  - {path: 32-polex-tool-autogen.yaml, sha256: 8c5225d8b1011c3d531defbf3e530d037e2642a418c73a237813489e53d5f335}
+  - {path: 33-polex-purpose.yaml, sha256: c5589ef335d2ac49905250a964e57ba0a72ef39ffa94318b071f9c9f5f395949}
+  - {path: 40-polex-psa.yaml, sha256: df79e982013254ce183ac3d313b45c3fe5df15597c35035ec946cebd27ce525b}
+  - {path: README.md, sha256: 4532be2dc56cdf9ab13e0e5d62f92199776697b46bc7f4d75b4b11a4b33028f0}
+  - {path: env.sh, sha256: a5d1416397ef6c008f3e3f45e9dbc54c41a9b0d435dafae8a37f5787f5169de8}
+  - {path: guide.html, sha256: 9124f6631f8f78c5cb502923551a789c1303e1aec1a29ae28030b746d4a2aa59}
+  - {path: lib.sh, sha256: 8453372cec9e1b38854c279f1881c8c47cb8f9b69564260d2f28543c50a5236c}
+  - {path: reset.sh, sha256: c7fd8aa65ac27baa990304f72f1caaac0c3c44f3786896e64d5972dbd0bddd54}
+  - {path: setup.sh, sha256: 2d6f3c5cc3db2adaad97bb1bc7fa1dd7d51457e0d7ec9b0933e43c07e10f1047}
+  - {path: teardown.sh, sha256: 7b5f2d68d47987f2a53047e812d9cd3633133eb9ccc12516f9cc0056ab16081a}
+  - {path: verify.sh, sha256: cd6b9e18ed6272d7a85cc6a98f75d692d4e2ade89eb508df351f45ead072583f}
+sources: [D14, D55, D111, D141, D200, D227, D229, D246, D247, D248, D249, D250, D251, D252]

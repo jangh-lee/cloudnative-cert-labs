@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca30-team
+  labels:
+    lecture.kca/lab: kca30
+  annotations:
+    pod-policies.kyverno.io/autogen-controllers: none
+spec:
+  background: true
+  rules:
+    - name: need-team
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca30
+                - kca30-skip
+      validate:
+        failureAction: Audit
+        message: "team 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              team: "?*"

@@ -1,0 +1,26 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca22-fn
+  labels:
+    lecture.kca/lab: kca22
+spec:
+  background: false
+  rules:
+    - name: fn-note
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - kca22
+              selector:
+                matchLabels:
+                  part: fn
+      mutate:
+        patchStrategicMerge:
+          metadata:
+            annotations:
+              kca22/std: "n={{ length(request.object.spec.containers) }} names={{ join(',', request.object.spec.containers[].name) }} up={{ to_upper(request.object.metadata.name) }}"
+              kca22/ext: "img={{ image_normalize(request.object.spec.containers[0].image) }} mem={{ add(request.object.spec.containers[0].resources.requests.memory, '64Mi') }} team={{ request.object.metadata.labels.team || 'none' }}"

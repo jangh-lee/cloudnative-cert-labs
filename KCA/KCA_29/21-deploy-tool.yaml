@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tool
+  namespace: kca29
+  labels:
+    lecture.kca/lab: kca29
+    app: tool
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tool
+  template:
+    metadata:
+      labels:
+        lecture.kca/lab: kca29
+        app: tool
+        purpose: debug
+    spec:
+      containers:
+        - name: tool
+          image: registry.k8s.io/pause:3.10
+          securityContext:
+            privileged: true

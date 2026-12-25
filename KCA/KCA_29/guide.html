@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 29 실습 · PolicyException</title>
+<script>try{var t=localStorage.getItem("kca29-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 29 실습 · PolicyException</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> Kyverno CLI v1.19.2 설치</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 환경 만들기</a></li><li><a href="#step-5" data-page="step-5" data-k="prep-A5"><span class="mk" aria-hidden="true"></span><span class="nn">A5</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 A · 정책과 exclude</span><ol><li><a href="#step-6" data-page="step-6" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 시작 상태 · 예외 플래그</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> 정책 적용 · Pod와 Deployment 거부</a></li><li><a href="#step-8" data-page="step-8" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> exclude로 빼기 (11강)</a></li></ol></li><li class="sec"><span>실습 B · 예외 Namespace와 규칙 이름</span><ol><li><a href="#step-9" data-page="step-9" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> exceptionNamespace 밖 예외</a></li><li><a href="#step-10" data-page="step-10" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> 예외 Namespace 안 예외</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> ruleNames에 autogen 규칙 이름</a></li></ol></li><li class="sec"><span>실습 C · conditions와 리포트</span><ol><li><a href="#step-12" data-page="step-12" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> conditions · 변수 치환 실패</a></li><li><a href="#step-13" data-page="step-13" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> 리포트의 skip · exceptions</a></li></ol></li><li class="sec"><span>실습 D · podSecurity와 CLI</span><ol><li><a href="#step-14" data-page="step-14" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> podSecurity 정책</a></li><li><a href="#step-15" data-page="step-15" data-k="legacy-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> podSecurity 제어 예외</a></li><li><a href="#step-16" data-page="step-16" data-k="legacy-10"><span class="mk" aria-hidden="true"></span><span class="nn">10</span> CLI --exceptions</a></li><li><a href="#step-17" data-page="step-17" data-k="D-결과"><span class="mk" aria-hidden="true"></span><span class="nn">결과</span> 결과 비교</a></li><li><a href="#step-18" data-page="step-18" data-k="D-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D6-017</a></li><li><a href="#step-19" data-page="step-19" data-k="D-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-20" data-page="step-20" data-k="E-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code>(main 브랜치)</td></tr>
+<tr><td>목표</td><td>PolicyException의 exceptionNamespace 제한, ruleNames와 autogen 규칙 이름, match·conditions, 리포트의 skip·exceptions, podSecurity 제어 예외를 exclude와 비교해 확인</td></tr>
+<tr><td>범위</td><td>단계 0~10 + 과제, 클러스터 <code>kca29</code>, Namespace <code>kca29</code>·<code>kca29-exceptions</code>, Pod·Deployment 제출은 7단계 한 개만 실제 생성</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2)·CLI v1.19.2 고정 · <b>v1.20 이상 설치 금지</b></td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+, Kyverno CLI v1.19.2(<code>~/.kca-lab/bin/kyverno</code>) · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 4분, 실습 약 15분</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart·pause 이미지 다운로드</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context·helm repo 설정 변경 없음</td></tr>
+<tr><td>검증</td><td>아래 명령·출력 그대로 실행 확인(kind kca29, Kyverno v1.19.2)</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소를 받으면 실습 폴더 KCA/KCA_29가 생긴다.</p><div class="grp"><div class="cn">저장소 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_29&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-values.yaml
+10-cpol-no-privileged.yaml
+11-cpol-no-privileged-exclude.yaml
+12-cpol-psa-baseline.yaml
+20-pod-tool-debug.yaml
+21-deploy-tool.yaml
+22-pod-tool-scan.yaml
+23-pod-tool-batch.yaml
+24-pod-net-tool.yaml
+25-pod-net-tool-admin.yaml
+30-polex-wrong-ns.yaml
+31-polex-tool.yaml
+32-polex-tool-autogen.yaml
+33-polex-purpose.yaml
+40-polex-psa.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: 막히면 git --version과 LAB_REPO 값을 확인</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.XXXXXX: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인 (출력 예시)</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A3" data-title="Kyverno CLI v1.19.2 설치"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> Kyverno CLI v1.19.2 설치 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">26~28강에서 설치했다면 버전만 확인하고, 없으면 릴리스 tarball을 checksums.txt의 sha256과 대조해 맞을 때만 ~/.kca-lab/bin/kyverno로 둔다(v1.20 이상 설치 금지).</p><div class="grp"><div class="cn">릴리스 tarball·checksums.txt 받기 → sha256 확인 성공 시에만 설치 (시스템 kyverno 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/aarch64/arm64/&#x27;); F=kyverno-cli_v1.19.2_${OS}_${ARCH}.tar.gz; U=https://github.com/kyverno/kyverno/releases/download/v1.19.2
+mkdir -p ~/.kca-lab/bin &amp;&amp; (D=&quot;$(mktemp -d)&quot; &amp;&amp; cd &quot;$D&quot; &amp;&amp; { curl -fsSLO &quot;$U/$F&quot; &amp;&amp; curl -fsSLO &quot;$U/checksums.txt&quot; &amp;&amp; grep &quot;  $F\$&quot; checksums.txt | shasum -a 256 -c &amp;&amp; tar -xzf &quot;$F&quot; kyverno &amp;&amp; chmod +x kyverno &amp;&amp; mv kyverno ~/.kca-lab/bin/kyverno; }; r=$?; cd / &amp;&amp; rm -rf &quot;${D:?}&quot;; exit $r)</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kyverno-cli_v1.19.2_darwin_arm64.tar.gz: OK</pre></div><div class="grp"><div class="cn">설치한 바이너리 버전</div><div class="cmd"><pre><code>~/.kca-lab/bin/kyverno version</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Version: 1.19.2
+Time: 2026-10-20T22:13:49Z
+Git commit ID: e63308f1e16c05cd009ac4864be6ec25c66b49be</pre></div><p class="stuck">막힐 때: FAILED면 파일을 쓰지 않음. ARCH는 arm64·x86_64, Windows는 범위 밖</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A4" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 환경 만들기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">setup.sh가 kind 클러스터 kca29에 Kyverno v1.19.2(chart 3.9.2)를 01-values.yaml로 설치해 PolicyException을 켜고 빈 Namespace kca29·kca29-exceptions를 만든다(v1.20 이상 설치 금지).</p><div class="grp"><div class="cn">클러스터·Kyverno·Namespace 준비</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · kyverno 1.19.2 (~/.kca-lab/bin/kyverno) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca29
+    기존 실습 클러스터 재사용
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2, values 01-values.yaml)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+    --enablePolicyException=true --exceptionNamespace=kca29-exceptions
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace kca29 kca29-exceptions
+준비 완료: kca29 (Kyverno v1.19.2, 예외 Namespace kca29-exceptions)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="prep-A5" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A5</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에, kyverno를 CLI v1.19.2에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca29.kubeconfig  context=kind-kca29  kubectl=v1.35.8  kyverno=1.19.2  dir=.../KCA_29</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A5"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-0" data-title="시작 상태 · 예외 플래그"><p class="crumb">실습 A · 정책과 exclude</p><header><h2 tabindex="-1"><span class="no">0</span> 시작 상태 · 예외 플래그 </h2><span class="sl">슬라이드 S10</span></header><p class="eff">setup이 01-values.yaml로 켠 두 플래그 때문에 kca29-exceptions에 만든 PolicyException만 읽힌다.</p><div class="grp"><div class="cn">admission controller 플래그 · Helm values (07강)</div><div class="cmd"><pre><code>kubectl -n kyverno get deploy kyverno-admission-controller -o jsonpath=&#x27;{range .spec.template.spec.containers[?(@.name==&quot;kyverno&quot;)].args[*]}{@}{&quot;\n&quot;}{end}&#x27; | grep -iE &#x27;exception&#x27;
+helm get values kyverno -n kyverno</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">--enablePolicyException=true
+--exceptionNamespace=kca29-exceptions
+USER-SUPPLIED VALUES:
+features:
+  policyExceptions:
+    enabled: true
+    namespace: kca29-exceptions</pre></div><div class="grp"><div class="cn">실습 Namespace 2개 · 예외 없음</div><div class="cmd"><pre><code>kubectl get namespace -l lecture.kca/lab=kca29 -o name
+kubectl get policyexceptions -A</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">namespace/kca29
+namespace/kca29-exceptions
+No resources found</pre></div><p class="stuck">막힐 때: 플래그가 없으면 ./setup.sh 재실행(01-values.yaml로 다시 설치)</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-1" data-title="정책 적용 · Pod와 Deployment 거부"><p class="crumb">실습 A · 정책과 exclude</p><header><h2 tabindex="-1"><span class="no">1</span> 정책 적용 · Pod와 Deployment 거부 <span class="bd bd-before">적용 전</span><span class="bdt">예외 없음</span></h2><span class="sl">슬라이드 S12</span></header><p class="eff">privileged 금지 정책은 Pod를 no-privileged로, Deployment를 autogen이 만든 autogen-no-privileged로 거부한다.</p><div class="grp has-y"><div class="gl"><div class="cn">정책 적용 · 세대 · autogen 규칙 이름</div><div class="cmd"><pre><code>kubectl apply -f 10-cpol-no-privileged.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca29-no-privileged --timeout=60s
+kubectl get clusterpolicy kca29-no-privileged -o jsonpath=&#x27;gen={.metadata.generation} autogen=[{.status.autogen.rules[*].name}]{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca29-no-privileged created
+clusterpolicy.kyverno.io/kca29-no-privileged condition met
+gen=1 autogen=[autogen-no-privileged autogen-cronjob-no-privileged]</pre></div><div class="gy"><details class="yp" open data-file="10-cpol-no-privileged.yaml" data-sha="a2df7c36c2e360daa44728c3d707b9e710d8cef766233ef77451d568972ee414"><summary>YAML 보기 · 10-cpol-no-privileged.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca29-no-privileged</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> true</span>
+  <span class="yk">rules</span>:
+<span class="hl hl-key" data-n="← Pod 규칙 이름">    - <span class="yk">name</span>:<span class="ys"> no-privileged</span></span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;privileged 컨테이너 금지&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">spec</span>:
+            <span class="yk">containers</span>:
+              - <span class="yk">=(securityContext)</span>:
+<span class="hl hl-key" data-n="← privileged 금지">                  <span class="yk">=(privileged)</span>:<span class="ys"> &quot;false&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">privileged Pod 서버 dry-run</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 20-pod-tool-debug.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server: error when creating &quot;20-pod-tool-debug.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca29/tool-debug was blocked due to the following policies 
+
+kca29-no-privileged:
+  no-privileged: &#x27;validation error: privileged 컨테이너 금지. rule no-privileged failed at path /spec/containers/0/securityContext/privileged/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="20-pod-tool-debug.yaml" data-sha="4ab0b2178f94cf470523c192f1143f3e5aa7f81ab0a7c1a8f870400ee56fb8a6"><summary>YAML 보기 · 20-pod-tool-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-debug</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="hl hl-key" data-n="← conditions 비교 값">    <span class="yk">purpose</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> tool</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">        <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">privileged Deployment 서버 dry-run</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 21-deploy-tool.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server: error when creating &quot;21-deploy-tool.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca29/tool was blocked due to the following policies 
+
+kca29-no-privileged:
+  autogen-no-privileged: &#x27;validation error: privileged 컨테이너 금지. rule autogen-no-privileged failed at path /spec/template/spec/containers/0/securityContext/privileged/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="21-deploy-tool.yaml" data-sha="eaa36073bc1a96d9a3bcac56af590a42436053d44bcd57950bd369da7a59769f"><summary>YAML 보기 · 21-deploy-tool.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<span class="hl hl-key" data-n="← autogen 규칙 대상"><span class="yk">kind</span>:<span class="ys"> Deployment</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="yk">spec</span>:
+  <span class="yk">replicas</span>:<span class="ys"> 1</span>
+  <span class="yk">selector</span>:
+    <span class="yk">matchLabels</span>:
+      <span class="yk">app</span>:<span class="ys"> tool</span>
+  <span class="yk">template</span>:
+    <span class="yk">metadata</span>:
+      <span class="yk">labels</span>:
+        <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+        <span class="yk">app</span>:<span class="ys"> tool</span>
+        <span class="yk">purpose</span>:<span class="ys"> debug</span>
+    <span class="yk">spec</span>:
+      <span class="yk">containers</span>:
+        - <span class="yk">name</span>:<span class="ys"> tool</span>
+          <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+          <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">            <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: created로 나오면 정책 반영 전, 몇 초 뒤 마지막 두 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-2" data-title="exclude로 빼기 (11강)"><p class="crumb">실습 A · 정책과 exclude</p><header><h2 tabindex="-1"><span class="no">2</span> exclude로 빼기 (11강) <span class="bd bd-after">적용 후</span><span class="bdt">exclude</span></h2><span class="sl">슬라이드 S14</span></header><p class="eff">exclude는 정책 자체를 바꿔 세대가 오르고, names 조건 때문에 autogen 규칙까지 사라진다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>예외 없음 (1단계)<br><code>Pod·Deployment 거부</code></td><td>exclude names tool*<br><code>gen=2 autogen=[] · 둘 다 통과</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">정책에 exclude 추가 · 세대 · autogen</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-no-privileged-exclude.yaml
+kubectl get clusterpolicy kca29-no-privileged -o jsonpath=&#x27;gen={.metadata.generation} autogen=[{.status.autogen.rules[*].name}]{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca29-no-privileged configured
+gen=2 autogen=[]</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-no-privileged-exclude.yaml" data-sha="1541981453d3085d3a1d85002dbb8f4ebff17014fa181324460074bcc3ec11b4"><summary>YAML 보기 · 11-cpol-no-privileged-exclude.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca29-no-privileged</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> true</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> no-privileged</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+<span class="hl hl-bad" data-n="← 정책 자체 수정">      <span class="yk">exclude</span>:</span>
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">namespaces</span>:
+                - kca29
+              <span class="yk">names</span>:
+<span class="hl hl-bad" data-n="← names → autogen 없음">                - &quot;tool*&quot;</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;privileged 컨테이너 금지&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">spec</span>:
+            <span class="yk">containers</span>:
+              - <span class="yk">=(securityContext)</span>:
+                  <span class="yk">=(privileged)</span>:<span class="ys"> &quot;false&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">같은 Pod·Deployment 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 20-pod-tool-debug.yaml
+kubectl apply --dry-run=server -f 21-deploy-tool.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/tool-debug created (server dry run)
+deployment.apps/tool created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="20-pod-tool-debug.yaml" data-sha="4ab0b2178f94cf470523c192f1143f3e5aa7f81ab0a7c1a8f870400ee56fb8a6"><summary>YAML 보기 · 20-pod-tool-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-debug</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="hl hl-key" data-n="← conditions 비교 값">    <span class="yk">purpose</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> tool</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">        <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="21-deploy-tool.yaml" data-sha="eaa36073bc1a96d9a3bcac56af590a42436053d44bcd57950bd369da7a59769f"><summary>YAML 보기 · 21-deploy-tool.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<span class="hl hl-key" data-n="← autogen 규칙 대상"><span class="yk">kind</span>:<span class="ys"> Deployment</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="yk">spec</span>:
+  <span class="yk">replicas</span>:<span class="ys"> 1</span>
+  <span class="yk">selector</span>:
+    <span class="yk">matchLabels</span>:
+      <span class="yk">app</span>:<span class="ys"> tool</span>
+  <span class="yk">template</span>:
+    <span class="yk">metadata</span>:
+      <span class="yk">labels</span>:
+        <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+        <span class="yk">app</span>:<span class="ys"> tool</span>
+        <span class="yk">purpose</span>:<span class="ys"> debug</span>
+    <span class="yk">spec</span>:
+      <span class="yk">containers</span>:
+        - <span class="yk">name</span>:<span class="ys"> tool</span>
+          <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+          <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">            <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">정책 원래대로</div><div class="cmd"><pre><code>kubectl apply -f 10-cpol-no-privileged.yaml
+kubectl get clusterpolicy kca29-no-privileged -o jsonpath=&#x27;gen={.metadata.generation} autogen=[{.status.autogen.rules[*].name}]{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca29-no-privileged configured
+gen=3 autogen=[autogen-no-privileged autogen-cronjob-no-privileged]</pre></div><div class="gy"><details class="yp" open data-file="10-cpol-no-privileged.yaml" data-sha="a2df7c36c2e360daa44728c3d707b9e710d8cef766233ef77451d568972ee414"><summary>YAML 보기 · 10-cpol-no-privileged.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca29-no-privileged</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> true</span>
+  <span class="yk">rules</span>:
+<span class="hl hl-key" data-n="← Pod 규칙 이름">    - <span class="yk">name</span>:<span class="ys"> no-privileged</span></span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;privileged 컨테이너 금지&quot;</span>
+        <span class="yk">pattern</span>:
+          <span class="yk">spec</span>:
+            <span class="yk">containers</span>:
+              - <span class="yk">=(securityContext)</span>:
+<span class="hl hl-key" data-n="← privileged 금지">                  <span class="yk">=(privileged)</span>:<span class="ys"> &quot;false&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 거부가 나오면 정책 반영 전, 몇 초 뒤 dry-run만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-3" data-title="exceptionNamespace 밖 예외"><p class="crumb">실습 B · 예외 Namespace와 규칙 이름</p><header><h2 tabindex="-1"><span class="no">3</span> exceptionNamespace 밖 예외 <span class="bd bd-before">적용 전</span><span class="bdt">Namespace 밖</span></h2><span class="sl">슬라이드 S16</span></header><p class="eff">kca29에 만든 예외는 경고만 받고 생성되지만 Kyverno가 읽지 않아 Pod는 그대로 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">kca29 Namespace에 예외 생성</div><div class="cmd"><pre><code>kubectl apply -f 30-polex-wrong-ns.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Warning: PolicyException resource namespace must match the defined namespace.
+policyexception.kyverno.io/tool-wrong-ns created</pre></div><div class="gy"><details class="yp" open data-file="30-polex-wrong-ns.yaml" data-sha="608dda04687d9aa45f066f5fc3fa7dfc9dd237bc1101db3fe84146a500b0981f"><summary>YAML 보기 · 30-polex-wrong-ns.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-wrong-ns</span>
+<span class="hl hl-bad" data-n="← exceptionNamespace 아님">  <span class="yk">namespace</span>:<span class="ys"> kca29</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-no-privileged</span>
+      <span class="yk">ruleNames</span>:
+        - no-privileged
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+          <span class="yk">namespaces</span>:
+            - kca29
+          <span class="yk">names</span>:
+            - &quot;tool-*&quot;
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">생성 확인</div><div class="cmd"><pre><code>kubectl get policyexceptions -A -o custom-columns=NAMESPACE:.metadata.namespace,NAME:.metadata.name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">NAMESPACE   NAME
+kca29       tool-wrong-ns</pre></div><div class="grp has-y"><div class="gl"><div class="cn">같은 Pod 제출 → 예외 삭제</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 20-pod-tool-debug.yaml
+kubectl delete -f 30-polex-wrong-ns.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server: error when creating &quot;20-pod-tool-debug.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca29/tool-debug was blocked due to the following policies 
+
+kca29-no-privileged:
+  no-privileged: &#x27;validation error: privileged 컨테이너 금지. rule no-privileged failed at path /spec/containers/0/securityContext/privileged/&#x27;
+policyexception.kyverno.io &quot;tool-wrong-ns&quot; deleted from kca29 namespace</pre></div><div class="gy"><details class="yp" open data-file="20-pod-tool-debug.yaml" data-sha="4ab0b2178f94cf470523c192f1143f3e5aa7f81ab0a7c1a8f870400ee56fb8a6"><summary>YAML 보기 · 20-pod-tool-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-debug</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="hl hl-key" data-n="← conditions 비교 값">    <span class="yk">purpose</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> tool</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">        <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="30-polex-wrong-ns.yaml" data-sha="608dda04687d9aa45f066f5fc3fa7dfc9dd237bc1101db3fe84146a500b0981f"><summary>YAML 보기 · 30-polex-wrong-ns.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-wrong-ns</span>
+<span class="hl hl-bad" data-n="← exceptionNamespace 아님">  <span class="yk">namespace</span>:<span class="ys"> kca29</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-no-privileged</span>
+      <span class="yk">ruleNames</span>:
+        - no-privileged
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+          <span class="yk">namespaces</span>:
+            - kca29
+          <span class="yk">names</span>:
+            - &quot;tool-*&quot;
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: Pod가 통과하면 2단계 정책이 남은 것, kubectl apply -f 10-cpol-no-privileged.yaml 후 다시</p><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-4" data-title="예외 Namespace 안 예외"><p class="crumb">실습 B · 예외 Namespace와 규칙 이름</p><header><h2 tabindex="-1"><span class="no">4</span> 예외 Namespace 안 예외 <span class="bd bd-after">적용 후</span><span class="bdt">예외 Namespace</span></h2><span class="sl">슬라이드 S19</span></header><p class="eff">kca29-exceptions의 예외는 적용되지만 ruleNames에 no-privileged만 있어 Deployment는 autogen 규칙에 걸린다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>kca29 Namespace 예외 (3단계)<br><code>Pod 거부</code></td><td>kca29-exceptions 예외<br><code>Pod 통과 · Deployment 거부</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">kca29-exceptions에 예외 생성</div><div class="cmd"><pre><code>kubectl apply -f 31-polex-tool.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">policyexception.kyverno.io/tool-privileged created</pre></div><div class="gy"><details class="yp" open data-file="31-polex-tool.yaml" data-sha="bced65856e8bd4eacedbfb982467748b80c8cbbd9c1bb2fc50c5227f87692b3a"><summary>YAML 보기 · 31-polex-tool.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-privileged</span>
+<span class="hl hl-good" data-n="← exceptionNamespace">  <span class="yk">namespace</span>:<span class="ys"> kca29-exceptions</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-no-privileged</span>
+      <span class="yk">ruleNames</span>:
+<span class="hl hl-key" data-n="← Pod 규칙만">        - no-privileged</span>
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+            - Deployment
+          <span class="yk">namespaces</span>:
+            - kca29
+          <span class="yk">names</span>:
+<span class="hl hl-key" data-n="← 이름 와일드카드">            - &quot;tool*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 20-pod-tool-debug.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/tool-debug created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="20-pod-tool-debug.yaml" data-sha="4ab0b2178f94cf470523c192f1143f3e5aa7f81ab0a7c1a8f870400ee56fb8a6"><summary>YAML 보기 · 20-pod-tool-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-debug</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="hl hl-key" data-n="← conditions 비교 값">    <span class="yk">purpose</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> tool</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">        <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Deployment 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 21-deploy-tool.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;21-deploy-tool.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Deployment/kca29/tool was blocked due to the following policies 
+
+kca29-no-privileged:
+  autogen-no-privileged: &#x27;validation error: privileged 컨테이너 금지. rule autogen-no-privileged failed at path /spec/template/spec/containers/0/securityContext/privileged/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="21-deploy-tool.yaml" data-sha="eaa36073bc1a96d9a3bcac56af590a42436053d44bcd57950bd369da7a59769f"><summary>YAML 보기 · 21-deploy-tool.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<span class="hl hl-key" data-n="← autogen 규칙 대상"><span class="yk">kind</span>:<span class="ys"> Deployment</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="yk">spec</span>:
+  <span class="yk">replicas</span>:<span class="ys"> 1</span>
+  <span class="yk">selector</span>:
+    <span class="yk">matchLabels</span>:
+      <span class="yk">app</span>:<span class="ys"> tool</span>
+  <span class="yk">template</span>:
+    <span class="yk">metadata</span>:
+      <span class="yk">labels</span>:
+        <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+        <span class="yk">app</span>:<span class="ys"> tool</span>
+        <span class="yk">purpose</span>:<span class="ys"> debug</span>
+    <span class="yk">spec</span>:
+      <span class="yk">containers</span>:
+        - <span class="yk">name</span>:<span class="ys"> tool</span>
+          <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+          <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">            <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: Pod가 거부되면 예외 반영 전, 몇 초 뒤 dry-run만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="legacy-5" data-title="ruleNames에 autogen 규칙 이름"><p class="crumb">실습 B · 예외 Namespace와 규칙 이름</p><header><h2 tabindex="-1"><span class="no">5</span> ruleNames에 autogen 규칙 이름 <span class="bd bd-after">적용 후</span><span class="bdt">autogen 이름</span></h2><span class="sl">슬라이드 S20</span></header><p class="eff">ruleNames에 autogen-no-privileged를 더하면 Deployment도 통과하고 정책 세대는 그대로다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>no-privileged만 (4단계)<br><code>Deployment 거부</code></td><td>+ autogen-no-privileged<br><code>Deployment 통과 · gen=3</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">ruleNames에 autogen 규칙 추가</div><div class="cmd"><pre><code>kubectl apply -f 32-polex-tool-autogen.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">policyexception.kyverno.io/tool-privileged configured</pre></div><div class="gy"><details class="yp" open data-file="32-polex-tool-autogen.yaml" data-sha="8c5225d8b1011c3d531defbf3e530d037e2642a418c73a237813489e53d5f335"><summary>YAML 보기 · 32-polex-tool-autogen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-privileged</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29-exceptions</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-no-privileged</span>
+      <span class="yk">ruleNames</span>:
+        - no-privileged
+<span class="hl hl-good" data-n="← Deployment 규칙 이름">        - autogen-no-privileged</span>
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+            - Deployment
+          <span class="yk">namespaces</span>:
+            - kca29
+          <span class="yk">names</span>:
+            - &quot;tool*&quot;
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Deployment 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 21-deploy-tool.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">deployment.apps/tool created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="21-deploy-tool.yaml" data-sha="eaa36073bc1a96d9a3bcac56af590a42436053d44bcd57950bd369da7a59769f"><summary>YAML 보기 · 21-deploy-tool.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> apps/v1</span>
+<span class="hl hl-key" data-n="← autogen 규칙 대상"><span class="yk">kind</span>:<span class="ys"> Deployment</span></span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="yk">spec</span>:
+  <span class="yk">replicas</span>:<span class="ys"> 1</span>
+  <span class="yk">selector</span>:
+    <span class="yk">matchLabels</span>:
+      <span class="yk">app</span>:<span class="ys"> tool</span>
+  <span class="yk">template</span>:
+    <span class="yk">metadata</span>:
+      <span class="yk">labels</span>:
+        <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+        <span class="yk">app</span>:<span class="ys"> tool</span>
+        <span class="yk">purpose</span>:<span class="ys"> debug</span>
+    <span class="yk">spec</span>:
+      <span class="yk">containers</span>:
+        - <span class="yk">name</span>:<span class="ys"> tool</span>
+          <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+          <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">            <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">정책은 그대로</div><div class="cmd"><pre><code>kubectl get clusterpolicy kca29-no-privileged -o jsonpath=&#x27;gen={.metadata.generation} autogen=[{.status.autogen.rules[*].name}]{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">gen=3 autogen=[autogen-no-privileged autogen-cronjob-no-privileged]</pre></div><p class="stuck">막힐 때: Deployment가 거부되면 예외 반영 전, 몇 초 뒤 dry-run만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="legacy-6" data-title="conditions · 변수 치환 실패"><p class="crumb">실습 C · conditions와 리포트</p><header><h2 tabindex="-1"><span class="no">6</span> conditions · 변수 치환 실패 </h2><span class="sl">슬라이드 S23</span></header><p class="eff">purpose 라벨이 없으면 변수 치환이 실패해 예외만 건너뛰고 정책 거부는 그대로 나온다.</p><div class="grp has-y"><div class="gl"><div class="cn">5단계 예외 삭제 → conditions 예외 생성</div><div class="cmd"><pre><code>kubectl delete -f 32-polex-tool-autogen.yaml
+kubectl apply -f 33-polex-purpose.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">policyexception.kyverno.io &quot;tool-privileged&quot; deleted from kca29-exceptions namespace
+policyexception.kyverno.io/tool-purpose created</pre></div><div class="gy"><details class="yp" open data-file="32-polex-tool-autogen.yaml" data-sha="8c5225d8b1011c3d531defbf3e530d037e2642a418c73a237813489e53d5f335"><summary>YAML 보기 · 32-polex-tool-autogen.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-privileged</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29-exceptions</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-no-privileged</span>
+      <span class="yk">ruleNames</span>:
+        - no-privileged
+<span class="hl hl-good" data-n="← Deployment 규칙 이름">        - autogen-no-privileged</span>
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+            - Deployment
+          <span class="yk">namespaces</span>:
+            - kca29
+          <span class="yk">names</span>:
+            - &quot;tool*&quot;
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="33-polex-purpose.yaml" data-sha="c5589ef335d2ac49905250a964e57ba0a72ef39ffa94318b071f9c9f5f395949"><summary>YAML 보기 · 33-polex-purpose.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-purpose</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29-exceptions</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-no-privileged</span>
+      <span class="yk">ruleNames</span>:
+        - no-privileged
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+          <span class="yk">namespaces</span>:
+            - kca29
+<span class="hl hl-key" data-n="← match 뒤 추가 조건">  <span class="yk">conditions</span>:</span>
+    <span class="yk">any</span>:
+<span class="hl hl-bad" data-n="← 라벨 없으면 치환 실패">      - <span class="yk">key</span>:<span class="ys"> &quot;{{ request.object.metadata.labels.purpose }}&quot;</span></span>
+        <span class="yk">operator</span>:<span class="ys"> Equals</span>
+<span class="hl hl-key" data-n="← 비교 값">        <span class="yk">value</span>:<span class="ys"> debug</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">purpose=debug Pod</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 20-pod-tool-debug.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/tool-debug created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="20-pod-tool-debug.yaml" data-sha="4ab0b2178f94cf470523c192f1143f3e5aa7f81ab0a7c1a8f870400ee56fb8a6"><summary>YAML 보기 · 20-pod-tool-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-debug</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="hl hl-key" data-n="← conditions 비교 값">    <span class="yk">purpose</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> tool</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">        <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">purpose 없음 · purpose=batch Pod</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 22-pod-tool-scan.yaml
+kubectl apply --dry-run=server -f 23-pod-tool-batch.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;22-pod-tool-scan.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca29/tool-scan was blocked due to the following policies 
+
+kca29-no-privileged:
+  no-privileged: &#x27;validation error: privileged 컨테이너 금지. rule no-privileged failed at path /spec/containers/0/securityContext/privileged/&#x27;
+Error from server: error when creating &quot;23-pod-tool-batch.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca29/tool-batch was blocked due to the following policies 
+
+kca29-no-privileged:
+  no-privileged: &#x27;validation error: privileged 컨테이너 금지. rule no-privileged failed at path /spec/containers/0/securityContext/privileged/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="22-pod-tool-scan.yaml" data-sha="c5d755387edbb7df6950c3779723098737829748c0b098e1028e1d415a00151b"><summary>YAML 보기 · 22-pod-tool-scan.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-scan</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="hl hl-bad" data-n="← purpose 라벨 없음">    <span class="yk">app</span>:<span class="ys"> tool</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> tool</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+        <span class="yk">privileged</span>:<span class="ys"> true</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="23-pod-tool-batch.yaml" data-sha="7cac1b8b87ee7e81788c72cb12214727e4601e115db32a527892d6e254b6de70"><summary>YAML 보기 · 23-pod-tool-batch.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-batch</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="hl hl-bad" data-n="← debug 아님">    <span class="yk">purpose</span>:<span class="ys"> batch</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> tool</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+        <span class="yk">privileged</span>:<span class="ys"> true</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: tool-scan이 통과하면 5단계 예외가 남은 것, kubectl get policyexceptions -A 확인</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="legacy-7" data-title="리포트의 skip · exceptions"><p class="crumb">실습 C · conditions와 리포트</p><header><h2 tabindex="-1"><span class="no">7</span> 리포트의 skip · exceptions </h2><span class="sl">슬라이드 S25</span></header><p class="eff">예외로 통과한 Pod는 리포트에 skip으로 남고 exceptions 속성에 예외 이름이 적힌다.</p><div class="grp has-y"><div class="gl"><div class="cn">Pod 실제 생성</div><div class="cmd"><pre><code>kubectl apply -f 20-pod-tool-debug.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/tool-debug created</pre></div><div class="gy"><details class="yp" open data-file="20-pod-tool-debug.yaml" data-sha="4ab0b2178f94cf470523c192f1143f3e5aa7f81ab0a7c1a8f870400ee56fb8a6"><summary>YAML 보기 · 20-pod-tool-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-debug</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> tool</span>
+<span class="hl hl-key" data-n="← conditions 비교 값">    <span class="yk">purpose</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> tool</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-bad" data-n="← 정책 위반">        <span class="yk">privileged</span>:<span class="ys"> true</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">리포트 결과 · exceptions 속성 · 메시지</div><div class="cmd"><pre><code>for i in $(seq 1 60); do kubectl -n kca29 get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;tool-debug&quot;)].results[*]}{.result}{&quot;\n&quot;}{end}&#x27; | grep -qx skip &amp;&amp; break; sleep 2; done; kubectl -n kca29 get polr -o jsonpath=&#x27;{range .items[?(@.scope.name==&quot;tool-debug&quot;)].results[*]}{.policy} {.rule} {.result}{&quot;\n&quot;}exceptions={.properties.exceptions}{&quot;\n&quot;}message={.message}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kca29-no-privileged no-privileged skip
+exceptions=tool-purpose
+message=rule is skipped due to policy exceptionskca29-exceptions/tool-purpose</pre></div><div class="grp"><div class="cn">요약 칸</div><div class="cmd"><pre><code>kubectl -n kca29 get polr -o jsonpath=&#x27;{range .items[*]}{.scope.kind}/{.scope.name} pass={.summary.pass} fail={.summary.fail} skip={.summary.skip}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Pod/tool-debug pass=0 fail=0 skip=1</pre></div><p class="stuck">막힐 때: 결과가 비면 리포트 생성 전(최대 2분), 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="legacy-8" data-title="podSecurity 정책"><p class="crumb">실습 D · podSecurity와 CLI</p><header><h2 tabindex="-1"><span class="no">8</span> podSecurity 정책 <span class="bd bd-before">적용 전</span><span class="bdt">podSecurity 예외 없음</span></h2><span class="sl">슬라이드 S27</span></header><p class="eff">baseline podSecurity 규칙은 hostNetwork Pod를 host namespaces 위반으로 거부한다.</p><div class="grp has-y"><div class="gl"><div class="cn">baseline 정책 적용</div><div class="cmd"><pre><code>kubectl apply -f 12-cpol-psa-baseline.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca29-psa-baseline --timeout=60s</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca29-psa-baseline created
+clusterpolicy.kyverno.io/kca29-psa-baseline condition met</pre></div><div class="gy"><details class="yp" open data-file="12-cpol-psa-baseline.yaml" data-sha="d7c6cb2ad2dc4df1a5a08f7f6947069c1f8ae38ab1e5be176190a70e69fb6ffb"><summary>YAML 보기 · 12-cpol-psa-baseline.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca29-psa-baseline</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> true</span>
+  <span class="yk">rules</span>:
+<span class="hl hl-key" data-n="← 규칙 이름">    - <span class="yk">name</span>:<span class="ys"> baseline</span></span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca29
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">podSecurity</span>:
+<span class="hl hl-key" data-n="← baseline 제어 전체">          <span class="yk">level</span>:<span class="ys"> baseline</span></span>
+          <span class="yk">version</span>:<span class="ys"> latest</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">hostNetwork Pod 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 24-pod-net-tool.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server: error when creating &quot;24-pod-net-tool.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca29/net-tool was blocked due to the following policies 
+
+kca29-psa-baseline:
+  baseline: &#x27;Validation rule &#x27;&#x27;baseline&#x27;&#x27; failed. It violates PodSecurity &quot;baseline:latest&quot;: (Forbidden reason: host namespaces, field error list: [spec.hostNetwork is forbidden, forbidden values found: true])&#x27;</pre></div><div class="gy"><details class="yp" open data-file="24-pod-net-tool.yaml" data-sha="4a5ae3d80ea654bcd3b4e442cd216b0af033fec3fa6bb0431b60f06257741305"><summary>YAML 보기 · 24-pod-net-tool.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> net-tool</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> net-tool</span>
+<span class="yk">spec</span>:
+<span class="hl hl-bad" data-n="← Host Namespaces 위반">  <span class="yk">hostNetwork</span>:<span class="ys"> true</span></span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> net</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: created로 나오면 정책 반영 전, 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="legacy-9" data-title="podSecurity 제어 예외"><p class="crumb">실습 D · podSecurity와 CLI</p><header><h2 tabindex="-1"><span class="no">9</span> podSecurity 제어 예외 <span class="bd bd-after">적용 후</span><span class="bdt">제어 예외</span></h2><span class="sl">슬라이드 S28</span></header><p class="eff">podSecurity 예외는 Host Namespaces 제어만 빼므로 NET_ADMIN을 더한 Pod는 capabilities 위반으로 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>예외 없음 (8단계)<br><code>host namespaces 거부</code></td><td>Host Namespaces 제어만 예외<br><code>net-tool 통과 · NET_ADMIN 거부</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">Host Namespaces 제어 예외 생성</div><div class="cmd"><pre><code>kubectl apply -f 40-polex-psa.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">policyexception.kyverno.io/net-tool-hostns created</pre></div><div class="gy"><details class="yp" open data-file="40-polex-psa.yaml" data-sha="df79e982013254ce183ac3d313b45c3fe5df15597c35035ec946cebd27ce525b"><summary>YAML 보기 · 40-polex-psa.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> net-tool-hostns</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29-exceptions</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-psa-baseline</span>
+      <span class="yk">ruleNames</span>:
+<span class="hl hl-key" data-n="← podSecurity 규칙">        - baseline</span>
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+          <span class="yk">namespaces</span>:
+            - kca29
+          <span class="yk">names</span>:
+            - &quot;net-tool*&quot;
+<span class="hl hl-good" data-n="← 제어 단위 예외">  <span class="yk">podSecurity</span>:</span>
+<span class="hl hl-good" data-n="← 이 제어만">    - <span class="yk">controlName</span>:<span class="ys"> Host Namespaces</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">hostNetwork Pod</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 24-pod-net-tool.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/net-tool created (server dry run)</pre></div><div class="gy"><details class="yp" open data-file="24-pod-net-tool.yaml" data-sha="4a5ae3d80ea654bcd3b4e442cd216b0af033fec3fa6bb0431b60f06257741305"><summary>YAML 보기 · 24-pod-net-tool.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> net-tool</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> net-tool</span>
+<span class="yk">spec</span>:
+<span class="hl hl-bad" data-n="← Host Namespaces 위반">  <span class="yk">hostNetwork</span>:<span class="ys"> true</span></span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> net</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">hostNetwork + NET_ADMIN Pod</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 25-pod-net-tool-admin.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;25-pod-net-tool-admin.yaml&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca29/net-tool-admin was blocked due to the following policies 
+
+kca29-psa-baseline:
+  baseline: &#x27;Validation rule &#x27;&#x27;baseline&#x27;&#x27; failed. It violates PodSecurity &quot;baseline:latest&quot;: (Forbidden reason: non-default capabilities, field error list: [spec.containers[0].securityContext.capabilities.add is forbidden, forbidden values found: [NET_ADMIN]])&#x27;</pre></div><div class="gy"><details class="yp" open data-file="25-pod-net-tool-admin.yaml" data-sha="91acf6396c30c25b294ac907c31fcee4ba99e55b81763f9821192dee532082f1"><summary>YAML 보기 · 25-pod-net-tool-admin.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> net-tool-admin</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca29</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+    <span class="yk">app</span>:<span class="ys"> net-tool</span>
+<span class="yk">spec</span>:
+<span class="hl hl-key" data-n="← Host Namespaces">  <span class="yk">hostNetwork</span>:<span class="ys"> true</span></span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> net</span>
+      <span class="yk">image</span>:<span class="ys"> registry.k8s.io/pause:3.10</span>
+      <span class="yk">securityContext</span>:
+        <span class="yk">capabilities</span>:
+          <span class="yk">add</span>:
+<span class="hl hl-bad" data-n="← Capabilities 위반">            - NET_ADMIN</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: net-tool이 거부되면 예외 반영 전, 몇 초 뒤 dry-run만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-9"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="legacy-10" data-title="CLI --exceptions"><p class="crumb">실습 D · podSecurity와 CLI</p><header><h2 tabindex="-1"><span class="no">10</span> CLI --exceptions <span class="bd bd-after">적용 후</span><span class="bdt">CLI</span></h2><span class="sl">슬라이드 S30</span></header><p class="eff">Kyverno CLI는 --exceptions로 준 예외의 Namespace를 보지 않아 3단계 예외도 적용한다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>클러스터 (3단계)<br><code>kca29 예외 무시 · 거부</code></td><td>kyverno apply --exceptions<br><code>skip: 1 · rc=0</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">3단계 예외를 CLI로</div><div class="cmd"><pre><code>out=&quot;$(kyverno apply 10-cpol-no-privileged.yaml -r 20-pod-tool-debug.yaml --exceptions 30-polex-wrong-ns.yaml 2&gt;&amp;1)&quot;; rc=$?; printf &#x27;%s\n&#x27; &quot;$out&quot; | grep -E &#x27;^(Applying|policy |pass: )&#x27;; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Applying 3 policy rule(s) to 1 resource(s) with 1 exception(s)...
+pass: 0, fail: 0, warn: 0, error: 0, skip: 1 
+rc=0</pre></div><div class="gy"><details class="yp" open data-file="30-polex-wrong-ns.yaml" data-sha="608dda04687d9aa45f066f5fc3fa7dfc9dd237bc1101db3fe84146a500b0981f"><summary>YAML 보기 · 30-polex-wrong-ns.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-wrong-ns</span>
+<span class="hl hl-bad" data-n="← exceptionNamespace 아님">  <span class="yk">namespace</span>:<span class="ys"> kca29</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-no-privileged</span>
+      <span class="yk">ruleNames</span>:
+        - no-privileged
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+          <span class="yk">namespaces</span>:
+            - kca29
+          <span class="yk">names</span>:
+            - &quot;tool-*&quot;
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">4단계 예외를 CLI로</div><div class="cmd"><pre><code>out=&quot;$(kyverno apply 10-cpol-no-privileged.yaml -r 20-pod-tool-debug.yaml -r 21-deploy-tool.yaml --exceptions 31-polex-tool.yaml 2&gt;&amp;1)&quot;; rc=$?; printf &#x27;%s\n&#x27; &quot;$out&quot; | grep -E &#x27;^(Applying|policy |pass: )&#x27;; echo &quot;rc=${rc}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Applying 3 policy rule(s) to 2 resource(s) with 1 exception(s)...
+policy kca29-no-privileged -&gt; resource kca29/Deployment/tool failed:
+pass: 0, fail: 1, warn: 0, error: 0, skip: 1 
+rc=1</pre></div><div class="gy"><details class="yp" open data-file="31-polex-tool.yaml" data-sha="bced65856e8bd4eacedbfb982467748b80c8cbbd9c1bb2fc50c5227f87692b3a"><summary>YAML 보기 · 31-polex-tool.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v2</span>
+<span class="yk">kind</span>:<span class="ys"> PolicyException</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tool-privileged</span>
+<span class="hl hl-good" data-n="← exceptionNamespace">  <span class="yk">namespace</span>:<span class="ys"> kca29-exceptions</span></span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca29</span>
+<span class="yk">spec</span>:
+  <span class="yk">exceptions</span>:
+    - <span class="yk">policyName</span>:<span class="ys"> kca29-no-privileged</span>
+      <span class="yk">ruleNames</span>:
+<span class="hl hl-key" data-n="← Pod 규칙만">        - no-privileged</span>
+  <span class="yk">match</span>:
+    <span class="yk">any</span>:
+      - <span class="yk">resources</span>:
+          <span class="yk">kinds</span>:
+            - Pod
+            - Deployment
+          <span class="yk">namespaces</span>:
+            - kca29
+          <span class="yk">names</span>:
+<span class="hl hl-key" data-n="← 이름 와일드카드">            - &quot;tool*&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: kyverno: command not found면 Kyverno CLI v1.19.2 설치 후 source ./env.sh</p><label class="chk"><input type="checkbox" data-k="legacy-10"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="D-결과" data-title="결과 비교"><p class="crumb">실습 D · podSecurity와 CLI</p><header><h2 tabindex="-1"><span class="no">결과</span> 결과 비교 </h2><span class="sl">슬라이드 S31</span></header><p class="eff">단계별 결과와 문서·v1.19.2 동작이 다른 곳을 표로 모은다.</p><table>
+<tr><th>항목</th><th>결과</th><th>단계</th></tr>
+<tr><td>활성화</td><td><code>--enablePolicyException=true</code>·<code>--exceptionNamespace=kca29-exceptions</code>(Helm <code>features.policyExceptions</code>)</td><td>0</td></tr>
+<tr><td>exclude</td><td>정책 세대 +1, names 조건으로 autogen 규칙 없음 → Deployment 검사도 사라짐</td><td>2</td></tr>
+<tr><td>Namespace 밖 예외</td><td>경고와 함께 생성, 적용 안 됨(Pod 거부 그대로)</td><td>3</td></tr>
+<tr><td>ruleNames</td><td>Pod 규칙 이름만이면 Deployment는 <code>autogen-no-privileged</code>로 거부, autogen 이름을 더해야 통과</td><td>4~5</td></tr>
+<tr><td>정책 변경</td><td>예외는 정책을 바꾸지 않음(세대 그대로)</td><td>5</td></tr>
+<tr><td>conditions</td><td>match 뒤 추가 조건, 변수 치환 실패면 예외만 건너뜀(정책 결과는 그대로 fail)</td><td>6</td></tr>
+<tr><td>리포트</td><td>결과 <code>skip</code>, <code>properties.exceptions</code>에 예외 이름, 메시지에 <code>Namespace/이름</code></td><td>7</td></tr>
+<tr><td>podSecurity</td><td>지정한 제어만 빠지고 남은 위반은 그대로 거부</td><td>8~9</td></tr>
+<tr><td>CLI <code>--exceptions</code></td><td>exceptionNamespace를 보지 않음, autogen 이름 규칙은 같음</td><td>10</td></tr>
+</table>
+<table>
+<tr><th>항목</th><th>문서(1.19)</th><th>v1.19.2 동작</th><th>단계</th></tr>
+<tr><td>Namespace 밖 예외</td><td>플래그로 허용 Namespace 지정만 안내</td><td>생성은 됨(경고 <code>PolicyException resource namespace must match the defined namespace.</code>), 읽지 않음</td><td>3</td></tr>
+<tr><td>skip 메시지</td><td>예시는 공백 있음</td><td><code>policy exceptions</code> 뒤 공백 없이 <code>Namespace/이름</code></td><td>7</td></tr>
+</table><label class="chk"><input type="checkbox" data-k="D-결과"> 이 단계 완료</label></section>
+<section class="page step" id="step-18" data-k="D-과제" data-title="실습 과제 KCA-D6-017"><p class="crumb">실습 D · podSecurity와 CLI</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D6-017 </h2><span class="sl">슬라이드 S32·S33</span></header><p class="eff">answer/kca29-exception.yaml에 PolicyException 하나를 써서 Deployment와 그 Pod만 host namespace 검사에서 빼고 나머지 결과는 그대로 둔다.</p><table class="req"><tr><th>파일</th><td><code>answer/kca29-exception.yaml (mkdir -p answer), kyverno.io/v2 PolicyException 하나</code></td></tr><tr><th>이름·Namespace</th><td><code>이름 자유, Namespace kca29-exceptions</code></td></tr><tr><th>예외 규칙</th><td><code>정책 kca29-no-host-ns의 host-ns와 그 Deployment용 autogen 규칙, 와일드카드 없이 이름으로</code></td></tr><tr><th>대상</th><td><code>Namespace ops의 Pod·Deployment 중 이름이 debug-tool로 시작하고 라벨 team이 sre</code></td></tr><tr><th>제외</th><td><code>require-team 규칙과 CronJob은 예외 대상 아님</code></td></tr><tr><th>확인</th><td><code>검증 명령 2개(정책·리소스는 임시 폴더에 만들고 끝나면 삭제, 클러스터 사용 안 함)</code></td></tr></table><div class="grp"><div class="cn">답안 폴더 만들기</div><div class="cmd"><pre><code>mkdir -p answer</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">검증 1: 실패 줄·요약 줄 (CLI, 클러스터 없음)</div><div class="cmd"><pre><code>d=&quot;$(mktemp -d)&quot;; f=&quot;${KCA_Q017_FILE:-answer/kca29-exception.yaml}&quot;
+cat &gt; &quot;$d/policy.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca29-no-host-ns
+spec:
+  background: true
+  rules:
+    - name: host-ns
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      validate:
+        failureAction: Enforce
+        message: &quot;host namespaces are not allowed&quot;
+        pattern:
+          spec:
+            =(hostPID): &quot;false&quot;
+            =(hostIPC): &quot;false&quot;
+            =(hostNetwork): &quot;false&quot;
+    - name: require-team
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      validate:
+        failureAction: Enforce
+        message: &quot;label team is required&quot;
+        pattern:
+          metadata:
+            labels:
+              team: &quot;?*&quot;
+Y
+cat &gt; &quot;$d/res.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: debug-tool, namespace: ops, labels: {team: sre}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: debug-tool}}
+  template:
+    metadata: {labels: {app: debug-tool, team: sre}}
+    spec: {hostPID: true, containers: [{name: c, image: busybox:1.36}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: debug-tool-6c9d8f7b5-q7w2m, namespace: ops, labels: {app: debug-tool, team: sre}}
+spec: {hostPID: true, containers: [{name: c, image: busybox:1.36}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: debug-tool-dev, namespace: ops, labels: {team: dev}}
+spec: {hostPID: true, containers: [{name: c, image: busybox:1.36}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: debug-tool, namespace: default, labels: {team: sre}}
+spec: {hostPID: true, containers: [{name: c, image: busybox:1.36}]}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: debug-tool-nightly, namespace: ops, labels: {team: sre}}
+spec:
+  schedule: &quot;0 3 * * *&quot;
+  jobTemplate:
+    spec:
+      template:
+        metadata: {labels: {team: sre}}
+        spec: {hostPID: true, restartPolicy: Never, containers: [{name: c, image: busybox:1.36}]}
+Y
+out=&quot;$(kyverno apply &quot;$d/policy.yaml&quot; -r &quot;$d/res.yaml&quot; --exceptions &quot;$f&quot; 2&gt;/dev/null)&quot;; rc=$?; printf &#x27;%s\n&#x27; &quot;$out&quot; | grep -E &#x27;^(policy .* -&gt; resource .* failed:|pass: )&#x27;; echo &quot;rc=${rc}&quot;; rm -rf &quot;${d:?}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">policy kca29-no-host-ns -&gt; resource ops/Pod/debug-tool-dev failed:
+policy kca29-no-host-ns -&gt; resource default/Pod/debug-tool failed:
+policy kca29-no-host-ns -&gt; resource ops/CronJob/debug-tool-nightly failed:
+pass: 5, fail: 3, warn: 0, error: 0, skip: 2 
+rc=1</pre></div><div class="grp"><div class="cn">검증 2: 답안 필드 요약</div><div class="cmd"><pre><code>f=&quot;${KCA_Q017_FILE:-answer/kca29-exception.yaml}&quot;; kyverno jp query -c -i &quot;$f&quot; &#x27;{api: apiVersion, kind: kind, ns: metadata.namespace, pol: spec.exceptions[].policyName, rules: sort(spec.exceptions[].ruleNames[])}&#x27; 2&gt;/dev/null | tail -n 1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">{&quot;api&quot;:&quot;kyverno.io/v2&quot;,&quot;kind&quot;:&quot;PolicyException&quot;,&quot;ns&quot;:&quot;kca29-exceptions&quot;,&quot;pol&quot;:[&quot;kca29-no-host-ns&quot;],&quot;rules&quot;:[&quot;autogen-host-ns&quot;,&quot;host-ns&quot;]}</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+과제 답안: answer/kca29-exception.yaml (.../KCA_29/answer/kca29-exception.yaml)
+...
+RESULT pass=122 fail=0
+실습 리소스는 남겨 둠. 초기화: ./reset.sh</pre></div><p class="stuck">막힐 때: Deployment가 failed면 ruleNames의 autogen 규칙 이름, 해시 붙은 Pod가 failed면 names 와일드카드, skip이 4면 ruleNames 와일드카드, 검증 2의 ns가 다르면 metadata.namespace 확인</p><label class="chk"><input type="checkbox" data-k="D-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-19" data-k="D-판정" data-title="자동 판정(선택)"><p class="crumb">실습 D · podSecurity와 CLI</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~10단계를 자동 실행해 fail=0이면 정상이다(답안이 없으면 과제 판정 SKIP, 약 5분).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 과제 답안 없음(answer/kca29-exception.yaml 또는 KCA_Q017_FILE), KCA-D6-017 판정 생략
+
+RESULT pass=117 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="D-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-20" data-k="E-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S43</span></header><p class="eff">reset은 실습 정책·예외와 두 Namespace 안 리소스를 지우고 빈 처음 상태를 다시 만들고, teardown은 클러스터와 전용 kubeconfig까지 지운다(answer/·~/.kca-lab/bin 유지).</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca29, Namespace kca29·kca29-exceptions, 실습 정책·예외 없음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca29&quot; ...
+Deleted nodes: [&quot;kca29-control-plane&quot;]
+정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="E-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><p><span class="sl">슬라이드 S34</span></p><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>kind 생성 중 control-plane 실패</td><td>메모리 부족, 다른 kind 클러스터 실행 중</td><td><code>kind get clusters</code>, Docker 메모리 4GiB 이상, 필요 없는 클러스터는 소유자가 직접 정리</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca29</code></td></tr>
+<tr><td>setup: 예외 플래그 ERROR</td><td>01-values.yaml 변경·누락</td><td><code>features.policyExceptions.enabled: true</code>·<code>namespace: kca29-exceptions</code> 확인 후 <code>./setup.sh</code></td></tr>
+<tr><td>예외를 만들었는데 계속 거부</td><td>Pod·Deployment 모두: 예외 Namespace가 <code>kca29-exceptions</code>가 아님, 반영 전(수 초) · Deployment만: ruleNames에 <code>autogen-no-privileged</code> 없음</td><td><code>kubectl get policyexceptions -A</code>, 몇 초 뒤 제출만 다시</td></tr>
+<tr><td>3단계 Pod가 통과</td><td>2단계 exclude 정책이 남음</td><td><code>kubectl apply -f 10-cpol-no-privileged.yaml</code></td></tr>
+<tr><td>6단계 tool-scan이 통과</td><td>5단계 예외 <code>tool-privileged</code>가 남음</td><td><code>kubectl delete -f 32-polex-tool-autogen.yaml</code></td></tr>
+<tr><td>7단계 결과가 비어 있음</td><td>리포트 생성 전</td><td>최대 2분, 마지막 명령만 다시</td></tr>
+<tr><td><code>kyverno: command not found</code>·버전 다름</td><td>Kyverno CLI v1.19.2 미설치 또는 env.sh 전에 설치</td><td>CLI 설치 단계 → <code>source ./env.sh</code>, 출력에 <code>kyverno=1.19.2</code></td></tr>
+<tr><td>reset: <code>실습 외 리소스 존재</code></td><td>kca29·kca29-exceptions에 실습 라벨 없이 직접 만든 리소스</td><td>출력된 리소스를 확인해 직접 정리 후 <code>./reset.sh</code></td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+<tr><td>거부 문구가 출력과 다름</td><td>Kyverno v1.19.2가 아님</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+</table><p class="note">Pod·Deployment 제출은 7단계 tool-debug 하나만 저장되고 나머지는 서버 dry-run입니다. 긴 줄은 ...로 줄였고, kyverno.io deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca29-guide-v1", TOTAL=20;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+metricsConfig:
+  namespaces:
+    exclude:
+      - kca30-skip
+  bucketBoundaries: [0.1, 1, 10]
+  metricsExposure:
+    kyverno_policy_results:
+      disabledLabelDimensions:
+        - resource_kind

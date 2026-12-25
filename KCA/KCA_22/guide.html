@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCA 22 실습 · JMESPath · foreach</title>
+<script>try{var t=localStorage.getItem("kca22-guide-v1"+":theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<style>
+:root{color-scheme:light;--onacc:#fff;--ink:#111;--cpbg:#2c3a52;--cpfg:#eef2f8;--bdbefore:#6b7280;--bdafter:#15803d;--bg:#f7f8fa;--card:#fff;--fg:#1b2230;--sub:#5d6b82;--line:#dfe3ea;--accent:#0b7469;--cur:#e3f3f1;--code:#0f1522;--codefg:#e6edf6;--ok:#1d7f4f;--outbg:#eef1f6;--outfg:#3b4658;--font:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--side:300px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}}
+:root[data-theme="dark"]{color-scheme:dark;--onacc:#06201d;--bg:#0d1424;--card:#131c2f;--fg:#eef2f8;--sub:#9aa7bd;--line:#2c3a52;--accent:#5fd3c3;--cur:#1a2e3a;--code:#060a14;--codefg:#e6edf6;--ok:#5fd3a0;--outbg:#18233a;--outfg:#b3c0d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--font)}
+.top{position:fixed;top:0;left:0;right:0;height:56px;z-index:20;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sp{flex:1}
+.top .pos{font-size:14px;color:var(--sub);white-space:nowrap}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#navbtn{display:none}
+nav{position:fixed;top:56px;bottom:0;left:0;width:var(--side);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:10px 0 40px;z-index:15}
+nav ul,nav ol{list-style:none;margin:0;padding:0}
+nav .sec>span{display:block;font-size:12px;color:var(--sub);padding:12px 16px 4px;font-weight:600}
+nav a{display:flex;gap:6px;align-items:baseline;padding:5px 16px;color:var(--fg);text-decoration:none;font-size:14px;line-height:1.4}
+nav a:hover{background:var(--cur)}
+nav a.cur{background:var(--cur);color:var(--accent);font-weight:700}
+nav .nn{color:var(--accent);min-width:2.2em}
+nav .mk{flex:none;width:12px;height:12px;border:1.5px solid var(--line);border-radius:3px;position:relative;top:1px}
+nav a.ok .mk{background:var(--ok);border-color:var(--ok)}
+nav a.ok .mk:after{content:"";position:absolute;left:3px;top:0;width:3px;height:7px;border:solid var(--onacc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .extra a{color:var(--sub)}
+main{margin-left:var(--side);padding:76px 32px 110px;max-width:calc(var(--side) + 980px)}
+.page{display:none;max-width:920px}
+.page.on{display:block}
+.page h2{font-size:24px;margin:4px 0 8px;outline:none;scroll-margin-top:72px}
+.step header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.crumb{margin:0;font-size:13px;color:var(--sub)}
+.sl{font-size:13px;color:var(--sub);white-space:nowrap}
+.no{color:var(--accent);margin-right:4px}
+.why{margin:6px 0 12px;color:var(--sub)}
+.eff{margin:6px 0 10px;font-size:17px;font-weight:600} .ba{margin:4px 0 12px} .ba td{width:50%} .ba code{font-size:.88em} .stuck{font-size:14px;color:var(--sub);margin:8px 0}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:2px 8px;vertical-align:3px;margin-left:6px;color:#fff} .bd-before{background:var(--bdbefore)} .bd-after{background:var(--bdafter)} .bdt{font-size:13px;color:var(--sub);font-weight:400;margin-left:6px;vertical-align:2px}
+.grp{margin:0 0 22px}
+.page{max-width:1240px} main{max-width:calc(var(--side) + 1300px)}
+.grp.has-y{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.yp{margin:0 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)} .yp summary{padding:6px 10px;font:600 12.5px var(--mono);color:var(--sub)}
+.ycode{margin:0} .ycode pre{border-radius:0 0 8px 8px;font-size:12.5px;line-height:1.55;padding-right:60px}
+.yk{color:#7cc7ff} .ys{color:#f3d28b} .yc{color:#8a96aa}
+.hl{display:inline-block;min-width:100%;font-weight:700;margin-left:-14px;padding-left:14px;color:var(--ink)} .hl .yk,.hl .ys{color:var(--ink)}
+.hl::after{content:attr(data-n);display:inline-block;margin-left:10px;font:700 11px var(--font);padding:1px 6px;border-radius:3px;color:#fff;background:var(--ink)}
+.hl-key{background:#fcd34d} .hl-bad{background:#fca5a5} .hl-good{background:#86efac}
+.hl-bad::after{background:#b91c1c} .hl-good::after{background:#15803d} .hl-key::after{background:#92400e}
+@media (max-width:1100px){.grp.has-y{display:block} .yp{margin-top:8px}}
+@media print{.yp{break-inside:avoid} .hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}} .cn{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.ob{margin:6px 0 2px 22px;font-size:11.5px;color:var(--sub);font-weight:600}
+.grp .out{margin:0 0 0 22px;background:var(--outbg);color:var(--outfg);border:1px solid var(--line);border-radius:6px;font-size:12.5px;opacity:1;padding:10px 14px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:15px} td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top} th{color:var(--sub);font-weight:500}
+code{font-family:var(--mono);font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+.cmd pre,.out{margin:0;background:var(--code);color:var(--codefg);font:14px/1.5 var(--mono);padding:12px 70px 12px 14px;border-radius:8px;overflow-x:auto;white-space:pre}
+.out{padding-right:14px;font-size:13px;opacity:.92;white-space:pre-wrap;word-break:break-all}
+.cp{position:absolute;top:8px;right:8px;font:12px var(--font);background:var(--cpbg);color:var(--cpfg);border:0;border-radius:5px;padding:4px 9px}
+.cp.ok{background:var(--ok)}
+details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
+.chk{display:inline-flex;gap:8px;align-items:center;margin:14px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}
+.page.step.isdone .chk{border-color:var(--ok);color:var(--ok)}
+.pager{position:fixed;left:var(--side);right:0;bottom:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;background:var(--card);border-top:1px solid var(--line)}
+.pager .track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:520px}
+.pager .fill{height:100%;width:0;background:var(--ok)}
+#next{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.note{font-size:14px;color:var(--sub)}
+#todo a{color:var(--accent)}
+@media (max-width:900px){
+  #navbtn{display:inline-block}
+  nav{transform:translateX(-100%);transition:transform .15s;width:min(86vw,var(--side));box-shadow:0 0 0 100vmax rgba(0,0,0,0);}
+  body.navopen nav{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  main{margin-left:0;padding:72px 16px 110px}
+  .pager{left:0;padding:10px 16px}
+  .top h1{font-size:15px}
+  #clr{padding:6px 8px;font-size:12px}
+}
+@media print{.top,nav,.pager{display:none} main{margin:0;padding:0} .page{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button type="button" id="navbtn" aria-controls="nav" aria-expanded="false">목차</button>
+  <h1>KCA 22 실습 · JMESPath · foreach</h1><span class="sp"></span><span class="pos" id="pos"></span>
+  <button type="button" id="thm" title="다크·라이트 전환">테마</button>
+  <button type="button" id="clr" title="체크와 현재 위치 초기화">진행 초기화</button>
+</div>
+<nav id="nav" aria-label="실습 단계">
+  <ul>
+    <li class="extra"><a href="#overview" data-page="overview"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>개요</a></li>
+    <li class="sec"><span>준비</span><ol><li><a href="#step-1" data-page="step-1" data-k="prep-A1"><span class="mk" aria-hidden="true"></span><span class="nn">A1</span> 자료 받기</a></li><li><a href="#step-2" data-page="step-2" data-k="prep-A2"><span class="mk" aria-hidden="true"></span><span class="nn">A2</span> 도구 확인</a></li><li><a href="#step-3" data-page="step-3" data-k="prep-A3"><span class="mk" aria-hidden="true"></span><span class="nn">A3</span> 환경 만들기</a></li><li><a href="#step-4" data-page="step-4" data-k="prep-A4"><span class="mk" aria-hidden="true"></span><span class="nn">A4</span> 이 터미널을 실습 클러스터에 연결</a></li></ol></li><li class="sec"><span>실습 A · JMESPath 함수</span><ol><li><a href="#step-5" data-page="step-5" data-k="legacy-0"><span class="mk" aria-hidden="true"></span><span class="nn">0</span> 정책 없이 Pod 제출</a></li><li><a href="#step-6" data-page="step-6" data-k="legacy-1"><span class="mk" aria-hidden="true"></span><span class="nn">1</span> JMESPath 함수로 주석 만들기</a></li><li><a href="#step-7" data-page="step-7" data-k="legacy-2"><span class="mk" aria-hidden="true"></span><span class="nn">2</span> add에 종류가 다른 값</a></li></ol></li><li class="sec"><span>실습 B · foreach와 element</span><ol><li><a href="#step-8" data-page="step-8" data-k="legacy-3"><span class="mk" aria-hidden="true"></span><span class="nn">3</span> message에 element 쓰기</a></li><li><a href="#step-9" data-page="step-9" data-k="legacy-4"><span class="mk" aria-hidden="true"></span><span class="nn">4</span> foreach로 컨테이너마다 deny</a></li></ol></li><li class="sec"><span>실습 C · elementScope</span><ol><li><a href="#step-10" data-page="step-10" data-k="legacy-5"><span class="mk" aria-hidden="true"></span><span class="nn">5</span> elementScope 생략 · map 요소</a></li><li><a href="#step-11" data-page="step-11" data-k="legacy-6"><span class="mk" aria-hidden="true"></span><span class="nn">6</span> elementScope: false</a></li><li><a href="#step-12" data-page="step-12" data-k="legacy-7"><span class="mk" aria-hidden="true"></span><span class="nn">7</span> 문자열 목록 + elementScope: true</a></li><li><a href="#step-13" data-page="step-13" data-k="legacy-8"><span class="mk" aria-hidden="true"></span><span class="nn">8</span> 문자열 목록 · elementScope 생략</a></li></ol></li><li class="sec"><span>실습 D · 중첩 foreach</span><ol><li><a href="#step-14" data-page="step-14" data-k="legacy-9"><span class="mk" aria-hidden="true"></span><span class="nn">9</span> 중첩 foreach · element0 · elementIndex</a></li><li><a href="#step-15" data-page="step-15" data-k="legacy-10"><span class="mk" aria-hidden="true"></span><span class="nn">10</span> 안쪽 foreach preconditions</a></li><li><a href="#step-16" data-page="step-16" data-k="legacy-11"><span class="mk" aria-hidden="true"></span><span class="nn">11</span> as 필드</a></li></ol></li><li class="sec"><span>실습 E · mutate foreach 순서</span><ol><li><a href="#step-17" data-page="step-17" data-k="legacy-12"><span class="mk" aria-hidden="true"></span><span class="nn">12</span> JSON patch remove · 기본 순서</a></li><li><a href="#step-18" data-page="step-18" data-k="legacy-13"><span class="mk" aria-hidden="true"></span><span class="nn">13</span> order: Descending</a></li><li><a href="#step-19" data-page="step-19" data-k="E-결과"><span class="mk" aria-hidden="true"></span><span class="nn">결과</span> 결과 비교</a></li><li><a href="#step-20" data-page="step-20" data-k="E-과제"><span class="mk" aria-hidden="true"></span><span class="nn">과제</span> 실습 과제 KCA-D5-098</a></li><li><a href="#step-21" data-page="step-21" data-k="E-판정"><span class="mk" aria-hidden="true"></span><span class="nn">판정</span> 자동 판정(선택)</a></li></ol></li><li class="sec"><span>끝내기</span><ol><li><a href="#step-22" data-page="step-22" data-k="F-정리"><span class="mk" aria-hidden="true"></span><span class="nn">정리</span> 정리</a></li></ol></li>
+    <li class="sec"><span>마무리</span><ol class="extra">
+      <li><a href="#done" data-page="done"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>완료</a></li>
+      <li><a href="#trouble" data-page="trouble"><span class="mk" aria-hidden="true" style="visibility:hidden"></span>문제 해결</a></li>
+    </ol></li>
+  </ul>
+</nav>
+<main>
+<p class="note">Kyverno 정책 실습 – KCA 시험 대비. 본 자료는 Linux Foundation·CNCF와 무관한 독립 교육자료입니다.</p>
+<section class="page" id="overview" data-title="개요"><h2 tabindex="-1">개요</h2><table>
+<tr><th>항목</th><th>값</th></tr>
+<tr><td>배포 변수</td><td><code>LAB_REPO=jangh-lee/cloudnative-cert-labs</code>(main 브랜치)</td></tr>
+<tr><td>목표</td><td>정책 안 JMESPath 함수(Kyverno 확장 포함)와 foreach <code>element</code>·<code>elementScope</code>·중첩·<code>order</code>가 실제로 어떻게 동작하는지 출력에서 확인</td></tr>
+<tr><td>범위</td><td>단계 0~13 + 과제, 클러스터 <code>kca22</code>, Pod 제출은 <code>--dry-run=server</code>(저장 안 함), 실제 Pod는 과제만, CLI <code>kyverno jp</code>는 28강</td></tr>
+<tr><td>버전</td><td>kind v0.33.0 · node v1.35.8 · Kyverno v1.19.2(chart 3.9.2) 고정 · <b>v1.20 이상 설치 금지</b>(ClusterPolicy 미실행)</td></tr>
+<tr><td>필요 도구</td><td>Docker(4GiB 이상), kind, kubectl v1.35.x(실습용 <code>~/.kca-lab/bin/kubectl</code>, 1.34~1.36), helm 3.14+ · macOS 또는 Linux</td></tr>
+<tr><td>시간</td><td>준비 약 4분, 실습 약 20분</td></tr>
+<tr><td>네트워크</td><td>가이드는 오프라인 열람, setup은 node 이미지·chart 다운로드(과제 Pod만 nginx·busybox·pause 이미지 받기)</td></tr>
+<tr><td>격리</td><td>전용 kubeconfig <code>~/.kca-lab/</code>, 기존 클러스터·<code>~/.kube/config</code>·현재 context·helm repo 설정 변경 없음</td></tr>
+<tr><td>검증</td><td>아래 명령·출력 그대로 실행 확인</td></tr>
+</table></section>
+<section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소를 받으면 실습 폴더 KCA/KCA_22가 생긴다.</p><div class="grp"><div class="cn">저장소 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
+cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_22&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
+00-namespace.yaml
+01-pod-fn.yaml
+02-pods-each.yaml
+03-pods-scope.yaml
+04-pod-nest.yaml
+05-pod-debug.yaml
+11-cpol-fn.yaml
+12-cpol-fn-add.yaml
+13-cpol-each-msg.yaml
+14-cpol-each.yaml
+15-cpol-scope.yaml
+16-cpol-scope-false.yaml
+17-cpol-scope-str-true.yaml
+18-cpol-scope-str.yaml
+19-cpol-nest.yaml
+20-cpol-nest-pre.yaml
+21-cpol-nest-as.yaml
+22-cpol-drop.yaml
+23-cpol-drop-desc.yaml
+README.md
+env.sh
+guide.html
+lib.sh
+manifest.yaml
+reset.sh
+setup.sh
+teardown.sh
+verify.sh</pre></div><p class="stuck">막힐 때: 막히면 git --version과 LAB_REPO 값을 확인</p><label class="chk"><input type="checkbox" data-k="prep-A1"> 이 단계 완료</label></section>
+<section class="page step" id="step-2" data-k="prep-A2" data-title="도구 확인"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A2</span> 도구 확인 </h2><span class="sl">슬라이드 S05</span></header><p class="eff">Docker·kind·helm과 실습용 kubectl v1.35가 있어야 setup이 동작한다(시스템 kubectl은 그대로).</p><div class="grp"><div class="cn">실습용 kubectl v1.35.8 받기·sha256 확인 성공 시에만 설치 (시스템 kubectl 미변경)</div><div class="cmd"><pre><code>OS=$(uname -s | tr A-Z a-z); ARCH=$(uname -m | sed &#x27;s/x86_64/amd64/;s/aarch64/arm64/&#x27;); U=https://dl.k8s.io/release/v1.35.8/bin/$OS/$ARCH/kubectl
+mkdir -p ~/.kca-lab/bin &amp;&amp; (cd ~/.kca-lab/bin &amp;&amp; T=&quot;$(mktemp kubectl.XXXXXX)&quot; &amp;&amp; { curl -fsSLo &quot;$T&quot; &quot;$U&quot; &amp;&amp; echo &quot;$(curl -fsSL &quot;$U.sha256&quot;)  $T&quot; | shasum -a 256 -c &amp;&amp; chmod +x &quot;$T&quot; &amp;&amp; mv &quot;$T&quot; kubectl || { rm -f &quot;$T&quot;; false; }; })</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">kubectl.XXXXXX: OK</pre></div><div class="grp"><div class="cn">도구 버전 확인 (출력 예시)</div><div class="cmd"><pre><code>docker version --format &#x27;{{.Server.Version}}&#x27;
+kind version
+~/.kca-lab/bin/kubectl version --client
+helm version --short</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">29.5.2
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.35.8
+Kustomize Version: v5.7.1
+v4.3.2+g8346aaa</pre></div><p class="stuck">막힐 때: 기준: Docker 4GiB+, kind v0.33.0, kubectl v1.35.x(1.34~1.36, ~/.kca-lab/bin), helm 3.14+. 다른 경로면 KCA_KUBECTL=&lt;경로&gt;</p><label class="chk"><input type="checkbox" data-k="prep-A2"> 이 단계 완료</label></section>
+<section class="page step" id="step-3" data-k="prep-A3" data-title="환경 만들기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A3</span> 환경 만들기 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">setup.sh가 kind 클러스터 kca22, Kyverno v1.19.2(chart 3.9.2), 빈 Namespace kca22를 준비한다(v1.20 이상은 이 실습 정책 미실행).</p><div class="grp"><div class="cn">클러스터·Kyverno·Namespace 준비</div><div class="cmd"><pre><code>./setup.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">==&gt; 도구 점검 (Darwin)
+    kind v0.33.0 · kubectl v1.35.8 (~/.kca-lab/bin/kubectl) · helm v4.3.2 · docker 29.5.2
+==&gt; inotify 점검
+    max_user_instances=512
+==&gt; kind 클러스터 kca22
+==&gt; Kyverno v1.19.2 설치 (chart 3.9.2)
+    reg.kyverno.io/kyverno/kyverno:v1.19.2
+==&gt; 정책 webhook 대기
+==&gt; 실습 Namespace kca22
+준비 완료: kca22 (Kyverno v1.19.2)
+다음: source ./env.sh
+주의: Kyverno v1.20 이상은 이 실습의 ClusterPolicy를 실행하지 않음. setup.sh가 고정한 v1.19.2만 사용</pre></div><p class="stuck">막힐 때: ERROR 줄 안내대로 고친 뒤 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A3"> 이 단계 완료</label></section>
+<section class="page step" id="step-4" data-k="prep-A4" data-title="이 터미널을 실습 클러스터에 연결"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A4</span> 이 터미널을 실습 클러스터에 연결 </h2><span class="sl">슬라이드 S07</span></header><p class="eff">현재 터미널의 kubectl을 실습 클러스터에 연결한다(새 터미널마다 다시).</p><div class="grp"><div class="cn">현재 터미널 연결</div><div class="cmd"><pre><code>source ./env.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">KUBECONFIG=~/.kca-lab/kca22.kubeconfig  context=kind-kca22  kubectl=v1.35.8  dir=.../KCA_22</pre></div><p class="stuck">막힐 때: kubeconfig 없음·context 불일치면 ./setup.sh 재실행</p><label class="chk"><input type="checkbox" data-k="prep-A4"> 이 단계 완료</label></section>
+<section class="page step" id="step-5" data-k="legacy-0" data-title="정책 없이 Pod 제출"><p class="crumb">실습 A · JMESPath 함수</p><header><h2 tabindex="-1"><span class="no">0</span> 정책 없이 Pod 제출 <span class="bd bd-before">적용 전</span><span class="bdt">정책 없음</span></h2><span class="sl">슬라이드 S09</span></header><p class="eff">정책이 없으면 fn Pod에 주석이 없고 dbg Pod의 컨테이너 4개가 그대로 남는다(server dry run, 저장 안 함).</p><div class="grp"><div class="cn">정책 확인</div><div class="cmd"><pre><code>kubectl get clusterpolicy</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">No resources found</pre></div><div class="grp has-y"><div class="gl"><div class="cn">fn Pod 주석 · dbg Pod 컨테이너 이름</div><div class="cmd"><pre><code>kubectl create --dry-run=server -f 01-pod-fn.yaml -o jsonpath=&#x27;std: {.metadata.annotations.kca22/std}{&quot;\n&quot;}ext: {.metadata.annotations.kca22/ext}{&quot;\n&quot;}&#x27; 2&gt;&amp;1
+kubectl create --dry-run=server -f 05-pod-debug.yaml -o jsonpath=&#x27;{.spec.containers[*].name}{&quot;\n&quot;}&#x27; 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">std: 
+ext:
+app debug-a debug-b side</pre></div><div class="gy"><details class="yp" open data-file="01-pod-fn.yaml" data-sha="c9ca84bcfa148077a99a6fe939918309ca09b1d3abb5f408003fe5b2c187d43b"><summary>YAML 보기 · 01-pod-fn.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> fn</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-fn 대상">    <span class="yk">part</span>:<span class="ys"> fn</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← image_normalize 입력">      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+      <span class="yk">resources</span>:
+        <span class="yk">requests</span>:
+<span class="hl hl-key" data-n="← add 입력">          <span class="yk">memory</span>:<span class="ys"> 64Mi</span></span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> ghcr.io/kca22/side:1.0</span>
+</code></pre><button class="cp" type="button">복사</button></div></details><details class="yp" open data-file="05-pod-debug.yaml" data-sha="3b82cee98510fbbf22a637f037d5984a4e195e0ac11f1827bae4b705de8d8f85"><summary>YAML 보기 · 05-pod-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dbg</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-drop 대상">    <span class="yk">part</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+<span class="hl hl-bad" data-n="← 지울 컨테이너">    - <span class="yk">name</span>:<span class="ys"> debug-a</span></span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+<span class="hl hl-bad" data-n="← 지울 컨테이너">    - <span class="yk">name</span>:<span class="ys"> debug-b</span></span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 정책이 보이면 ./reset.sh 후 다시</p><label class="chk"><input type="checkbox" data-k="legacy-0"> 이 단계 완료</label></section>
+<section class="page step" id="step-6" data-k="legacy-1" data-title="JMESPath 함수로 주석 만들기"><p class="crumb">실습 A · JMESPath 함수</p><header><h2 tabindex="-1"><span class="no">1</span> JMESPath 함수로 주석 만들기 <span class="bd bd-before">적용 전</span><span class="bdt">add 같은 종류</span></h2><span class="sl">슬라이드 S13</span></header><p class="eff">표준 함수(length·join)와 Kyverno 확장 함수(to_upper·image_normalize·add)·||가 요청 값으로 주석 문자열을 만든다.</p><div class="grp has-y"><div class="gl"><div class="cn">함수 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 11-cpol-fn.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-fn --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-fn created
+clusterpolicy.kyverno.io/kca22-fn condition met</pre></div><div class="gy"><details class="yp" open data-file="11-cpol-fn.yaml" data-sha="48802dc94b810a84e580065ac7e754669cdf6f7c02fae314bfb883c0666e2258"><summary>YAML 보기 · 11-cpol-fn.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-fn</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> fn-note</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> fn</span>
+      <span class="yk">mutate</span>:
+        <span class="yk">patchStrategicMerge</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">annotations</span>:
+<span class="hl hl-key" data-n="← 표준 length·join · 확장 to_upper">              <span class="yk">kca22/std</span>:<span class="ys"> &quot;n={{ length(request.object.spec.containers) }} names={{ join(&#x27;,&#x27;, request.object.spec.containers[].name) }} up={{ to_upper(request.object.metadata.name) }}&quot;</span></span>
+<span class="hl hl-good" data-n="← Kyverno 확장 함수 · ||">              <span class="yk">kca22/ext</span>:<span class="ys"> &quot;img={{ image_normalize(request.object.spec.containers[0].image) }} mem={{ add(request.object.spec.containers[0].resources.requests.memory, &#x27;64Mi&#x27;) }} team={{ request.object.metadata.labels.team || &#x27;none&#x27; }}&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">fn Pod 제출(주석만 출력)</div><div class="cmd"><pre><code>kubectl create --dry-run=server -f 01-pod-fn.yaml -o jsonpath=&#x27;std: {.metadata.annotations.kca22/std}{&quot;\n&quot;}ext: {.metadata.annotations.kca22/ext}{&quot;\n&quot;}&#x27; 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">std: n=2 names=web,side up=FN
+ext: img=docker.io/nginx:1.27 mem=128Mi team=none</pre></div><div class="gy"><details class="yp" open data-file="01-pod-fn.yaml" data-sha="c9ca84bcfa148077a99a6fe939918309ca09b1d3abb5f408003fe5b2c187d43b"><summary>YAML 보기 · 01-pod-fn.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> fn</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-fn 대상">    <span class="yk">part</span>:<span class="ys"> fn</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← image_normalize 입력">      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+      <span class="yk">resources</span>:
+        <span class="yk">requests</span>:
+<span class="hl hl-key" data-n="← add 입력">          <span class="yk">memory</span>:<span class="ys"> 64Mi</span></span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> ghcr.io/kca22/side:1.0</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: std·ext가 비어 있으면 정책 반영 전, 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-1"> 이 단계 완료</label></section>
+<section class="page step" id="step-7" data-k="legacy-2" data-title="add에 종류가 다른 값"><p class="crumb">실습 A · JMESPath 함수</p><header><h2 tabindex="-1"><span class="no">2</span> add에 종류가 다른 값 <span class="bd bd-after">적용 후</span><span class="bdt">Quantity + 숫자</span></h2><span class="sl">슬라이드 S15</span></header><p class="eff">add의 두 번째 값을 Quantity(&#x27;64Mi&#x27;)에서 숫자(`64`)로 바꾸면 Types mismatch로 규칙 오류가 나고 요청이 거부된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>add(..., &#x27;64Mi&#x27;) (1단계)<br><code>mem=128Mi</code></td><td>add(..., `64`)<br><code>JMESPath function &#x27;add&#x27;: Types mismatch</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">숫자를 더하는 정책으로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 12-cpol-fn-add.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-fn --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-fn configured
+clusterpolicy.kyverno.io/kca22-fn condition met</pre></div><div class="gy"><details class="yp" open data-file="12-cpol-fn-add.yaml" data-sha="6e3dc050d8d9fbcfec05502eeefb13a9fcf359e05ba89247740e26fa372cf09a"><summary>YAML 보기 · 12-cpol-fn-add.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-fn</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> fn-note</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> fn</span>
+      <span class="yk">mutate</span>:
+        <span class="yk">patchStrategicMerge</span>:
+          <span class="yk">metadata</span>:
+            <span class="yk">annotations</span>:
+              <span class="yk">kca22/std</span>:<span class="ys"> &quot;n={{ length(request.object.spec.containers) }} names={{ join(&#x27;,&#x27;, request.object.spec.containers[].name) }} up={{ to_upper(request.object.metadata.name) }}&quot;</span>
+<span class="hl hl-bad" data-n="← add(Quantity, 숫자)">              <span class="yk">kca22/ext</span>:<span class="ys"> &quot;img={{ image_normalize(request.object.spec.containers[0].image) }} mem={{ add(request.object.spec.containers[0].resources.requests.memory, `64`) }} team={{ request.object.metadata.labels.team || &#x27;none&#x27; }}&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">fn Pod 제출</div><div class="cmd"><pre><code>kubectl create --dry-run=server -f 01-pod-fn.yaml -o jsonpath=&#x27;std: {.metadata.annotations.kca22/std}{&quot;\n&quot;}ext: {.metadata.annotations.kca22/ext}{&quot;\n&quot;}&#x27; 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">Error from server: error when creating &quot;01-pod-fn.yaml&quot;: admission webhook &quot;mutate.kyverno.svc-fail&quot; denied the request: mutation policy kca22-fn error: failed to apply policy kca22-fn rules [fn-note: variable substitution failed: failed to resolve add(request.object.spec.containers[0].resources.requests.memory, `64`) at path /mutate/patchStrategicMerge/metadata/annotations/kca22\/ext: JMESPath...</pre></div><div class="gy"><details class="yp" open data-file="01-pod-fn.yaml" data-sha="c9ca84bcfa148077a99a6fe939918309ca09b1d3abb5f408003fe5b2c187d43b"><summary>YAML 보기 · 01-pod-fn.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> fn</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-fn 대상">    <span class="yk">part</span>:<span class="ys"> fn</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+<span class="hl hl-key" data-n="← image_normalize 입력">      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span></span>
+      <span class="yk">resources</span>:
+        <span class="yk">requests</span>:
+<span class="hl hl-key" data-n="← add 입력">          <span class="yk">memory</span>:<span class="ys"> 64Mi</span></span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> ghcr.io/kca22/side:1.0</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: std·ext가 그대로 나오면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-2"> 이 단계 완료</label></section>
+<section class="page step" id="step-8" data-k="legacy-3" data-title="message에 element 쓰기"><p class="crumb">실습 B · foreach와 element</p><header><h2 tabindex="-1"><span class="no">3</span> message에 element 쓰기 <span class="bd bd-before">적용 전</span><span class="bdt">message에 element</span></h2><span class="sl">슬라이드 S18</span></header><p class="eff">validate.message는 foreach 밖이라 {{ element.name }}을 넣은 정책은 생성이 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">element를 쓴 message 정책 생성 시도</div><div class="cmd"><pre><code>kubectl apply -f 13-cpol-each-msg.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">Error from server: error when creating &quot;13-cpol-each-msg.yaml&quot;: admission webhook &quot;validate-policy.kyverno.svc&quot; denied the request: variable &#x27;element.name&#x27; present outside of foreach at path /validate/message</pre></div><div class="gy"><details class="yp" open data-file="13-cpol-each-msg.yaml" data-sha="6a8ede49a5ff5c033be9c6b34cc8ccf65585fbc3612afa3386d7878d48639ee2"><summary>YAML 보기 · 13-cpol-each-msg.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-each</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> no-latest</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> each</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+<span class="hl hl-bad" data-n="← foreach 밖">        <span class="yk">message</span>:<span class="ys"> &quot;{{ element.name }} uses latest&quot;</span></span>
+        <span class="yk">foreach</span>:
+<span class="hl hl-key" data-n="← 요소 = 컨테이너">          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span></span>
+            <span class="yk">deny</span>:
+              <span class="yk">conditions</span>:
+                <span class="yk">any</span>:
+                  - <span class="yk">key</span>:<span class="ys"> &quot;{{ ends_with(element.image, &#x27;:latest&#x27;) }}&quot;</span>
+                    <span class="yk">operator</span>:<span class="ys"> Equals</span>
+                    <span class="yk">value</span>:<span class="ys"> true</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">남은 실습 정책 확인</div><div class="cmd"><pre><code>kubectl get clusterpolicy -l lecture.kca/lab=kca22 -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-fn</pre></div><p class="stuck">막힐 때: created로 나오면 Kyverno 버전 확인(helm list -n kyverno, chart kyverno-3.9.2)</p><label class="chk"><input type="checkbox" data-k="legacy-3"> 이 단계 완료</label></section>
+<section class="page step" id="step-9" data-k="legacy-4" data-title="foreach로 컨테이너마다 deny"><p class="crumb">실습 B · foreach와 element</p><header><h2 tabindex="-1"><span class="no">4</span> foreach로 컨테이너마다 deny <span class="bd bd-after">적용 후</span><span class="bdt">고정 message</span></h2><span class="sl">슬라이드 S20</span></header><p class="eff">message를 고정 문장으로 바꾸면 정책이 생성되고, containers를 하나씩 element로 검사해 latest-side만 거부한다(initContainers는 목록 밖).</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>{{ element.name }} uses latest (3단계)<br><code>present outside of foreach</code></td><td>image tag latest not allowed<br><code>pod/tagged created (server dry run)</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">고정 message 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 14-cpol-each.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-each --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-each created
+clusterpolicy.kyverno.io/kca22-each condition met</pre></div><div class="gy"><details class="yp" open data-file="14-cpol-each.yaml" data-sha="399985fc3a5f5fe0dc59cf39e155d4c2d8329bb1c70aeb6c5643a8185a9712fd"><summary>YAML 보기 · 14-cpol-each.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-each</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> no-latest</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> each</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+<span class="hl hl-good" data-n="← 고정 문장">        <span class="yk">message</span>:<span class="ys"> &quot;image tag latest not allowed&quot;</span></span>
+        <span class="yk">foreach</span>:
+<span class="hl hl-key" data-n="← 요소 = 컨테이너">          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span></span>
+            <span class="yk">deny</span>:
+              <span class="yk">conditions</span>:
+                <span class="yk">any</span>:
+<span class="hl hl-key" data-n="← 요소마다 검사">                  - <span class="yk">key</span>:<span class="ys"> &quot;{{ ends_with(element.image, &#x27;:latest&#x27;) }}&quot;</span></span>
+                    <span class="yk">operator</span>:<span class="ys"> Equals</span>
+                    <span class="yk">value</span>:<span class="ys"> true</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 3개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 02-pods-each.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/tagged created (server dry run)
+pod/latest-init created (server dry run)
+resource Pod/kca22/latest-side was blocked due to the following policies 
+  no-latest: &#x27;validation failure: image tag latest not allowed&#x27;</pre></div><div class="gy"><details class="yp" open data-file="02-pods-each.yaml" data-sha="3a1385bf6396bde8eabd6ecca95f6b0080a960b34a1e8e254010a5b26382458c"><summary>YAML 보기 · 02-pods-each.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> tagged</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-each 대상">    <span class="yk">part</span>:<span class="ys"> each</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> latest-side</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-each 대상">    <span class="yk">part</span>:<span class="ys"> each</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+<span class="hl hl-bad" data-n="← latest">      <span class="yk">image</span>:<span class="ys"> busybox:latest</span></span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> latest-init</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-each 대상">    <span class="yk">part</span>:<span class="ys"> each</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">initContainers</span>:
+    - <span class="yk">name</span>:<span class="ys"> init</span>
+<span class="hl hl-bad" data-n="← latest">      <span class="yk">image</span>:<span class="ys"> busybox:latest</span></span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 세 Pod 모두 created면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-4"> 이 단계 완료</label></section>
+<section class="page step" id="step-10" data-k="legacy-5" data-title="elementScope 생략 · map 요소"><p class="crumb">실습 C · elementScope</p><header><h2 tabindex="-1"><span class="no">5</span> elementScope 생략 · map 요소 <span class="bd bd-before">적용 전</span><span class="bdt">생략(map)</span></h2><span class="sl">슬라이드 S22</span></header><p class="eff">map 요소(컨테이너)는 elementScope를 생략하면 pattern을 각 컨테이너에 맞춰 Pod 수준 설정만 있는 pod-nonroot가 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">pattern foreach 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 15-cpol-scope.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-scope --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-scope created
+clusterpolicy.kyverno.io/kca22-scope condition met</pre></div><div class="gy"><details class="yp" open data-file="15-cpol-scope.yaml" data-sha="bf186bd9c588470ac62fa8a12a0d45ec946840181c3683b5331f0749a8fde1cf"><summary>YAML 보기 · 15-cpol-scope.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-scope</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> nonroot</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> scope</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;runAsNonRoot required&quot;</span>
+        <span class="yk">foreach</span>:
+<span class="hl hl-key" data-n="← map 요소">          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span></span>
+<span class="hl hl-key" data-n="← elementScope 생략">            <span class="yk">pattern</span>:</span>
+              <span class="yk">securityContext</span>:
+                <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 2개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 03-pods-scope.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">pod/ctr-nonroot created (server dry run)
+resource Pod/kca22/pod-nonroot was blocked due to the following policies 
+  nonroot: &#x27;validation failure: validation error: runAsNonRoot required. rule nonroot failed at path /securityContext/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="03-pods-scope.yaml" data-sha="7fbacfe2580e20b92e208000d6fe08b24fe8b9264707dfd07a91e352318e871b"><summary>YAML 보기 · 03-pods-scope.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> ctr-nonroot</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-scope 대상">    <span class="yk">part</span>:<span class="ys"> scope</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">        <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">        <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> pod-nonroot</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-scope 대상">    <span class="yk">part</span>:<span class="ys"> scope</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">    <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: pod-nonroot가 created면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-5"> 이 단계 완료</label></section>
+<section class="page step" id="step-11" data-k="legacy-6" data-title="elementScope: false"><p class="crumb">실습 C · elementScope</p><header><h2 tabindex="-1"><span class="no">6</span> elementScope: false <span class="bd bd-after">적용 후</span><span class="bdt">false</span></h2><span class="sl">슬라이드 S23</span></header><p class="eff">elementScope: false면 pattern을 요청 객체 전체에 맞춰 spec.securityContext가 있는 pod-nonroot만 생성된다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>생략 (5단계)<br><code>pod-nonroot 거부 /securityContext/</code></td><td>elementScope: false<br><code>ctr-nonroot 거부 /spec/securityContext/runAsNonRoot/</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">elementScope: false로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 16-cpol-scope-false.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-scope --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-scope configured
+clusterpolicy.kyverno.io/kca22-scope condition met</pre></div><div class="gy"><details class="yp" open data-file="16-cpol-scope-false.yaml" data-sha="085e984766bcf7158aa5394aac80c1150629bfa418c076e5a5b8f144a183a223"><summary>YAML 보기 · 16-cpol-scope-false.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-scope</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← Pod 경로부터"><span class="yk">spec</span>:</span>
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> nonroot</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> scope</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;runAsNonRoot required&quot;</span>
+        <span class="yk">foreach</span>:
+          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span>
+<span class="hl hl-good" data-n="← request.object 기준">            <span class="yk">elementScope</span>:<span class="ys"> false</span></span>
+            <span class="yk">pattern</span>:
+<span class="hl hl-key" data-n="← Pod 경로부터">              <span class="yk">spec</span>:</span>
+                <span class="yk">securityContext</span>:
+                  <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 2개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 03-pods-scope.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/pod-nonroot created (server dry run)
+resource Pod/kca22/ctr-nonroot was blocked due to the following policies 
+  nonroot: &#x27;validation failure: validation error: runAsNonRoot required. rule nonroot failed at path /spec/securityContext/runAsNonRoot/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="03-pods-scope.yaml" data-sha="7fbacfe2580e20b92e208000d6fe08b24fe8b9264707dfd07a91e352318e871b"><summary>YAML 보기 · 03-pods-scope.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> ctr-nonroot</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-scope 대상">    <span class="yk">part</span>:<span class="ys"> scope</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">        <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">        <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> pod-nonroot</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-scope 대상">    <span class="yk">part</span>:<span class="ys"> scope</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">    <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: ctr-nonroot가 created면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-6"> 이 단계 완료</label></section>
+<section class="page step" id="step-12" data-k="legacy-7" data-title="문자열 목록 + elementScope: true"><p class="crumb">실습 C · elementScope</p><header><h2 tabindex="-1"><span class="no">7</span> 문자열 목록 + elementScope: true <span class="bd bd-before">적용 전</span><span class="bdt">문자열 + true</span></h2><span class="sl">슬라이드 S25</span></header><p class="eff">목록이 컨테이너 이름(문자열)인데 elementScope: true를 쓰면 모든 요청이 규칙 오류로 거부된다.</p><div class="grp has-y"><div class="gl"><div class="cn">문자열 목록·elementScope: true로 교체·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 17-cpol-scope-str-true.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-scope --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-scope configured
+clusterpolicy.kyverno.io/kca22-scope condition met</pre></div><div class="gy"><details class="yp" open data-file="17-cpol-scope-str-true.yaml" data-sha="639a451c43bd517f34aec8fbcfd9dbb09a5724a63d9040cbd0d878620ac4219f"><summary>YAML 보기 · 17-cpol-scope-str-true.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-scope</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> nonroot</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> scope</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;runAsNonRoot required&quot;</span>
+        <span class="yk">foreach</span>:
+<span class="hl hl-key" data-n="← 문자열 요소">          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers[].name</span></span>
+<span class="hl hl-bad" data-n="← map 아님">            <span class="yk">elementScope</span>:<span class="ys"> true</span></span>
+            <span class="yk">pattern</span>:
+              <span class="yk">spec</span>:
+                <span class="yk">securityContext</span>:
+                  <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 2개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 03-pods-scope.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">resource Pod/kca22/ctr-nonroot was blocked due to the following policies 
+  nonroot: &#x27;failed to process foreach: cannot use elementScope=true foreach rules for elements that are not maps, expected type=map got type=string&#x27;
+resource Pod/kca22/pod-nonroot was blocked due to the following policies 
+  nonroot: &#x27;failed to process foreach: cannot use elementScope=true foreach rules for elements that are not maps, expected type=map got type=string&#x27;</pre></div><div class="gy"><details class="yp" open data-file="03-pods-scope.yaml" data-sha="7fbacfe2580e20b92e208000d6fe08b24fe8b9264707dfd07a91e352318e871b"><summary>YAML 보기 · 03-pods-scope.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> ctr-nonroot</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-scope 대상">    <span class="yk">part</span>:<span class="ys"> scope</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">        <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">        <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> pod-nonroot</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-scope 대상">    <span class="yk">part</span>:<span class="ys"> scope</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">    <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: pod-nonroot가 created면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-7"> 이 단계 완료</label></section>
+<section class="page step" id="step-13" data-k="legacy-8" data-title="문자열 목록 · elementScope 생략"><p class="crumb">실습 C · elementScope</p><header><h2 tabindex="-1"><span class="no">8</span> 문자열 목록 · elementScope 생략 <span class="bd bd-after">적용 후</span><span class="bdt">문자열 + 생략</span></h2><span class="sl">슬라이드 S26</span></header><p class="eff">elementScope 줄을 지우면 문자열 요소는 기본값이 false라 오류 없이 요청 객체 기준(6단계와 같은 결과)으로 판정한다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>elementScope: true (7단계)<br><code>cannot use elementScope=true</code></td><td>생략<br><code>pod/pod-nonroot created (server dry run)</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">elementScope 줄 삭제·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 18-cpol-scope-str.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-scope --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-scope configured
+clusterpolicy.kyverno.io/kca22-scope condition met</pre></div><div class="gy"><details class="yp" open data-file="18-cpol-scope-str.yaml" data-sha="981e0d69f6533919b843d0c2df2f9f52d407a03af3b25206cc4850632b1bed72"><summary>YAML 보기 · 18-cpol-scope-str.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-scope</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> nonroot</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> scope</span>
+      <span class="yk">validate</span>:
+        <span class="yk">failureAction</span>:<span class="ys"> Enforce</span>
+        <span class="yk">message</span>:<span class="ys"> &quot;runAsNonRoot required&quot;</span>
+        <span class="yk">foreach</span>:
+<span class="hl hl-key" data-n="← 문자열 요소">          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers[].name</span></span>
+<span class="hl hl-good" data-n="← elementScope 생략">            <span class="yk">pattern</span>:</span>
+              <span class="yk">spec</span>:
+                <span class="yk">securityContext</span>:
+                  <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">Pod 2개 제출</div><div class="cmd"><pre><code>kubectl apply --dry-run=server -f 03-pods-scope.yaml 2&gt;&amp;1 | grep -E &#x27;created|blocked|^  [a-z-]+:&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">pod/pod-nonroot created (server dry run)
+resource Pod/kca22/ctr-nonroot was blocked due to the following policies 
+  nonroot: &#x27;validation failure: validation error: runAsNonRoot required. rule nonroot failed at path /spec/securityContext/runAsNonRoot/&#x27;</pre></div><div class="gy"><details class="yp" open data-file="03-pods-scope.yaml" data-sha="7fbacfe2580e20b92e208000d6fe08b24fe8b9264707dfd07a91e352318e871b"><summary>YAML 보기 · 03-pods-scope.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> ctr-nonroot</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-scope 대상">    <span class="yk">part</span>:<span class="ys"> scope</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">        <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+      <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">        <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+---
+<span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> pod-nonroot</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-scope 대상">    <span class="yk">part</span>:<span class="ys"> scope</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">securityContext</span>:
+<span class="hl hl-key" data-n="← 설정 위치">    <span class="yk">runAsNonRoot</span>:<span class="ys"> true</span></span>
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 두 Pod 모두 오류로 거부되면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-8"> 이 단계 완료</label></section>
+<section class="page step" id="step-14" data-k="legacy-9" data-title="중첩 foreach · element0 · elementIndex"><p class="crumb">실습 D · 중첩 foreach</p><header><h2 tabindex="-1"><span class="no">9</span> 중첩 foreach · element0 · elementIndex <span class="bd bd-before">적용 전</span><span class="bdt">안쪽 조건 없음</span></h2><span class="sl">슬라이드 S29</span></header><p class="eff">바깥 containers × 안쪽 env를 돌며 element는 env 항목, element0은 바깥 컨테이너, elementIndex0·1은 각 단계 위치다.</p><div class="grp has-y"><div class="gl"><div class="cn">중첩 foreach 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 19-cpol-nest.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-nest --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-nest created
+clusterpolicy.kyverno.io/kca22-nest condition met</pre></div><div class="gy"><details class="yp" open data-file="19-cpol-nest.yaml" data-sha="2233bbe769a1e3330904fdda30aa7dee6020b4baa3fa2bd3a92b93e24ebb3935"><summary>YAML 보기 · 19-cpol-nest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-nest</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> env-note</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> nest</span>
+      <span class="yk">mutate</span>:
+        <span class="yk">foreach</span>:
+          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span>
+            <span class="yk">foreach</span>:
+<span class="hl hl-key" data-n="← 안쪽 목록">              - <span class="yk">list</span>:<span class="ys"> element.env</span></span>
+                <span class="yk">patchesJson6902</span>:<span class="ys"> |-</span>
+                  - <span class="yk">op</span>:<span class="ys"> add</span>
+<span class="hl hl-key" data-n="← 바깥·안쪽 위치">                    <span class="yk">path</span>:<span class="ys"> /metadata/annotations/e-{{ elementIndex0 }}-{{ elementIndex1 }}</span></span>
+<span class="hl hl-good" data-n="← 바깥 요소">                    <span class="yk">value</span>:<span class="ys"> &quot;c={{ element0.name }} v={{ element.name }} i={{ elementIndex }}&quot;</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">nest Pod 제출(주석만 출력)</div><div class="cmd"><pre><code>kubectl create --dry-run=server -f 04-pod-nest.yaml -o go-template=&#x27;{{range $k, $v := .metadata.annotations}}{{$k}}={{$v}}{{&quot;\n&quot;}}{{end}}&#x27; 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">e-0-0=c=web v=MODE i=0
+e-0-1=c=web v=DEBUG_SQL i=1
+e-1-0=c=side v=DEBUG_NET i=0
+note=nest</pre></div><div class="gy"><details class="yp" open data-file="04-pod-nest.yaml" data-sha="0b77c36b7d3135dd877559e7be94fdb76357612c32d6bebd7a2bdea0ec20d206"><summary>YAML 보기 · 04-pod-nest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> nest</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-nest 대상">    <span class="yk">part</span>:<span class="ys"> nest</span></span>
+  <span class="yk">annotations</span>:
+<span class="hl hl-key" data-n="← 주석 add 위치">    <span class="yk">note</span>:<span class="ys"> nest</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+      <span class="yk">env</span>:
+        - <span class="yk">name</span>:<span class="ys"> MODE</span>
+          <span class="yk">value</span>:<span class="ys"> prod</span>
+<span class="hl hl-key" data-n="← 안쪽 요소">        - <span class="yk">name</span>:<span class="ys"> DEBUG_SQL</span></span>
+          <span class="yk">value</span>:<span class="ys"> &quot;1&quot;</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+      <span class="yk">env</span>:
+<span class="hl hl-key" data-n="← 안쪽 요소">        - <span class="yk">name</span>:<span class="ys"> DEBUG_NET</span></span>
+          <span class="yk">value</span>:<span class="ys"> &quot;1&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: note=nest만 나오면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-9"> 이 단계 완료</label></section>
+<section class="page step" id="step-15" data-k="legacy-10" data-title="안쪽 foreach preconditions"><p class="crumb">실습 D · 중첩 foreach</p><header><h2 tabindex="-1"><span class="no">10</span> 안쪽 foreach preconditions <span class="bd bd-after">적용 후</span><span class="bdt">안쪽 preconditions</span></h2><span class="sl">슬라이드 S31</span></header><p class="eff">안쪽 foreach에 preconditions(DEBUG_로 시작)를 두면 v1.19.2는 안쪽 요소마다 평가해 MODE 주석이 빠진다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>조건 없음 (9단계)<br><code>e-0-0=c=web v=MODE i=0</code></td><td>안쪽 DEBUG_ 조건<br><code>e-0-1 · e-1-0만</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">안쪽 preconditions 추가·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 20-cpol-nest-pre.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-nest --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-nest configured
+clusterpolicy.kyverno.io/kca22-nest condition met</pre></div><div class="gy"><details class="yp" open data-file="20-cpol-nest-pre.yaml" data-sha="9f23a31a11da3c97e89ea17cc5d415254fdacad4c0e2ab0e92595ceb6e077b30"><summary>YAML 보기 · 20-cpol-nest-pre.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-nest</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> env-note</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> nest</span>
+      <span class="yk">mutate</span>:
+        <span class="yk">foreach</span>:
+          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span>
+            <span class="yk">foreach</span>:
+<span class="hl hl-key" data-n="← 안쪽 목록">              - <span class="yk">list</span>:<span class="ys"> element.env</span></span>
+<span class="hl hl-good" data-n="← 안쪽에서 평가">                <span class="yk">preconditions</span>:</span>
+                  <span class="yk">all</span>:
+                    - <span class="yk">key</span>:<span class="ys"> &quot;{{ starts_with(element.name, &#x27;DEBUG_&#x27;) }}&quot;</span>
+                      <span class="yk">operator</span>:<span class="ys"> Equals</span>
+                      <span class="yk">value</span>:<span class="ys"> true</span>
+                <span class="yk">patchesJson6902</span>:<span class="ys"> |-</span>
+                  - <span class="yk">op</span>:<span class="ys"> add</span>
+                    <span class="yk">path</span>:<span class="ys"> /metadata/annotations/e-{{ elementIndex0 }}-{{ elementIndex1 }}</span>
+                    <span class="yk">value</span>:<span class="ys"> &quot;c={{ element0.name }} v={{ element.name }} i={{ elementIndex }}&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">nest Pod 제출</div><div class="cmd"><pre><code>kubectl create --dry-run=server -f 04-pod-nest.yaml -o go-template=&#x27;{{range $k, $v := .metadata.annotations}}{{$k}}={{$v}}{{&quot;\n&quot;}}{{end}}&#x27; 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">e-0-1=c=web v=DEBUG_SQL i=1
+e-1-0=c=side v=DEBUG_NET i=0
+note=nest</pre></div><div class="gy"><details class="yp" open data-file="04-pod-nest.yaml" data-sha="0b77c36b7d3135dd877559e7be94fdb76357612c32d6bebd7a2bdea0ec20d206"><summary>YAML 보기 · 04-pod-nest.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> nest</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-nest 대상">    <span class="yk">part</span>:<span class="ys"> nest</span></span>
+  <span class="yk">annotations</span>:
+<span class="hl hl-key" data-n="← 주석 add 위치">    <span class="yk">note</span>:<span class="ys"> nest</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> web</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+      <span class="yk">env</span>:
+        - <span class="yk">name</span>:<span class="ys"> MODE</span>
+          <span class="yk">value</span>:<span class="ys"> prod</span>
+<span class="hl hl-key" data-n="← 안쪽 요소">        - <span class="yk">name</span>:<span class="ys"> DEBUG_SQL</span></span>
+          <span class="yk">value</span>:<span class="ys"> &quot;1&quot;</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+      <span class="yk">env</span>:
+<span class="hl hl-key" data-n="← 안쪽 요소">        - <span class="yk">name</span>:<span class="ys"> DEBUG_NET</span></span>
+          <span class="yk">value</span>:<span class="ys"> &quot;1&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: e-0-0이 남아 있으면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-10"> 이 단계 완료</label></section>
+<section class="page step" id="step-16" data-k="legacy-11" data-title="as 필드"><p class="crumb">실습 D · 중첩 foreach</p><header><h2 tabindex="-1"><span class="no">11</span> as 필드 </h2><span class="sl">슬라이드 S33</span></header><p class="eff">foreach에는 as 필드가 없어 이름을 붙이려 하면 API 서버가 unknown field로 정책 생성을 거부한다(element0·element1을 그대로 씀).</p><div class="grp has-y"><div class="gl"><div class="cn">foreach에 as를 둔 정책 생성 시도</div><div class="cmd"><pre><code>kubectl apply -f 21-cpol-nest-as.yaml</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server (BadRequest): error when creating &quot;21-cpol-nest-as.yaml&quot;: ClusterPolicy in version &quot;v1&quot; cannot be handled as a ClusterPolicy: strict decoding error: unknown field &quot;spec.rules[0].mutate.foreach[0].as&quot;</pre></div><div class="gy"><details class="yp" open data-file="21-cpol-nest-as.yaml" data-sha="cb64e813d743621d820d62fe94e052f92415cd13c4b2a129598ec1d108641556"><summary>YAML 보기 · 21-cpol-nest-as.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-nest-as</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> env-note</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> nest</span>
+      <span class="yk">mutate</span>:
+        <span class="yk">foreach</span>:
+          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span>
+<span class="hl hl-bad" data-n="← 없는 필드">            <span class="yk">as</span>:<span class="ys"> element0</span></span>
+            <span class="yk">foreach</span>:
+              - <span class="yk">list</span>:<span class="ys"> element.env</span>
+<span class="hl hl-bad" data-n="← 없는 필드">                <span class="yk">as</span>:<span class="ys"> element1</span></span>
+                <span class="yk">patchesJson6902</span>:<span class="ys"> |-</span>
+                  - <span class="yk">op</span>:<span class="ys"> add</span>
+                    <span class="yk">path</span>:<span class="ys"> /metadata/annotations/e-{{ elementIndex0 }}-{{ elementIndex1 }}</span>
+                    <span class="yk">value</span>:<span class="ys"> &quot;c={{ element0.name }} v={{ element.name }} i={{ elementIndex }}&quot;</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp"><div class="cn">남은 실습 정책 확인</div><div class="cmd"><pre><code>kubectl get clusterpolicy -l lecture.kca/lab=kca22 -o name</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-each
+clusterpolicy.kyverno.io/kca22-fn
+clusterpolicy.kyverno.io/kca22-nest
+clusterpolicy.kyverno.io/kca22-scope</pre></div><p class="stuck">막힐 때: created로 나오면 kubectl 버전 확인(v1.35, 기본 서버 필드 검증 Strict)</p><label class="chk"><input type="checkbox" data-k="legacy-11"> 이 단계 완료</label></section>
+<section class="page step" id="step-17" data-k="legacy-12" data-title="JSON patch remove · 기본 순서"><p class="crumb">실습 E · mutate foreach 순서</p><header><h2 tabindex="-1"><span class="no">12</span> JSON patch remove · 기본 순서 <span class="bd bd-before">적용 전</span><span class="bdt">순서 생략</span></h2><span class="sl">슬라이드 S35</span></header><p class="eff">debug-a를 지운 뒤 목록이 당겨져 원래 인덱스 2(debug-b)를 지우는 패치가 side를 지운다.</p><div class="grp has-y"><div class="gl"><div class="cn">index로 지우는 정책 생성·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 22-cpol-drop.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-drop --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-drop created
+clusterpolicy.kyverno.io/kca22-drop condition met</pre></div><div class="gy"><details class="yp" open data-file="22-cpol-drop.yaml" data-sha="8a25ee4c330253fc6c9fbbe4b943c42e34581a96bbb932ec57c1e20448327ce3"><summary>YAML 보기 · 22-cpol-drop.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-drop</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> drop-debug</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> debug</span>
+      <span class="yk">mutate</span>:
+        <span class="yk">foreach</span>:
+          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span>
+            <span class="yk">preconditions</span>:
+              <span class="yk">all</span>:
+                - <span class="yk">key</span>:<span class="ys"> &quot;{{ starts_with(element.name, &#x27;debug-&#x27;) }}&quot;</span>
+                  <span class="yk">operator</span>:<span class="ys"> Equals</span>
+                  <span class="yk">value</span>:<span class="ys"> true</span>
+            <span class="yk">patchesJson6902</span>:<span class="ys"> |-</span>
+<span class="hl hl-key" data-n="← index로 삭제">              - <span class="yk">op</span>:<span class="ys"> remove</span></span>
+<span class="hl hl-bad" data-n="← 원래 목록 위치">                <span class="yk">path</span>:<span class="ys"> /spec/containers/{{ elementIndex }}</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">dbg Pod 제출(컨테이너 이름만)</div><div class="cmd"><pre><code>kubectl create --dry-run=server -f 05-pod-debug.yaml -o jsonpath=&#x27;{.spec.containers[*].name}{&quot;\n&quot;}&#x27; 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-before">적용 전</span> 출력</div><pre class="out">app debug-b</pre></div><div class="gy"><details class="yp" open data-file="05-pod-debug.yaml" data-sha="3b82cee98510fbbf22a637f037d5984a4e195e0ac11f1827bae4b705de8d8f85"><summary>YAML 보기 · 05-pod-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dbg</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-drop 대상">    <span class="yk">part</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+<span class="hl hl-bad" data-n="← 지울 컨테이너">    - <span class="yk">name</span>:<span class="ys"> debug-a</span></span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+<span class="hl hl-bad" data-n="← 지울 컨테이너">    - <span class="yk">name</span>:<span class="ys"> debug-b</span></span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: 4개가 그대로면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-12"> 이 단계 완료</label></section>
+<section class="page step" id="step-18" data-k="legacy-13" data-title="order: Descending"><p class="crumb">실습 E · mutate foreach 순서</p><header><h2 tabindex="-1"><span class="no">13</span> order: Descending <span class="bd bd-after">적용 후</span><span class="bdt">Descending</span></h2><span class="sl">슬라이드 S36</span></header><p class="eff">order: Descending으로 뒤에서부터 지우면 앞 인덱스가 밀리지 않아 debug-a·debug-b만 빠진다.</p><table class="ba"><tr><th><span class="bd bd-before">적용 전</span></th><th><span class="bd bd-after">적용 후</span></th></tr><tr><td>순서 생략 (12단계)<br><code>app debug-b</code></td><td>order: Descending<br><code>app side</code></td></tr></table><div class="grp has-y"><div class="gl"><div class="cn">Descending 추가·Ready 대기</div><div class="cmd"><pre><code>kubectl apply -f 23-cpol-drop-desc.yaml
+kubectl wait --for=condition=Ready clusterpolicy/kca22-drop --timeout=60s &amp;&amp; sleep 3</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-drop configured
+clusterpolicy.kyverno.io/kca22-drop condition met</pre></div><div class="gy"><details class="yp" open data-file="23-cpol-drop-desc.yaml" data-sha="d38986ffe1095d06949960e83a8fffbc96bb7fc7e2be0d8b777bb3fabbd65b5a"><summary>YAML 보기 · 23-cpol-drop-desc.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> kyverno.io/v1</span>
+<span class="yk">kind</span>:<span class="ys"> ClusterPolicy</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> kca22-drop</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="yk">spec</span>:
+  <span class="yk">background</span>:<span class="ys"> false</span>
+  <span class="yk">rules</span>:
+    - <span class="yk">name</span>:<span class="ys"> drop-debug</span>
+      <span class="yk">match</span>:
+        <span class="yk">any</span>:
+          - <span class="yk">resources</span>:
+              <span class="yk">kinds</span>:
+                - Pod
+              <span class="yk">namespaces</span>:
+                - kca22
+              <span class="yk">selector</span>:
+                <span class="yk">matchLabels</span>:
+                  <span class="yk">part</span>:<span class="ys"> debug</span>
+      <span class="yk">mutate</span>:
+        <span class="yk">foreach</span>:
+          - <span class="yk">list</span>:<span class="ys"> request.object.spec.containers</span>
+<span class="hl hl-good" data-n="← 뒤에서부터">            <span class="yk">order</span>:<span class="ys"> Descending</span></span>
+            <span class="yk">preconditions</span>:
+              <span class="yk">all</span>:
+                - <span class="yk">key</span>:<span class="ys"> &quot;{{ starts_with(element.name, &#x27;debug-&#x27;) }}&quot;</span>
+                  <span class="yk">operator</span>:<span class="ys"> Equals</span>
+                  <span class="yk">value</span>:<span class="ys"> true</span>
+            <span class="yk">patchesJson6902</span>:<span class="ys"> |-</span>
+              - <span class="yk">op</span>:<span class="ys"> remove</span>
+<span class="hl hl-key" data-n="← 원래 목록 위치">                <span class="yk">path</span>:<span class="ys"> /spec/containers/{{ elementIndex }}</span></span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><div class="grp has-y"><div class="gl"><div class="cn">dbg Pod 제출</div><div class="cmd"><pre><code>kubectl create --dry-run=server -f 05-pod-debug.yaml -o jsonpath=&#x27;{.spec.containers[*].name}{&quot;\n&quot;}&#x27; 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob"><span class="bd bd-after">적용 후</span> 출력</div><pre class="out">app side</pre></div><div class="gy"><details class="yp" open data-file="05-pod-debug.yaml" data-sha="3b82cee98510fbbf22a637f037d5984a4e195e0ac11f1827bae4b705de8d8f85"><summary>YAML 보기 · 05-pod-debug.yaml</summary><div class="cmd ycode"><pre><code><span class="yk">apiVersion</span>:<span class="ys"> v1</span>
+<span class="yk">kind</span>:<span class="ys"> Pod</span>
+<span class="yk">metadata</span>:
+  <span class="yk">name</span>:<span class="ys"> dbg</span>
+  <span class="yk">namespace</span>:<span class="ys"> kca22</span>
+  <span class="yk">labels</span>:
+    <span class="yk">lecture.kca/lab</span>:<span class="ys"> kca22</span>
+<span class="hl hl-key" data-n="← kca22-drop 대상">    <span class="yk">part</span>:<span class="ys"> debug</span></span>
+<span class="yk">spec</span>:
+  <span class="yk">containers</span>:
+    - <span class="yk">name</span>:<span class="ys"> app</span>
+      <span class="yk">image</span>:<span class="ys"> nginx:1.27</span>
+<span class="hl hl-bad" data-n="← 지울 컨테이너">    - <span class="yk">name</span>:<span class="ys"> debug-a</span></span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+<span class="hl hl-bad" data-n="← 지울 컨테이너">    - <span class="yk">name</span>:<span class="ys"> debug-b</span></span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+    - <span class="yk">name</span>:<span class="ys"> side</span>
+      <span class="yk">image</span>:<span class="ys"> busybox:1.36</span>
+</code></pre><button class="cp" type="button">복사</button></div></details></div></div><p class="stuck">막힐 때: app debug-b면 몇 초 뒤 마지막 명령만 다시</p><label class="chk"><input type="checkbox" data-k="legacy-13"> 이 단계 완료</label></section>
+<section class="page step" id="step-19" data-k="E-결과" data-title="결과 비교"><p class="crumb">실습 E · mutate foreach 순서</p><header><h2 tabindex="-1"><span class="no">결과</span> 결과 비교 </h2><span class="sl">슬라이드 S37</span></header><p class="eff">validate 단계의 Pod별 결과와 문서 설명과 다르게 동작한 5가지를 표로 모은다.</p><table>
+<tr><th>Pod</th><th>4 containers deny</th><th>5 생략(map)</th><th>6 false</th><th>7 문자열 + true</th><th>8 문자열 + 생략</th></tr>
+<tr><td><code>tagged</code></td><td>생성</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td><code>latest-side</code></td><td>거부</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td><code>latest-init</code></td><td>생성(initContainers 목록 밖)</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td><code>ctr-nonroot</code></td><td>-</td><td>생성</td><td>거부</td><td>거부(오류)</td><td>거부</td></tr>
+<tr><td><code>pod-nonroot</code></td><td>-</td><td>거부</td><td>생성</td><td>거부(오류)</td><td>생성</td></tr>
+</table>
+<table>
+<tr><th>항목</th><th>문서(1.19)</th><th>v1.19.2 동작</th><th>단계</th></tr>
+<tr><td><code>add</code></td><td>Quantity·Number 입력</td><td>종류가 섞이면 <code>Types mismatch</code></td><td>1~2</td></tr>
+<tr><td><code>elementScope</code></td><td>기본값 true</td><td>map 요소만 true, 문자열 요소는 false(true 지정 시 오류)</td><td>5~8</td></tr>
+<tr><td>중첩 preconditions</td><td>바깥 루프에서만 지원</td><td>안쪽 요소마다 평가</td><td>9~10</td></tr>
+<tr><td><code>as</code></td><td>중첩 예시에 <code>as: element0</code></td><td>필드 없음, unknown field로 생성 거부</td><td>11</td></tr>
+<tr><td>JSON patch</td><td>반복이 끝난 뒤 패치 생성</td><td>요소마다 바로 적용, index가 밀림 → <code>order: Descending</code></td><td>12~13</td></tr>
+</table><label class="chk"><input type="checkbox" data-k="E-결과"> 이 단계 완료</label></section>
+<section class="page step" id="step-20" data-k="E-과제" data-title="실습 과제 KCA-D5-098"><p class="crumb">실습 E · mutate foreach 순서</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D5-098 </h2><span class="sl">슬라이드 S39·S40·S41·S42</span></header><p class="eff">아래 조건의 my-q098.yaml로 컨테이너마다 반복하는 foreach 정책을 만들어 Pod를 고치고 검사한다.</p><table class="req"><tr><th>파일</th><td><code>my-q098.yaml 하나, ClusterPolicy kca22-containers, 라벨 lecture.kca/lab: kca22, background: false</code></td></tr><tr><th>대상</th><td><code>세 규칙 모두 Namespace kca22의 Pod CREATE만, 순서 ape-default → port-floor → registry</code></td></tr><tr><th>ape-default</th><td><code>mutate, request.object.spec.containers foreach, allowPrivilegeEscalation이 없는 컨테이너에만 false</code></td></tr><tr><th>port-floor</th><td><code>validate Enforce, 바깥 request.object.spec.containers · 안쪽 element.ports, containerPort 1024 미만 거부, 메시지 containerPort below 1024</code></td></tr><tr><th>registry</th><td><code>validate Enforce, 목록 request.object.spec.[initContainers, containers][], image_normalize 결과의 첫 / 앞이 docker.io·registry.k8s.io가 아니면 거부, 메시지 registry not allowed</code></td></tr><tr><th>주의</th><td><code>검증 명령은 실제 Pod를 만듦, 이미지 받기 결과는 판정 안 함</code></td></tr></table><div class="grp"><div class="cn">과제 시작 상태(Namespace kca22만, 정책·Pod 없음)</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca22, Namespace kca22 만 있음, 실습 정책 없음</pre></div><div class="grp"><div class="cn">내 정책 적용(반영 대기 5초)·구조 확인</div><div class="cmd"><pre><code>kubectl apply -f my-q098.yaml &amp;&amp; sleep 5
+kubectl wait clusterpolicy/kca22-containers --for=condition=Ready --timeout=60s &gt;/dev/null &amp;&amp; kubectl get clusterpolicy kca22-containers -o jsonpath=&#x27;{.metadata.name} lab={.metadata.labels.lecture\.kca/lab} bg={.spec.background}{&quot;\n&quot;}{range .spec.rules[*]}{.name} action={.validate.failureAction} ops={.match.any[*].resources.operations} list={.mutate.foreach[0].list}{.validate.foreach[0].list} inner={.validate.foreach[0].foreach[0].list}{&quot;\n&quot;}{end}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">clusterpolicy.kyverno.io/kca22-containers created
+kca22-containers lab=kca22 bg=false
+ape-default action= ops=[&quot;CREATE&quot;] list=request.object.spec.containers inner=
+port-floor action=Enforce ops=[&quot;CREATE&quot;] list=request.object.spec.containers inner=element.ports
+registry action=Enforce ops=[&quot;CREATE&quot;] list=request.object.spec.[initContainers, containers][] inner=</pre></div><div class="grp"><div class="cn">ok1 생성 · allowPrivilegeEscalation 기본값</div><div class="cmd"><pre><code>kubectl -n kca22 run ok1 --image=nginx:1.27 --port=8080 --labels=lecture.kca/lab=kca22 2&gt;&amp;1; kubectl -n kca22 get pod ok1 -o jsonpath=&#x27;ape={.spec.containers[0].securityContext.allowPrivilegeEscalation}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/ok1 created
+ape=false</pre></div><div class="grp"><div class="cn">low1(port 80) · reg1(ghcr.io) 거부</div><div class="cmd"><pre><code>kubectl -n kca22 run low1 --image=nginx:1.27 --port=80 --labels=lecture.kca/lab=kca22 2&gt;&amp;1; kubectl -n kca22 run reg1 --image=ghcr.io/kca22/app:1.0 --port=8080 --labels=lecture.kca/lab=kca22 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca22/low1 was blocked due to the following policies 
+
+kca22-containers:
+  port-floor: &#x27;validation failure: validation failure: containerPort below 1024&#x27;
+Error from server: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca22/reg1 was blocked due to the following policies 
+
+kca22-containers:
+  registry: &#x27;validation failure: registry not allowed&#x27;</pre></div><div class="grp"><div class="cn">np1 생성 (ports 없음)</div><div class="cmd"><pre><code>kubectl -n kca22 run np1 --image=registry.k8s.io/pause:3.10 --labels=lecture.kca/lab=kca22 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/np1 created</pre></div><div class="grp"><div class="cn">multi1 거부 (init quay.io · port 443)</div><div class="cmd"><pre><code>kubectl apply -f - 2&gt;&amp;1 &lt;&lt;&#x27;EOF&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: multi1
+  namespace: kca22
+  labels:
+    lecture.kca/lab: kca22
+spec:
+  initContainers:
+    - name: init
+      image: quay.io/kca22/init:1.0
+  containers:
+    - name: web
+      image: nginx:1.27
+      ports:
+        - containerPort: 8080
+        - containerPort: 443
+    - name: side
+      image: registry.k8s.io/pause:3.10
+      securityContext:
+        allowPrivilegeEscalation: true
+EOF</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Error from server: error when creating &quot;STDIN&quot;: admission webhook &quot;validate.kyverno.svc-fail&quot; denied the request: 
+
+resource Pod/kca22/multi1 was blocked due to the following policies 
+
+kca22-containers:
+  port-floor: &#x27;validation failure: validation failure: containerPort below 1024&#x27;
+  registry: &#x27;validation failure: registry not allowed&#x27;</pre></div><div class="grp"><div class="cn">multi2 생성 · side 값 유지</div><div class="cmd"><pre><code>kubectl apply -f - 2&gt;&amp;1 &lt;&lt;&#x27;EOF&#x27;
+apiVersion: v1
+kind: Pod
+metadata:
+  name: multi2
+  namespace: kca22
+  labels:
+    lecture.kca/lab: kca22
+spec:
+  initContainers:
+    - name: init
+      image: busybox:1.36
+  containers:
+    - name: web
+      image: nginx:1.27
+      ports:
+        - containerPort: 8080
+        - containerPort: 8443
+    - name: side
+      image: registry.k8s.io/pause:3.10
+      securityContext:
+        allowPrivilegeEscalation: true
+EOF
+kubectl -n kca22 get pod multi2 -o jsonpath=&#x27;{range .spec.containers[*]}{.name}={.securityContext.allowPrivilegeEscalation} {end}{&quot;\n&quot;}&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod/multi2 created
+web=false side=true</pre></div><div class="grp"><div class="cn">Pod 삭제</div><div class="cmd"><pre><code>kubectl -n kca22 delete pod ok1 np1 multi2 --wait=false 2&gt;&amp;1</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">pod &quot;ok1&quot; deleted from kca22 namespace
+pod &quot;np1&quot; deleted from kca22 namespace
+pod &quot;multi2&quot; deleted from kca22 namespace</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>KCA_Q098_FILE=my-q098.yaml ./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+RESULT pass=145 fail=0</pre></div><p class="stuck">막힐 때: ok1이 ape= 빈 값이면 패치 경로(spec.containers)와 조건 앵커, multi1에 registry 메시지가 없으면 목록에 initContainers 포함 여부, 정책 생성이 거부되면 message에 element를 쓰지 않았는지 확인. 처음부터 다시는 ./reset.sh</p><label class="chk"><input type="checkbox" data-k="E-과제"> 이 단계 완료</label></section>
+<section class="page step" id="step-21" data-k="E-판정" data-title="자동 판정(선택)"><p class="crumb">실습 E · mutate foreach 순서</p><header><h2 tabindex="-1"><span class="no">판정</span> 자동 판정(선택) </h2><span class="sl">슬라이드 덱 미사용</span></header><p class="eff">0~13단계를 자동 실행해 fail=0이면 정상이다(답안 파일이 없으면 과제 판정 SKIP).</p><div class="grp"><div class="cn">전 단계 자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
+SKIP: 문항 풀이 파일 없음(학습자 패키지), KCA-D5-098 판정 생략
+
+RESULT pass=112 fail=0</pre></div><label class="chk"><input type="checkbox" data-k="E-판정"> 이 단계 완료</label></section>
+<section class="page step" id="step-22" data-k="F-정리" data-title="정리"><p class="crumb">끝내기</p><header><h2 tabindex="-1"><span class="no">정리</span> 정리 </h2><span class="sl">슬라이드 S53</span></header><p class="eff">reset은 실습·과제 정책과 Namespace 안 Pod를 지우고 빈 Namespace를 다시 만들고, teardown은 클러스터와 전용 kubeconfig까지 지운다.</p><div class="grp"><div class="cn">실습 리소스 초기화</div><div class="cmd"><pre><code>./reset.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">초기화 완료: kca22, Namespace kca22 만 있음, 실습 정책 없음</pre></div><div class="grp"><div class="cn">클러스터 삭제</div><div class="cmd"><pre><code>./teardown.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Deleting cluster &quot;kca22&quot; ...
+Deleted nodes: [&quot;kca22-control-plane&quot;]
+정리 완료</pre></div><label class="chk"><input type="checkbox" data-k="F-정리"> 이 단계 완료</label></section>
+<section class="page" id="done" data-title="완료"><h2 tabindex="-1">완료</h2><p id="donesum"></p><ul id="todo"></ul><p>남은 클러스터가 있으면 <code>./teardown.sh</code>로 정리합니다. 막힌 단계는 목차의 문제 해결을 봅니다.</p></section>
+<section class="page" id="trouble" data-title="문제 해결"><h2 tabindex="-1">문제 해결</h2><table>
+<tr><th>증상</th><th>원인</th><th>확인·해결</th></tr>
+<tr><td>setup: inotify 한도 부족</td><td>Docker VM/호스트 <code>fs.inotify.max_user_instances</code> &lt; 512, kubelet "too many open files"</td><td>macOS: <code>docker run --rm --privileged --pid=host alpine:3.20 sysctl -w fs.inotify.max_user_instances=512</code> (Docker 재시작 시 원복)<br>Linux: <code>sudo sysctl -w fs.inotify.max_user_instances=512</code></td></tr>
+<tr><td>kind 생성 중 control-plane 실패</td><td>메모리 부족, 다른 kind 클러스터 실행 중</td><td><code>kind get clusters</code>, Docker 메모리 4GiB 이상, 필요 없는 클러스터는 소유자가 직접 정리</td></tr>
+<tr><td>kubectl이 다른 클러스터를 가리킴</td><td>새 터미널에서 env.sh 미실행</td><td><code>source ./env.sh</code>, <code>kubectl config current-context</code> = <code>kind-kca22</code></td></tr>
+<tr><td>setup: <code>WARN: kubectl ... 1.34~1.36 밖</code></td><td>실습용 kubectl 없음, PATH의 다른 버전 사용</td><td>도구 확인 단계로 <code>~/.kca-lab/bin/kubectl</code> v1.35.8 받기, 또는 <code>KCA_KUBECTL=&lt;v1.35 kubectl 경로&gt;</code></td></tr>
+<tr><td>정책 적용 직후 결과가 이전 단계와 같음</td><td>webhook에 새 정책이 아직 반영 전</td><td>몇 초 뒤 그 단계의 마지막 제출 명령만 다시 실행</td></tr>
+<tr><td>2단계 <code>mem=</code> 값이 나오고 오류가 없음</td><td>v1.19.2가 아닌 Kyverno(add 종류 검사 다름)</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+<tr><td>3단계 정책이 <code>created</code></td><td>v1.19.2가 아닌 Kyverno(정책 검증 다름)</td><td>위와 같이 chart 버전 확인</td></tr>
+<tr><td>10단계에 <code>e-0-0</code>이 남음</td><td>v1.19.2가 아닌 Kyverno(안쪽 preconditions 처리 다름)</td><td>위와 같이 chart 버전 확인</td></tr>
+<tr><td>11단계 정책이 <code>created</code> 또는 <code>Warning: unknown field</code>만</td><td>kubectl 필드 검증이 Strict가 아님(<code>--validate=false</code>·<code>warn</code>, 오래된 kubectl)</td><td><code>kubectl version --client</code> v1.35.x, <code>--validate</code> 옵션 없이 다시, 만들어졌으면 <code>kubectl delete clusterpolicy kca22-nest-as</code></td></tr>
+<tr><td>제출 출력에 <code>unchanged</code>·<code>AlreadyExists</code></td><td><code>--dry-run=server</code> 없이 실제로 만든 Pod가 남음</td><td><code>./reset.sh</code> 후 0단계부터</td></tr>
+<tr><td>과제 Pod가 <code>ImagePullBackOff</code></td><td>이미지 받기 실패(네트워크)</td><td>판정은 admission 결과와 Pod spec만이라 그대로 진행</td></tr>
+<tr><td>reset: <code>실습 외 리소스 존재</code></td><td>kca22에 실습 라벨 없이 직접 만든 리소스</td><td>출력된 리소스를 확인해 직접 정리 후 <code>./reset.sh</code></td></tr>
+<tr><td>setup: 같은 이름 클러스터가 실습 소유 아님</td><td>이름 충돌</td><td>기존 클러스터는 건드리지 않음, 소유자 확인 후 정리</td></tr>
+<tr><td>ClusterPolicy apply가 거부되거나 정책이 동작하지 않음</td><td>Kyverno v1.20 이상 설치(레거시 정책 미실행)</td><td><code>helm list -n kyverno</code> CHART <code>kyverno-3.9.2</code> 확인, 아니면 <code>./teardown.sh</code> 후 <code>./setup.sh</code></td></tr>
+</table><p class="note">Pod 제출 명령은 생성·거부 줄이나 필요한 필드만 보이도록 줄였습니다. 긴 줄은 ...로 줄였고, kyverno.io deprecated 경고 줄(v1.19.2에서 매번 출력, 정상)은 생략했습니다. 키보드 ←/→로 이전·다음.</p></section>
+</main>
+<div class="pager">
+  <button type="button" id="prev">이전</button>
+  <span id="cnt" class="note"></span><div class="track"><div class="fill" id="fill"></div></div>
+  <button type="button" id="next">다음</button>
+</div>
+<script>
+(function(){
+  try{ if(window.matchMedia('(max-width:1100px)').matches) document.querySelectorAll('details.yp').forEach(function(d){ d.open=false; }); }catch(e){}
+  var KEY="kca22-guide-v1", TOTAL=22;
+  var order=['overview']; for(var i=1;i<=TOTAL;i++) order.push('step-'+i); order.push('done');
+  var known=order.concat(['trouble']);
+  var st={cur:'overview',done:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'&&!Array.isArray(v)){ if(typeof v.cur==='string'&&known.indexOf(v.cur)>=0) st.cur=v.cur; if(v.done&&typeof v.done==='object'&&!Array.isArray(v.done)) st.done=v.done; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var boxes=$$('main input[data-k]'), links=$$('nav a[data-page]');
+  function render(){
+    var d=0;
+    boxes.forEach(function(b){ var on=st.done[b.dataset.k]===true; b.checked=on; b.closest('.page').classList.toggle('isdone',on); if(on)d++; });
+    links.forEach(function(a){ var c=a.dataset.page===st.cur; a.classList.toggle('cur',c); if(c) a.setAttribute('aria-current','step'); else a.removeAttribute('aria-current');
+      if(a.dataset.k){ var ok=st.done[a.dataset.k]===true; a.classList.toggle('ok',ok); a.setAttribute('aria-label',a.textContent.trim()+(ok?' (완료)':'')); } });
+    $$('.page').forEach(function(p){ p.classList.toggle('on',p.id===st.cur); });
+    var i=order.indexOf(st.cur);
+    $('#pos').textContent = st.cur.indexOf('step-')===0 ? (i+' / '+TOTAL) : ($('#'+st.cur).dataset.title);
+    $('#cnt').textContent = '완료 '+d+' / '+TOTAL;
+    $('#fill').style.width=(100*d/TOTAL)+'%';
+    $('#prev').disabled = (i<=0 && st.cur!=='trouble');
+    $('#next').textContent = (st.cur==='step-'+TOTAL) ? '완료' : '다음';
+    $('#next').disabled = (st.cur==='done');
+    if(st.cur==='done'){
+      $('#donesum').textContent='완료 체크 '+d+' / '+TOTAL;
+      var ul=$('#todo'); ul.innerHTML='';
+      boxes.forEach(function(b){ if(!b.checked){ var p=b.closest('.page'), li=document.createElement('li'), a=document.createElement('a');
+        a.href='#'+p.id; a.textContent=p.querySelector('h2').textContent.trim(); li.appendChild(a); ul.appendChild(li); } });
+    }
+  }
+  var mq=window.matchMedia('(max-width:900px)');
+  function navState(open){ document.body.classList.toggle('navopen',open); $('#navbtn').setAttribute('aria-expanded',open?'true':'false');
+    var nv=$('#nav'); if(mq.matches&&!open) nv.setAttribute('inert',''); else nv.removeAttribute('inert'); }
+  mq.addEventListener&&mq.addEventListener('change',function(){ navState(false); });
+  function go(id,push){
+    if(known.indexOf(id)<0){ id='overview'; push=true; }
+    st.cur=id; save(); render();
+    if(push!==false && location.hash!=='#'+id) location.hash=id; else if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+    var h=$('#'+id+' h2'); if(h) h.focus({preventScroll:true});
+    navState(false);
+  }
+  function step(dl){ var i=order.indexOf(st.cur); if(st.cur==='trouble') i=order.length; var j=Math.max(0,Math.min(order.length-1,i+dl)); go(order[j]); }
+  $('#prev').addEventListener('click',function(){ step(-1); });
+  $('#next').addEventListener('click',function(){ step(1); });
+  window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==st.cur) go(h,false); });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&document.body.classList.contains('navopen')){ navState(false); $('#navbtn').focus(); return; }
+    if(ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey) return;
+    var t=ev.target&&ev.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(ev.key==='ArrowRight'){ step(1); ev.preventDefault(); } else if(ev.key==='ArrowLeft'){ step(-1); ev.preventDefault(); }
+  });
+  boxes.forEach(function(b){ b.addEventListener('change',function(){ st.done[b.dataset.k]=b.checked; save(); render(); }); });
+  $('#thm').addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark';
+    r.setAttribute('data-theme',nx); try{ localStorage.setItem(KEY+':theme',nx); }catch(e){} });
+  $('#clr').addEventListener('click',function(){ st={cur:'overview',done:{}}; save(); go('overview'); });
+  $('#navbtn').addEventListener('click',function(){ var o=!document.body.classList.contains('navopen'); navState(o); if(o){ var c=$('nav a.cur')||$('nav a'); c.focus(); } });
+  function copy(t,btn){
+    function ok(){ btn.textContent='복사됨'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent='복사'; btn.classList.remove('ok'); },1200); }
+    function fb(){ var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); var done=false; try{ done=document.execCommand('copy'); }catch(e){ done=false; } document.body.removeChild(a);
+      if(done) ok(); else { btn.textContent='직접 선택해 복사'; var r=document.createRange(); r.selectNodeContents(btn.parentNode.querySelector('code')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } }
+    if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(ok,fb); } else fb();
+  }
+  $$('.cp').forEach(function(b){ b.addEventListener('click',function(){ copy(b.parentNode.querySelector('code').textContent,b); }); });
+  var h=location.hash.slice(1);
+  go(known.indexOf(h)>=0 ? h : st.cur, false);
+  navState(false);
+})();
+</script>
+</body>
+</html>

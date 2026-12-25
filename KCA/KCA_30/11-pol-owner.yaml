@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: Policy
+metadata:
+  name: kca30-owner
+  namespace: kca30-skip
+  labels:
+    lecture.kca/lab: kca30
+  annotations:
+    pod-policies.kyverno.io/autogen-controllers: none
+spec:
+  background: true
+  rules:
+    - name: need-owner
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        failureAction: Audit
+        message: "owner 라벨 필요"
+        pattern:
+          metadata:
+            labels:
+              owner: "?*"

@@ -1,0 +1,26 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca25-pre
+  labels:
+    lecture.kca/lab: kca25
+spec:
+  background: false
+  rules:
+    - name: team-only
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - kca25
+      celPreconditions:
+        - name: has-team
+          expression: "has(object.metadata.labels.team)"
+      validate:
+        failureAction: Enforce
+        cel:
+          expressions:
+            - expression: "object.spec.replicas <= 2"
+              messageExpression: "'team ' + object.metadata.labels.team + ' replicas ' + string(object.spec.replicas) + ' > 2'"

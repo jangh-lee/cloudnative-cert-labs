@@ -1,0 +1,23 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca25-scale
+  labels:
+    lecture.kca/lab: kca25
+spec:
+  background: false
+  rules:
+    - name: no-scale-down
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - kca25
+      validate:
+        failureAction: Enforce
+        cel:
+          expressions:
+            - expression: "request.operation != 'UPDATE' || object.spec.replicas >= oldObject.spec.replicas"
+              messageExpression: "'scale down ' + string(oldObject.spec.replicas) + ' -> ' + string(object.spec.replicas)"

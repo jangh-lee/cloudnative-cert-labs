@@ -1,0 +1,27 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: kca25-cap
+  labels:
+    lecture.kca/lab: kca25
+spec:
+  background: false
+  rules:
+    - name: cap
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+              namespaces:
+                - kca25
+      validate:
+        failureAction: Enforce
+        message: "rule message: replicas 상한"
+        cel:
+          expressions:
+            - expression: "object.spec.replicas <= 4"
+              message: "replicas는 4 이하"
+              messageExpression: "'replicas ' + string(object.spec.replicas) + ' > 4'"
+            - expression: "object.spec.template.spec.containers.all(c, !c.image.endsWith(':latest'))"
+              message: "latest 태그 금지"

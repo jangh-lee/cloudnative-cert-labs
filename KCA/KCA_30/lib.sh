@@ -124,6 +124,10 @@ foreign_left() {
 CHART_REPO=https://kyverno.github.io/kyverno/
 # kubectl 실행 후 Warning 줄(deprecated 안내)만 빼고 실패 시 메시지 반환
 kq() { o="$(k "$@" 2>&1)" || { printf '%s\n' "$o" | grep -v '^Warning:' >&2; return 1; }; }
+# 서버 dry-run 전용 정책(저장 안 함): Kyverno 정책 webhook이 응답하면 성공
+probe_policy() { printf '%s\n' 'apiVersion: kyverno.io/v1' 'kind: ClusterPolicy' 'metadata:' '  name: kca30-probe' 'spec:' '  rules:' \
+  '    - name: probe' '      match:' '        any:' '          - resources:' '              kinds: ["ConfigMap"]' \
+  '      validate:' '        failureAction: Audit' '        message: probe' '        pattern:' '          metadata:' '            name: "?*"'; }
 # 실습 리소스 초기화: 소유 확인 → 실습 외 리소스 확인(삭제 전) → 실습 ClusterPolicy·Namespace 2개 삭제
 #   → Kyverno values 기본값(사용자 values가 있을 때만 upgrade --reset-values) → admission·reports controller 재시작(설정·카운터 초기화) → webhook 응답 대기 → 빈 Namespace 2개
 #   단계마다 종료 상태 확인, 실패하면 다음 변경 전에 1 반환
@@ -153,10 +157,12 @@ lab_reset() {
     kq -n kyverno rollout status "deploy/$d" --timeout=180s || { rfail "$d 재시작 대기 실패"; return 1; }
   done
   k -n kyverno wait --for=condition=Available deploy --all --timeout=180s >/dev/null || { rfail "Kyverno 컨트롤러 준비 안 됨: kubectl -n kyverno get pods"; return 1; }
-  # 재시작 직후 Service 엔드포인트 반영 전에는 webhook 연결 거부: 실습 정책과 무관한 default Namespace Pod 서버 dry-run 성공까지 최대 120초
-  okw=0
-  for _ in $(seq 1 60); do
-    k -n default run kca30-probe --image=registry.k8s.io/pause:3.10 --dry-run=server -o name --request-timeout=10s >/dev/null 2>&1 && { okw=1; break; }
+  # 재시작 직후 Service 엔드포인트 반영 전에는 webhook 호출 실패. 정책이 없으면 Pod 요청은 Kyverno를 거치지 않으므로
+  #   정책 검증 webhook을 지나는 정책 서버 dry-run으로 확인: 2초 간격 3회 연속 성공까지 최대 120초
+  okw=0; n=0; end=$((SECONDS+120))
+  while [ "$SECONDS" -lt "$end" ]; do
+    if probe_policy | k apply --dry-run=server --request-timeout=10s -f - >/dev/null 2>&1; then n=$((n+1)); else n=0; fi
+    [ "$n" -lt 3 ] || { okw=1; break; }
     sleep 2
   done
   [ "$okw" = 1 ] || { rfail "Kyverno webhook 120초 내 응답 없음: kubectl -n kyverno get pods"; return 1; }

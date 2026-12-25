@@ -147,7 +147,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | L3 중 고친 것 | 원인 | 처리 |
 |---|---|---|
 | 9단계 Pod c 생성 실패·IP 노출 | admission 재시작 직후 Service 엔드포인트 반영 전 | 2초 간격 최대 30회 재시도, stderr 숨김 |
-| 두 번째 실행에서 4·8단계 불일치 | setup의 `--reset-values` 뒤 reset이 재시작을 건너뛰어 이전 bucket·exposure·카운터가 프로세스에 남음 | reset이 항상 admission·reports controller 재시작 + default Namespace dry-run으로 webhook 응답 대기 |
+| 두 번째 실행에서 4·8단계 불일치 | setup의 `--reset-values` 뒤 reset이 재시작을 건너뛰어 이전 bucket·exposure·카운터가 프로세스에 남음 | reset이 항상 admission·reports controller 재시작 + 정책 서버 dry-run 3회 연속 성공으로 webhook 응답 대기(2026-12-25, 정책이 없으면 Pod dry-run은 Kyverno를 거치지 않음) |
 | 8단계 요청 수 줄 3개 | Policy 객체 생성 요청도 같은 Namespace로 셈 | `resource_kind` 라벨 표시, verify는 Pod Validating 줄과 s2 전후 전체 줄 비교 |
 
 ## 근거

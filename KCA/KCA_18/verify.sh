@@ -17,13 +17,17 @@ case "${KCA_Q057_FILE:-}" in
 esac
 if [ -n "${KCA_Q057_FILE:-}" ] && [ ! -f "$KCA_Q057_FILE" ]; then echo "STOP: KCA_Q057_FILE 없음: $KCA_Q057_FILE (실습 판정 전 중단)"; exit 1; fi
 # 답안 구조(reset 전): ClusterPolicy 문서 1개, 이름 kca18-clone-settings → apply·delete 대상이 과제 정책으로 한정
-if [ -n "${KCA_Q057_FILE:-}" ]; then
-  qa="$(grep -E '^apiVersion:' "$KCA_Q057_FILE" | tr -d ' "\r' | tr '\n' ' ')"
-  qk="$(grep -E '^kind:' "$KCA_Q057_FILE" | tr -d ' "\r' | tr '\n' ' ')"
-  qn="$(grep -E '^  name:' "$KCA_Q057_FILE" | tr -d ' "\r' | tr '\n' ' ')"
-  [ "$qa" = "apiVersion:kyverno.io/v1 " ] && [ "$qk" = "kind:ClusterPolicy " ] \
-    || { echo "STOP: 답안은 kyverno.io/v1 ClusterPolicy 문서 1개만(현재: ${qa:-apiVersion 없음}/${qk:-kind 없음})"; exit 1; }
-  [ "$qn" = "name:kca18-clone-settings " ] || { echo "STOP: 답안 정책 이름은 kca18-clone-settings(현재: ${qn:-없음})"; exit 1; }
+SOL="${KCA_Q057_FILE:-${LAB_DIR}/../../exams/items/KCA-D5-057.solution.yaml}"
+answer=""
+if [ -f "$SOL" ]; then
+  # kubectl은 객체마다 JSON을 하나씩 출력한다. 이후에는 이 사본만 사용한다.
+  answer="$(mktemp "${TMPDIR:-/tmp}/kca18-answer-XXXXXX")" || exit 1
+  case "$answer" in /*) ;; *) answer="$PWD/$answer" ;; esac
+  trap 'rm -f "${answer:?}"' EXIT
+  kubectl create --dry-run=client -f - -o json < "$SOL" > "$answer" &&
+    [ "$(grep -c '^{' "$answer")" = 1 ] &&
+    identity="$(kubectl create --dry-run=client -f - -o jsonpath='{.apiVersion}|{.kind}|{.metadata.name}|{.metadata.namespace}' < "$answer")" &&
+    [ "$identity" = 'kyverno.io/v1|ClusterPolicy|kca18-clone-settings|' ] || { echo "STOP: 답안 객체 1개 필요 (kyverno.io/v1|ClusterPolicy|kca18-clone-settings|)"; exit 1; }
 fi
 cd "$LAB_DIR"
 echo "초기화: 실습·과제 정책, 생성 리소스, 실습 ClusterRole·Namespace 삭제 → 시작 상태"
@@ -191,8 +195,7 @@ clusterpolicy.kyverno.io/kca18-gen-data
 clusterpolicy.kyverno.io/kca18-gen-secret"
 
 # 실습형 문항 KCA-D5-057: 학습자 답안(KCA_Q057_FILE) 또는 풀이 파일 판정, 시작 상태(reset)에서 시작
-SOL="${KCA_Q057_FILE:-../../exams/items/KCA-D5-057.solution.yaml}"
-# 문항 검증 명령 5개(문항 원문 그대로, $·따옴표가 많아 quoted heredoc으로 보관)
+# 문항 검증 명령 5개(동기화 검사 보강, $·따옴표가 많아 quoted heredoc으로 보관)
 Q1="$(cat <<'C'
 kubectl wait clusterpolicy/kca18-clone-settings --for=condition=Ready --timeout=60s >/dev/null && kubectl get clusterpolicy kca18-clone-settings -o jsonpath='{.metadata.name} lab={.metadata.labels.lecture\.kca/lab}{"\n"}{range .spec.rules[*]}{.name} kinds={.match.any[0].resources.kinds} sel={.match.any[0].resources.selector.matchLabels} existing={.generate.generateExisting} sync={.generate.synchronize} target={.generate.kind}/{.generate.name} ns={.generate.namespace} src={.generate.clone.namespace}/{.generate.clone.name}{"\n"}{end}'
 C
@@ -213,7 +216,17 @@ Y
 C
 )"
 Q4="$(cat <<'C'
-if kubectl -n kca18-src patch configmap base-settings --type merge -p '{"data":{"profile":"strict"}}' >/dev/null; then ok=0; for i in $(seq 1 30); do out=$(kubectl -n kca18-new get configmap base-settings -o jsonpath='{.data.profile}' 2>&1); if [ "$out" = strict ]; then ok=1; break; fi; sleep 2; done; echo "synced=$out"; [ "$ok" = 1 ]; else echo "patch-failed"; false; fi
+if kubectl -n kca18-src patch configmap base-settings --type merge -p '{"data":{"profile":"strict"}}' >/dev/null; then
+  ok=0
+  for i in $(seq 1 30); do
+    old=$(kubectl -n kca18-old get configmap base-settings -o jsonpath='{.data.profile} {.data.owner}' 2>&1) &&
+    new=$(kubectl -n kca18-new get configmap base-settings -o jsonpath='{.data.profile} {.data.owner}' 2>&1) &&
+    [ "$old" = "strict platform" ] && [ "$new" = "strict platform" ] && { ok=1; break; }
+    sleep 2
+  done
+  echo "synced=old[$old] new[${new:-}]"
+  [ "$ok" = 1 ]
+else echo "patch-failed"; false; fi
 C
 )"
 Q5="$(cat <<'C'
@@ -223,6 +236,7 @@ C
 q057_check() {
   step "$1a" "$Q1"
   rc_is -eq
+  out="$(sed -E 's/ns=\{\{[[:space:]]*request\.object\.metadata\.name[[:space:]]*\}\}/ns={{request.object.metadata.name}}/' <<<"$out")"
   same 'kca18-clone-settings lab=kca18
 clone-base kinds=["Namespace"] sel={"lecture.kca/clone":"true"} existing=true sync=true target=ConfigMap/base-settings ns={{request.object.metadata.name}} src=kca18-src/base-settings'
   step "$1b" "$Q2"
@@ -230,20 +244,21 @@ clone-base kinds=["Namespace"] sel={"lecture.kca/clone":"true"} existing=true sy
   step "$1c" "$Q3"
   rc_is -eq; same "new=safe platform"
   step "$1d" "$Q4"
-  rc_is -eq; same "synced=strict"; reject 'patch-failed'
+  rc_is -eq; same "synced=old[strict platform] new[strict platform]"; reject 'patch-failed'
   step "$1e" "$Q5"
   rc_is -eq; same "plain=[]
 gen=[kca18-new,kca18-old]"
 }
 # 과제 뒤 정리(문항 해설): 정책 삭제, kca18-new 삭제, 원본 profile safe 복구, 남은 복제본 전 Namespace 삭제(clone+sync는 정책 삭제 뒤 background controller가 비동기로 지움: 처리 전 잔여 정리 포함)
 q057_clean() {
-  step "$1z" "kubectl delete -f \"$2\" --ignore-not-found && kubectl delete namespace kca18-new --ignore-not-found --wait=true && $(PATCH base-settings kca18-src profile safe) && kubectl delete configmap -A -l generate.kyverno.io/policy-name=kca18-clone-settings"
+  local policy_file="$2"
+  step "$1z" "kubectl delete -f \"\$policy_file\" --ignore-not-found && kubectl delete namespace kca18-new --ignore-not-found --wait=true && $(PATCH base-settings kca18-src profile safe) && kubectl delete configmap -A -l generate.kyverno.io/policy-name=kca18-clone-settings"
   rc_is -eq
 }
-if [ -f "$SOL" ]; then
+if [ -f "$answer" ]; then
   echo; echo "초기화: 과제 시작 상태(Namespace kca18-src·kca18-old·kca18-plain, 정책 없음)"
   ( lab_reset ) || { echo "STOP: 과제 전 reset 실패"; exit 1; }
-  step Q057 "kubectl apply -f \"\$SOL\""
+  step Q057 "kubectl apply -f \"\$answer\""
   rc_is -eq; expect '^clusterpolicy.kyverno.io/kca18-clone-settings (created|configured|unchanged)$'
   qrc=$rc
   if [ "$qrc" -eq 0 ]; then
@@ -259,7 +274,7 @@ if [ -f "$SOL" ]; then
   # 추가(풀이 파일일 때만, KCA-D5-052 B 실측): clone + synchronize, orphan 생략 정책 삭제 → 복제본 삭제(비동기, 최대 60초)
   #   학습자 답안은 orphanDownstreamOnPolicyDelete: true여도 과제 조건을 만족하므로 판정하지 않음
   if [ "$qrc" -eq 0 ] && [ -z "${KCA_Q057_FILE:-}" ]; then
-    step Q057x "kubectl delete -f \"\$SOL\""
+    step Q057x "kubectl delete -f \"\$answer\""
     rc_is -eq; same 'clusterpolicy.kyverno.io "kca18-clone-settings" deleted'
     # -o name은 결과가 없으면 빈 출력("No resources found" 안내 없음)
     t0=$SECONDS
@@ -270,7 +285,7 @@ if [ -f "$SOL" ]; then
     rc_is -ne; same 'Error from server (NotFound): configmaps "base-settings" not found
 Error from server (NotFound): configmaps "base-settings" not found'
   fi
-  q057_clean Q057 "$SOL"
+  q057_clean Q057 "$answer"
   step Q057c "kubectl get configmap -A -l generate.kyverno.io/policy-name=kca18-clone-settings -o name"
   rc_is -eq; reject '^configmap/'
 elif [ -n "${KCA_Q057_FILE:-}" ]; then

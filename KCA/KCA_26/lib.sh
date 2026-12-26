@@ -80,7 +80,7 @@ kyverno_hint() { echo "README 'Kyverno CLI v1.19.2' 절차(릴리스 tarball →
 # 정확히 v1.19.2만 허용(출력·종료 코드가 버전마다 다름), 결과 버전은 kyv
 kyverno_check() {
   [ -n "$KYVERNO" ] && [ -x "$KYVERNO" ] || die "kyverno 없음. 설치: $(kyverno_hint)"
-  kyv="$("$KYVERNO" version 2>/dev/null | awk '/^Version:/{print $2; exit}')"
+  kyv="$("$KYVERNO" version 2>/dev/null | awk '/^Version:/{print $2}')"
   [ "$kyv" = "$KYVERNO_WANT" ] || die "kyverno ${kyv:-버전 확인 실패} ($(tilde "$KYVERNO")), $KYVERNO_WANT 필요(v1.20 이상 사용 금지). 설치: $(kyverno_hint)"
 }
 docker_ok() { docker info >/dev/null 2>&1; }

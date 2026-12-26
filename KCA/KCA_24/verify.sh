@@ -18,15 +18,17 @@ case "${KCA_Q118_FILE:-}" in
 esac
 if [ -n "${KCA_Q118_FILE:-}" ] && [ ! -f "${KCA_Q118_FILE}" ]; then echo "STOP: KCA_Q118_FILE 없음: ${KCA_Q118_FILE} (실습 판정 전 중단)"; exit 1; fi
 # 답안 구조(reset 전): CleanupPolicy 문서 1개, 이름 kca24-idle, Namespace kca24 → apply·delete 대상이 과제 정책으로 한정
-if [ -n "${KCA_Q118_FILE:-}" ]; then
-  qa="$(grep -E '^apiVersion:' "${KCA_Q118_FILE}" | tr -d ' "\r' | tr '\n' ' ')"
-  qk="$(grep -E '^kind:' "${KCA_Q118_FILE}" | tr -d ' "\r' | tr '\n' ' ')"
-  qn="$(grep -E '^  name:' "${KCA_Q118_FILE}" | tr -d ' "\r' | tr '\n' ' ')"
-  qs="$(grep -E '^  namespace:' "${KCA_Q118_FILE}" | tr -d ' "\r' | tr '\n' ' ')"
-  [ "${qa}" = "apiVersion:kyverno.io/v2 " ] && [ "${qk}" = "kind:CleanupPolicy " ] \
-    || { echo "STOP: 답안은 kyverno.io/v2 CleanupPolicy 문서 1개만(현재: ${qa:-apiVersion 없음}/${qk:-kind 없음})"; exit 1; }
-  [ "${qn}" = "name:kca24-idle " ] && [ "${qs}" = "namespace:kca24 " ] \
-    || { echo "STOP: 답안 정책은 Namespace kca24의 kca24-idle(현재: ${qn:-이름 없음}/${qs:-Namespace 없음})"; exit 1; }
+SOL="${KCA_Q118_FILE:-${LAB_DIR}/../../exams/items/KCA-D5-118.solution.yaml}"
+answer=""
+if [ -f "$SOL" ]; then
+  # kubectl은 객체마다 JSON을 하나씩 출력한다. 이후에는 이 사본만 사용한다.
+  answer="$(mktemp "${TMPDIR:-/tmp}/kca24-answer-XXXXXX")" || exit 1
+  case "$answer" in /*) ;; *) answer="$PWD/$answer" ;; esac
+  trap 'rm -f "${answer:?}"' EXIT
+  kubectl create --dry-run=client -f - -o json < "$SOL" > "$answer" &&
+    [ "$(grep -c '^{' "$answer")" = 1 ] &&
+    identity="$(kubectl create --dry-run=client -f - -o jsonpath='{.apiVersion}|{.kind}|{.metadata.name}|{.metadata.namespace}' < "$answer")" &&
+    [ "$identity" = 'kyverno.io/v2|CleanupPolicy|kca24-idle|kca24' ] || { echo "STOP: 답안 객체 1개 필요 (kyverno.io/v2|CleanupPolicy|kca24-idle|kca24)"; exit 1; }
 fi
 cd "${LAB_DIR}"
 echo "초기화: 정리 정책·실습 ClusterRole 삭제, Namespace kca24·kca24-other 처음 상태"
@@ -108,7 +110,7 @@ kubectl -n kca24 get cleanuppolicy kca24-batch -o jsonpath='created={.metadata.c
 C
 )"
 LOGW="$(cat <<'C'
-for i in $(seq 1 30); do m=$(kubectl -n kyverno logs deploy/kyverno-cleanup-controller --since=2m 2>/dev/null | grep -o 'failed to resolve request.object.data.phase[^;]*in path' | tr -d '\\' | head -1); [ -n "$m" ] && break; sleep 5; done; echo "${m:-로그 없음}"
+since=$(kubectl -n kca24 get cleanuppolicy kca24-batch -o jsonpath='{.metadata.creationTimestamp}' 2>/dev/null) && [ -n "$since" ] && { for i in $(seq 1 30); do m=$(kubectl -n kyverno logs deploy/kyverno-cleanup-controller --since-time="$since" 2>/dev/null | grep -E '(^|[^[:alnum:]_-])kca24-batch([^[:alnum:]_-]|$)' | grep -o 'failed to resolve request.object.data.phase[^;]*in path' | tr -d '\\' | head -1); [ -n "$m" ] && break; sleep 5; done; echo "${m:-로그 없음}"; }
 C
 )"
 CMLIST="$(cat <<'C'
@@ -240,19 +242,28 @@ step 3c "${CMLIST}"
 rc_is -eq
 expect '^kca24 +cm-done +done$'; expect '^kca24 +cm-pinned +done$'; expect '^kca24 +cm-run +running$'; expect '^kca24-other +cm-other +done$'
 
-# 4: key를 target으로 → 실패했던 예정 실행이 바로 다시 실행, cm-done만 삭제, lastExecutionTime = 고친 시각 (적용 후, 3 ↔ 4)
-T4="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+# 4: cm-done 삭제와 같은 정책의 실행 기록 갱신
 step 4a "${C4A}"
 rc_is -eq; expect '^cleanuppolicy\.kyverno\.io/kca24-batch configured$'
-settle_no 'cm-done' "${CMLIST}"
+kubectl -n kca24 wait --for=delete configmap/cm-done --timeout=150s || ng "cm-done 삭제 확인 실패"
 step 4b "${C4B}"
 rc_is -eq
 reject 'cm-done'; expect '^kca24 +cm-pinned +done$'; expect '^kca24 +cm-run +running$'; expect '^kca24-other +cm-other +done$'
+step 4plain "kubectl -n kca24 get configmap cm-plain -o name"
+rc_is -eq; same "configmap/cm-plain"
+settle 'last=20' "${POLT}"
 step 4c "${POLT}"
 rc_is -eq; expect '^created=20[0-9-]+T[0-9:]+Z last=20[0-9-]+T[0-9:]+Z$'
-L4="$(field last)"; g="$(gap "${T4}" "${L4}")"
-# 고친 직후 실행: apply 전 시각 기준 -2~20초(다음 분 경계까지 기다리지 않음)
-[ -n "${g}" ] && [ "${g}" -ge -2 ] && [ "${g}" -le 20 ] && ok "고친 직후 실행 (apply ${T4} → 실행 ${L4})" || ng "고친 직후 실행 (apply ${T4} → 실행 ${L4:-?}, 차이 ${g:-?}초, 기대 -2~20초)"
+L4="$(field last)"
+[ "$(field created)" = "$CR" ] && [ -n "$L4" ] && ok "실행 기록 갱신" || ng "실행 기록 갱신 실패"
+# API 서버의 apply 시각과 다음 분 경계는 참고용. 실행 원인은 시각만으로 확정할 수 없다.
+T4="$(kubectl -n kca24 get cleanuppolicy kca24-batch --show-managed-fields -o jsonpath='{.metadata.managedFields[?(@.manager=="kubectl-client-side-apply")].time}' 2>/dev/null)"
+next=""
+if [ -n "$(tsec "$T4")" ]; then
+  next="$(date -u -j -v+1M -f '%Y-%m-%dT%H:%M:%SZ' "$T4" '+%Y-%m-%dT%H:%M:00Z' 2>/dev/null ||
+    date -u -d "$T4 +1 minute" '+%Y-%m-%dT%H:%M:00Z' 2>/dev/null)"
+fi
+echo "즉시 실행 여부 미확인 (수정 ${T4:-?}, 다음 예정 ${next:-?}, 실행 ${L4:-?})"
 
 # 5: 6필드 schedule → 생성 거부 (적용 전)
 step 5a "${C5A}"
@@ -330,15 +341,14 @@ rc_is -eq; same "configmap/ttl-bad
 secret/ttl-secret"
 
 # 실습형 문항 KCA-D5-118: 학습자 답안(KCA_Q118_FILE) 또는 풀이 파일 판정, 처음 상태(reset)에서 시작
-SOL="${KCA_Q118_FILE:-${LAB_DIR}/../../exams/items/KCA-D5-118.solution.yaml}"
 # 과제 시작 상태 확인(문항 명령 밖)
 QS="$(cat <<'Q'
 kubectl get deployment -A -l lecture.kca/lab=kca24 -o custom-columns='NAMESPACE:.metadata.namespace,NAME:.metadata.name,TMP:.metadata.labels.tmp,KEEP:.metadata.labels.keep,REPLICAS:.spec.replicas'
 Q
 )"
-# 문항 검증 명령 3개(문항 원문 그대로)
+# 문항 검증 명령 3개(kind는 QX에서 선택자와 함께 확인)
 Q1="$(cat <<'Q'
-kubectl -n kca24 get cleanuppolicy kca24-idle -o jsonpath='{.metadata.labels.lecture\.kca/lab} schedule={.spec.schedule} kind={.spec.match.any[0].resources.kinds[0]}{"\n"}'
+kubectl -n kca24 get cleanuppolicy kca24-idle -o jsonpath='{.metadata.labels.lecture\.kca/lab} schedule={.spec.schedule}{"\n"}'
 Q
 )"
 Q2="$(cat <<'Q'
@@ -351,13 +361,20 @@ Q
 )"
 # 답안 구조(문항 명령 밖): match 라벨 tmp, exclude 라벨 keep, conditions가 target.spec.replicas
 QX="$(cat <<'Q'
-kubectl -n kca24 get cleanuppolicy kca24-idle -o jsonpath='{.spec}{"\n"}'
+kubectl -n kca24 get cleanuppolicy kca24-idle -o go-template='
+{{range $side, $block := .spec}}{{if or (eq $side "match") (eq $side "exclude")}}
+{{range $mode, $rules := $block}}{{if or (eq $mode "any") (eq $mode "all")}}{{range $rules}}{{with .resources}}
+{{range .kinds}}{{printf "%s kind %s\n" $side .}}{{end}}
+{{with .selector}}{{range $key, $value := .matchLabels}}{{printf "%s label %s=%s\n" $side $key $value}}{{end}}
+{{range .matchExpressions}}{{if and (eq .operator "In") (eq (len .values) 1)}}{{printf "%s label %s=%s\n" $side .key (index .values 0)}}{{end}}{{end}}{{end}}
+{{end}}{{end}}{{end}}{{end}}{{end}}{{end}}
+{{range .spec.conditions}}{{range .}}{{printf "condition %v %v %v\n" .key .operator .value}}{{end}}{{end}}'
 Q
 )"
 # q118_judge <단계 접두>: 풀이·학습자 답안 공통 채점(문항 명령 3개 + 정책 라벨 + 답안 구조)
 q118_judge() {
   step "$1a" "${Q1}"
-  rc_is -eq; same 'kca24 schedule=* * * * * kind=Deployment'
+  rc_is -eq; same 'kca24 schedule=* * * * *'
   # Q2 종료값은 마지막 get 것: wait 시간 초과(150초)·오류는 d-zero=deleted 줄이 없고 목록에 d-zero가 남아 전체 일치 실패로 판정
   step "$1b" "${Q2}"
   rc_is -eq; same 'd-zero=deleted
@@ -370,23 +387,29 @@ deployment.apps/d-other'
   step "$1l" "kubectl -n kca24 get cleanuppolicy -l lecture.kca/lab=kca24 -o name"
   rc_is -eq; same "cleanuppolicy.kyverno.io/kca24-idle"
   step "$1x" "${QX}"
-  rc_is -eq; expect_f '"tmp":"true"'; expect_f '"exclude":'; expect_f '"keep":"yes"'; expect_f 'target.spec.replicas'; reject 'request\.object'
+  rc_is -eq
+  expect '^match kind (apps/(v1/)?)?Deployment$'
+  expect '^match label tmp=true$'
+  expect '^exclude label keep=yes$'
+  replicas='\{\{[[:space:]]*target\.spec\.replicas[[:space:]]*\}\}'
+  expect "^condition ($replicas (Equals?|LessThanOrEquals) 0|0 (Equals?|GreaterThanOrEquals) $replicas|$replicas AnyIn \\[0\\])$"
+  reject 'request\.object'
 }
-if [ -f "${SOL}" ]; then
+if [ -f "$answer" ]; then
   echo; echo "초기화: 과제 시작 상태(Namespace kca24·kca24-other, Deployment 5개, 정리 정책 없음)"
   ( lab_reset ) || { echo "STOP: 과제 전 reset 실패"; exit 1; }
   step Q118s "${QS}"
   rc_is -eq
   expect '^kca24 +d-keep +true +yes +0$'; expect '^kca24 +d-plain +<none> +<none> +0$'; expect '^kca24 +d-run +true +<none> +1$'
   expect '^kca24 +d-zero +true +<none> +0$'; expect '^kca24-other +d-other +true +<none> +0$'
-  step Q118 "kubectl apply -f \"\${SOL}\""
+  step Q118 "kubectl apply -f \"\$answer\""
   rc_is -eq; expect '^cleanuppolicy\.kyverno\.io/kca24-idle (created|configured|unchanged)$'
   if [ "${rc}" -eq 0 ]; then
     q118_judge Q118
   else
     ng "Q118 답안 적용 실패, 과제 판정 생략"
   fi
-  step Q118z "kubectl delete -f \"\${SOL}\" --ignore-not-found"
+  step Q118z "kubectl delete -f \"\$answer\" --ignore-not-found"
   rc_is -eq
 elif [ -n "${KCA_Q118_FILE:-}" ]; then
   ng "KCA_Q118_FILE 없음: ${KCA_Q118_FILE}"

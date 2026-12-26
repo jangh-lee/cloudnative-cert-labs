@@ -25,10 +25,10 @@ files:
   - {path: 32-polex-tool-autogen.yaml, sha256: 8c5225d8b1011c3d531defbf3e530d037e2642a418c73a237813489e53d5f335}
   - {path: 33-polex-purpose.yaml, sha256: c5589ef335d2ac49905250a964e57ba0a72ef39ffa94318b071f9c9f5f395949}
   - {path: 40-polex-psa.yaml, sha256: df79e982013254ce183ac3d313b45c3fe5df15597c35035ec946cebd27ce525b}
-  - {path: README.md, sha256: 6259f9f684e7ede765165cc551d893e38e03de63cf061e594d69da287e465da9}
-  - {path: env.sh, sha256: a5d1416397ef6c008f3e3f45e9dbc54c41a9b0d435dafae8a37f5787f5169de8}
+  - {path: README.md, sha256: 98c2bfff1367b13eb255f2dda39b6d0f66789a94323608e56aca47a7c1d3495c}
+  - {path: env.sh, sha256: 76f2bc068e73f57abe7793c6a885e9515478544b075421538b7eab0b2e1aaef1}
   - {path: guide.html, sha256: 9124f6631f8f78c5cb502923551a789c1303e1aec1a29ae28030b746d4a2aa59}
-  - {path: lib.sh, sha256: 8453372cec9e1b38854c279f1881c8c47cb8f9b69564260d2f28543c50a5236c}
+  - {path: lib.sh, sha256: 997451bca3d2cef6f462ec22da8cc7efdfc508c616380ac6e39f2e7f8db22e65}
   - {path: reset.sh, sha256: c7fd8aa65ac27baa990304f72f1caaac0c3c44f3786896e64d5972dbd0bddd54}
   - {path: setup.sh, sha256: 2d6f3c5cc3db2adaad97bb1bc7fa1dd7d51457e0d7ec9b0933e43c07e10f1047}
   - {path: teardown.sh, sha256: 7b5f2d68d47987f2a53047e812d9cd3633133eb9ccc12516f9cc0056ab16081a}

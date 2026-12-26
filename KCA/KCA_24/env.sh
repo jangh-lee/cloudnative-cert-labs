@@ -1,6 +1,7 @@
 # usage: source ./env.sh   현재 셸의 kubectl을 실습용 kubectl(v1.35)·전용 kubeconfig로 지정
 # 검증에 실패하면 셸 환경을 바꾸지 않고 1을 반환
 _kca_env() {
+  local _d _c _f _x _i _o _h _k _v
   _d="$(cd "$(dirname "${BASH_SOURCE[0]:-$1}")" && pwd)"
   _c=kca24
   _h="${KCA_LAB_HOME:-$HOME/.kca-lab}"
@@ -28,6 +29,10 @@ _kca_env() {
   hash -r 2>/dev/null
   cd "$_d" && echo "KUBECONFIG=$KUBECONFIG  context=kind-$_c  kubectl=$_v  dir=$_d"
 }
-_kca_env "$0" "$@"
-_kca_rc=$?; unset -f _kca_env; unset _d _c _f _x _i _o _h _k _v
-return $_kca_rc 2>/dev/null || exit $_kca_rc
+if _kca_env "$0" "$@"; then
+  unset -f _kca_env
+  return 0 2>/dev/null || exit 0
+else
+  unset -f _kca_env
+  return 1 2>/dev/null || exit 1
+fi

@@ -49,7 +49,7 @@ else
   id="$(date +%s)-$$-$RANDOM"
   k -n kube-system create configmap kca-lab-owner --from-literal=lab="$LAB" --from-literal=topic="$TOPIC" \
     --from-literal=cluster="$CLUSTER" --from-literal=id="$id" >/dev/null \
-    || die "소유 표식 기록 실패. 'kind delete cluster --name $CLUSTER' 후 재실행"
+    || die "소유 표식 기록 실패. 동명 클러스터의 소유와 Docker context를 먼저 확인하고 삭제 대상이 확실할 때만 실행: kind delete cluster --name $CLUSTER --kubeconfig $(printf '%q' "$KCFG") 후 재실행"
   printf '%s\n' "$id" > "$IDF"
 fi
 

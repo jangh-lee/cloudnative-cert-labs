@@ -22,7 +22,7 @@ _kca_env() {
   # 실습용 Kyverno CLI: KCA_KYVERNO → $_h/bin/kyverno → PATH 순, 정확히 1.19.2일 때만 지정
   if [ -n "${KCA_KYVERNO:-}" ]; then _y="$KCA_KYVERNO"; elif [ -x "$_h/bin/kyverno" ]; then _y="$_h/bin/kyverno"; else _y=kyverno; fi
   case "$_y" in /*) ;; */*) _y="$PWD/$_y" ;; *) _y="$(command -v "$_y" 2>/dev/null)" ;; esac
-  _yv=""; case "$_y" in /*) [ -x "$_y" ] && _yv="$("$_y" version 2>/dev/null | awk '/^Version:/{print $2; exit}')" ;; esac
+  _yv=""; case "$_y" in /*) [ -x "$_y" ] && _yv="$("$_y" version 2>/dev/null | awk '/^Version:/{print $2}')" ;; esac
   # 적용: 실습 폴더 이동이 성공한 뒤에만 셸 환경 변경
   cd "$_d" || { echo "실습 폴더 이동 실패: $_d"; return 1; }
   export KUBECONFIG="$_f"

@@ -18,9 +18,10 @@
 | kyverno | 정확히 1.19.2, 순서 `KCA_KYVERNO` → `~/.kca-lab/bin/kyverno` → PATH, 없으면 setup 경고·env.sh는 kyverno만 미지정·verify 중단 |
 | helm | v3.14 이상 또는 v4 |
 | 검증 | L3 2026-12-08: `qa/KCA_29_L3_{setup,walk,verify,verify_answer,verify_pkg,teardown}.log`, 풀이 pass=136·답안 pass=122·패키지 SKIP pass=117 모두 fail 0, 가이드 출력 = 실측 수집본 |
+| L3 2026-12-26 | colima·kind, KCA_SKIP_INOTIFY=1, CLI 버전 확인 줄 수정 뒤 verify 풀이 pass=136 fail=0. 로그 `qa/KCA_29_L3_verify_2026-12-26.log` |
 | 슬라이드 장 | 2026-12-08 덱 `revised/KCA_29` 45장 data-id 대조: steps.json 12단계·README 슬라이드 열·가이드 고정 카드(S05×2·S06·S07×2·S31·과제 S32·S33·S43·덱 미사용 2)·문제 해결 S34, 가이드 재빌드(L3 수집본 출력 유지, 과제 pass=122·SKIP pass=117 = L3 로그) |
 | 07·11·14·23강과 연결 | 07강 플래그 → 0단계, 11강 exclude → 2단계, 14강 리포트 skip → 7단계, 23강 autogen 규칙 이름 → 4·5단계 |
-| 30강으로 | 정책이 얼마나 자주 거부·통과했는지 숫자로 보기 |
+| 30강으로 | 규칙별 실패·통과 횟수를 숫자로 보기 |
 | 범위 제외 | `policies.kyverno.io` PolicyException(CEL), 예외 `background: false`·match.subjects(클러스터 동작 판단 보류), `exceptionNamespace: "*"` |
 
 ## kubectl v1.35
@@ -71,7 +72,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 8 | `12-cpol-psa-baseline.yaml` → `24`(hostNetwork) | `host namespaces` 거부 | 적용 전 | S27 |
 | 9 | `40-polex-psa.yaml`(Host Namespaces 제어) → 24·`25`(+ NET_ADMIN) | net-tool 통과, net-tool-admin `non-default capabilities`만 남아 거부 | 적용 후 (8 ↔ 9) | S28 |
 | 10 | `kyverno apply --exceptions 30` / `--exceptions 31` + 20·21 | `skip: 1` rc=0(Namespace 안 봄) / Deployment failed `fail: 1 … skip: 1` rc=1 | 적용 후 (3 ↔ 10) | S30 |
-| 과제 | `answer/kca29-exception.yaml` (풀이 `exams/items/KCA-D6-017.solution.yaml`, 공개 zip 제외) | 문항 정답 상태 2개와 전체 일치 | - | S32·S33 |
+| 과제 | `answer/kca29-exception.yaml` (풀이 `exams/items/KCA-D6-017.solution.yaml`, 학습자용 공개 저장소에는 포함하지 않음) | 문항 정답 상태 2개와 전체 일치 | - | S32·S33 |
 | 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_29 && ls` 파일 목록 | - | S06 |
 | 자료 받기 대안 | `git clone` | 같은 파일 목록 | - | 덱 미사용 |
 | 도구 확인 | Docker·kind·helm·`~/.kca-lab/bin/kubectl` v1.35.8 | 버전 4줄 | - | S05 (실습 전제 표, 출력 없음) |

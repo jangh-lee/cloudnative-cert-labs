@@ -7,7 +7,9 @@
 | 커리큘럼 | KCA_Curriculum.pdf fff366a0 (2024-11-28), D5 Writing Policies · Generation Rules |
 | 클러스터 | kind `kca18` |
 | kubeconfig | `~/.kca-lab/kca18.kubeconfig` (`KCA_LAB_HOME`로 변경) |
-| 격리 | `~/.kube/config`·현재 context·helm repo 설정 미변경(`helm --repo` 직접 지정), 소유 표식 `kube-system/kca-lab-owner`(lab `kca18`·topic `generate`·cluster·id, topic이 다르면 setup·reset·teardown 중단) + 로컬 id |
+| 격리 | `~/.kube/config`·helm repo 설정 유지. `source ./env.sh`를 실행한 셸은 실습 클러스터 사용. 종료 후 터미널을 닫거나 이전 `KUBECONFIG` 값으로 되돌리기 |
+| 수동 삭제 | 동명 클러스터의 소유와 Docker context를 확인하고 삭제 대상이 확실할 때만 `kind delete cluster --name kca18 --kubeconfig "${KCA_LAB_HOME:-$HOME/.kca-lab}/kca18.kubeconfig"` 실행 |
+| 소유 확인 | 소유 표식 `kube-system/kca-lab-owner`(lab `kca18`·topic `generate`·cluster·id, topic이 다르면 setup·reset·teardown 중단) + 로컬 id |
 | 시작 상태 | Namespace `kca18-src`(ConfigMap `base-settings` `profile: safe`·`owner: platform`), `kca18-old`(라벨 `lecture.kca/clone: "true"`), `kca18-plain`, 정책 없음(과제 시작 조건) |
 | 정책 분리 | 실습 정책마다 `match.any[].resources.names`(`kca18-team-*`·`kca18-sync-*`·`kca18-clone-*`·`kca18-app-*`)로 자기 Namespace만 대상, 시작 상태 Namespace는 실습 정책 대상 아님 |
 | 생성 리소스 | Namespace·ConfigMap·Secret 실제 생성, Pod 없음 |
@@ -15,6 +17,7 @@
 | kubectl | v1.35.x 실습용 `~/.kca-lab/bin/kubectl` (node v1.35.8, 지원 1.34~1.36), 순서 `KCA_KUBECTL` → `~/.kca-lab/bin/kubectl` → PATH |
 | helm | v3.14 이상 또는 v4 |
 | 검증 | L3 2026-12-08(macOS arm64, colima 4 CPU·6GiB, inotify 512): setup·guide_walk(51개 명령 출력 = steps.json 예상 출력, deprecated 경고 제외)·verify 풀이 pass=148 fail=0·학습자 답안(상대 경로) pass=126 fail=0·패키지 압축 해제본 SKIP pass=108 fail=0·teardown 모두 rc 0, 로그 `qa/KCA_18_L3_*.log`. L1: `bash -n`(bash 3.2) 6개·YAML 18개+풀이·Kyverno CLI v1.19.2 `test`·가이드 UI 17/17 |
+| L3 2026-12-26 | colima·kind, KCA_SKIP_INOTIFY=1, verify 풀이 pass=148·학습자 답안 pass=126 모두 fail=0, YAML 문서 2개 답안 STOP, 패키지 SKIP 별도 실행 안 함. 로그 `qa/KCA_18_L3_verify{,_my}_2026-12-26.log` |
 | 슬라이드 장 | 2026-12-08 덱 `revised/KCA_18` 50장 data-id 대조: steps.json 12단계·README 슬라이드 열·가이드 고정 카드(S05·S06·S07×2·S32·과제 S34·S35·S36·S38·S48·덱 미사용 2)·문제 해결 S39, 과제 카드에 S38 정책 삭제 출력(L3 `qa/KCA_18_L3_verify.log` Q057x~y2) 추가, 가이드 재빌드(L3 수집본 출력 유지, 과제 pass=126·SKIP pass=108 = L3 로그), UI 17/17 |
 | 17강·07강과 연결 | 17강 mutateExisting(기존 리소스 변경) → 오늘 generate(새 리소스 생성), 07강 aggregated ClusterRole → 9·10단계 background controller Secret 권한 |
 | 범위 제외 | `cloneList`·`foreach` generate, CEL GeneratingPolicy(v1.20), UpdateRequest 상태 상세 |
@@ -52,7 +55,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 8 | `16-cpol-clone-sync.yaml`(UPDATE) → `07-ns-clone-b.yaml` → 원본 `profile: locked` | 새 복사본 `strict`, 원본 변경 뒤 `locked` | 적용 후 (7 ↔ 8) | S26 |
 | 9 | `08-secret-source.yaml`, can-i, `17-cpol-clone-secret.yaml` | ConfigMap `yes`·Secret `no`, 정책 생성 거부 `requires permissions get,create,patch for resource v1/Secret` | 적용 전 | S29 |
 | 10 | `09-clusterrole-bg-secrets.yaml` → 17 → `10-ns-app-a.yaml` | can-i `yes`, 정책 생성, `app-token type=Opaque policy=kca18-gen-secret` | 적용 후 (9 ↔ 10) | S31 |
-| 과제 | `exams/items/KCA-D5-057.solution.yaml` (공개 zip 제외) | reset → 정책 구조 2줄 → `old=safe kca18-clone-settings` → `new=safe platform` → `synced=strict` → `plain=[]`·`gen=[kca18-new,kca18-old]` → 정책 삭제 뒤 `kca18-old`·`kca18-new` NotFound(orphan 생략 답안) | - | S34·S35·S36·S38 |
+| 과제 | `my-q057.yaml` (풀이 `exams/items/KCA-D5-057.solution.yaml`, 학습자용 공개 저장소에는 포함하지 않음) | reset → 정책 구조 2줄 → `old=safe kca18-clone-settings` → `new=safe platform` → `synced=old[strict platform] new[strict platform]` → `plain=[]`·`gen=[kca18-new,kca18-old]` → 정책 삭제 뒤 `kca18-old`·`kca18-new` NotFound(orphan 생략 답안) | - | S34·S35·S36·S38 |
 | 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_18 && ls` 파일 목록 | - | S06 |
 | 도구 확인 | Docker·kind·helm·`~/.kca-lab/bin/kubectl` v1.35.8 | 버전 4줄 | - | S05 (버전 전제 표, 출력 없음) |
 | setup·env·reset | `./setup.sh` → `source ./env.sh` / `./reset.sh` | `준비 완료: kca18 (Kyverno v1.19.2)` / `초기화 완료: kca18, …` | - | S07 |
@@ -96,10 +99,10 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-057.md` |
 | 시작 상태 | `./reset.sh`: Namespace `kca18-src`·`kca18-old`·`kca18-plain`, 원본 `profile: safe`, 정책 없음 |
 | 판정 | `KCA_Q057_FILE=my-q057.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-057.solution.yaml` |
-| verify 순서 | 답안 구조 확인(reset 전: `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, 이름 `kca18-clone-settings`) → reset → 답안 apply(실패면 판정 생략) → 문항 검증 명령 5개(전체 일치, 4번 `patch-failed` 없음) + 정책 라벨 → (풀이 파일일 때만) 정책 삭제 뒤 복제본 삭제 대기(KCA-D5-052 B, 최대 60초)·`kca18-old`·`kca18-new` 개별 NotFound → 정리(정책·`kca18-new` 삭제, 원본 `safe`, 남은 복제본 전 Namespace 삭제) |
+| verify 순서 | 답안 구조 확인(reset 전: `apiVersion: kyverno.io/v1`·`kind: ClusterPolicy` 각 1줄, 이름 `kca18-clone-settings`) → reset → 답안 apply(실패면 판정 생략) → 검증 명령 5개(4번 `patch-failed` 없음) + 정책 라벨 → (풀이 파일일 때만) 정책 삭제 뒤 복제본 삭제 대기(KCA-D5-052 B, 최대 60초)·`kca18-old`·`kca18-new` 개별 NotFound → 정리(정책·`kca18-new` 삭제, 원본 `safe`, 남은 복제본 전 Namespace 삭제) |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q057_FILE 없음`(실습 판정 전 중단) |
-| 문항과 다른 점 | 없음(문항 수정 안 함) |
+| 문항과 다른 점 | 문항 4번은 new의 profile만 확인해 `synced=strict`를 출력한다. verify는 old·new 양쪽의 profile과 owner를 확인해 `synced=old[strict platform] new[strict platform]`을 출력한다. |
 
 ## 알려진 문제
 
@@ -133,10 +136,11 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 단계 정의 | `../_tools/KCA_18_steps.json` (`exp` = 예상 출력, L3 실제 출력과 같게 갱신, 과제 `cmd`는 풀이 경로 → 가이드에서 `my-q057.yaml`로 표시) |
 | 과제 정책 삭제(S38) | 빌더 `Q057DEL` 상수, 출력 = `qa/KCA_18_L3_verify.log` Q057x·Q057y·Q057y2(풀이 파일, guide_walk 범위 밖) |
 | 출력 수집 | `../_tools/guide_walk.py KCA_18 legacy` → `out/KCA_18-legacy.json`, setup 출력 `out/KCA_18-setup-legacy.log` |
+| 2026-12-26 출력 | 과제 동기화는 `qa/KCA_18_L3_verify_2026-12-26.log` 기준으로 steps.json의 `cmd`·`exp`를 사용한다. |
 | HTML 생성 | `../_tools/KCA_18_guide_build.py` (수집 출력 있으면 실제 출력, 없으면 「예상 출력」) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_18`) |
 
-## L3 확인 결과
+## L3 확인 결과 (2026-12-08)
 
 | 단계 | 확인 | 결과 |
 |---|---|---|

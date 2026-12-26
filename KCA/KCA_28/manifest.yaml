@@ -1,5 +1,6 @@
 lesson: KCA_28
-verified: {level: L3, date: "2026-12-02", host: "macOS arm64", result: "L3 fail 0(클러스터 없음): setup·env.sh·guide_walk 11단계(CLI 수집본과 동일)·verify 풀이 104·답안 94·zip 안 81(과제 SKIP)·reset·teardown, 로그 qa/KCA_28_L3_*.log, 가이드 출력 = guide_walk 수집본. L1: bash -n 6개·zsh -n env.sh·YAML 2개+풀이·steps.json = verify·과제 명령·정답 상태 = 문항 원문·오답 7종 FAIL·음성 4종·STOP 3종·변조 2종 FAIL, UI 17/17, 슬라이드 장 매핑 2026-12-07(Codex 일치)"}
+# verified: {level: L3, date: "2026-12-02", host: "macOS arm64", result: "L3 fail 0(클러스터 없음): setup·env.sh·guide_walk 11단계(CLI 수집본과 동일)·verify 풀이 104·답안 94·zip 안 81(과제 SKIP)·reset·teardown, 로그 qa/KCA_28_L3_*.log, 가이드 출력 = guide_walk 수집본. L1: bash -n 6개·zsh -n env.sh·YAML 2개+풀이·steps.json = verify·과제 명령·정답 상태 = 문항 원문·오답 7종 FAIL·음성 4종·STOP 3종·변조 2종 FAIL, UI 17/17, 슬라이드 장 매핑 2026-12-07(Codex 일치)"}
+verified: {level: L3, date: "2026-12-26", host: "Kyverno CLI, 클러스터 없음", result: "verify 풀이 pass=104·학습자 답안 pass=94 모두 fail=0, out/ 안을 가리키는 링크 답안 STOP, 패키지 SKIP 별도 실행 안 함"}
 clusters: []
 tools: {kyverno-cli: "v1.19.2 (release tarball, checksums.txt sha256, Git commit e63308f)"}
 charts: []
@@ -10,12 +11,12 @@ files:
   - {path: 10-pod.yaml, sha256: 7db9e62201c5d4be85ef7670b2229b7b0a5996d2386a0e41a6449b3135401aa6}
   - {path: 11-request.yaml, sha256: 1c653927aba0d2dc81af94310e07ea515be1613cd1dd65c70d6b2a68a5dc6134}
   - {path: 20-names.jp, sha256: 46d9ce1baea8b8d72c3f751384a3dad3217a9cabfed9e9c8e8757823242ede52}
-  - {path: README.md, sha256: 70fb9f9bdf82da5fefe249928cdb618d0b631397298162042e9ef9d9de1c1b5b}
-  - {path: env.sh, sha256: 6d6fd696c92e268bfe196afb8b676cd10d8b4c8a2107fb11ec8e8ec83a62cd5b}
-  - {path: guide.html, sha256: fd023c4cedb3d014f709c203981c396f86acb8d9576869b6061047d3cb0ba39e}
-  - {path: lib.sh, sha256: f155bfcc183473af221b87257d9f6fe42139e5d0f1b80d8fcc4241a9b8a0d888}
+  - {path: README.md, sha256: 5af3ab0b692d360a263eab1fbdbb5ce3e0a9e50e25ec4a9031539393963c07fb}
+  - {path: env.sh, sha256: 708c3ac4c0207cce4afd2396585729694b82dbb46665473eaa97e5d4d6bd1c2e}
+  - {path: guide.html, sha256: e25a6e59823cf9bbe679419ebecc84813543e5f7f242458deb8195eeccd86bc9}
+  - {path: lib.sh, sha256: 48c9e9bc581419199582a1647945ca23b33add2a1efd91037bd1bfc4a8e5b5fd}
   - {path: reset.sh, sha256: 5f26d9f7d58e30fa9988dae1445f0f98ee8f184bf4fe704d93ce0e662bbb5496}
   - {path: setup.sh, sha256: c5824d04feb958ab0cfcdf0e3aa28801ad80f5c4234e1970b7e5bcdaa0fec74f}
   - {path: teardown.sh, sha256: 4c27edd6ac6959a4d785e29480e006391ed7af71668d0ef385fdd4d351f30b48}
-  - {path: verify.sh, sha256: 21b96d2fd943bc7a5027c1ef35f9e84cad467ac63de41828760b4cd7f48a4952}
+  - {path: verify.sh, sha256: 4c01e89aa798075b6623fadefeb118550541513507a024f77c70bfdaab12031f}
 sources: [D227, D239, D240, D241, D242, D243, D244, D193, D198, D229, D233]

@@ -111,7 +111,7 @@ details{margin:10px 0} summary{cursor:pointer;color:var(--sub);font-size:14px}
 <tr><td>필요 도구</td><td>curl·tar·shasum · macOS 또는 Linux</td></tr>
 <tr><td>시간</td><td>설치 약 2분(26·27강에서 설치했으면 생략), 0~9단계 약 20분</td></tr>
 <tr><td>격리</td><td>CLI는 <code>~/.kca-lab/bin/kyverno</code>(시스템 kyverno 그대로), 만든 파일은 실습 폴더 <code>out/</code>(과제 검증은 <code>mktemp -d</code> 임시 폴더, 끝나면 삭제), <code>~/.kube/config</code>·현재 context 변경 없음</td></tr>
-<tr><td>검증</td><td>2026-12-02 전 단계·과제를 아래 명령·출력 그대로 실행 확인(Kyverno CLI v1.19.2, 클러스터 없음)</td></tr>
+<tr><td>검증</td><td>2026-12-02 전 단계 실행 확인 · 2026-12-26 과제 verify 통과(Kyverno CLI v1.19.2, 클러스터 없음)</td></tr>
 </table></section>
 <section class="page step" id="step-1" data-k="prep-A1" data-title="자료 받기"><p class="crumb">준비</p><header><h2 tabindex="-1"><span class="no">A1</span> 자료 받기 </h2><span class="sl">슬라이드 S06</span></header><p class="eff">공개 저장소를 받으면 실습 폴더 KCA/KCA_28이 생긴다.</p><div class="grp"><div class="cn">저장소 지정</div><div class="cmd"><pre><code>export LAB_REPO=&#x27;jangh-lee/cloudnative-cert-labs&#x27;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">(출력 없음)</pre></div><div class="grp"><div class="cn">저장소 받기·실습 폴더로 이동 (출력 예시)</div><div class="cmd"><pre><code>git clone --depth 1 https://github.com/${LAB_REPO}.git
 cd &quot;$(basename &quot;$LAB_REPO&quot;)/KCA/KCA_28&quot; &amp;&amp; ls</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">Cloning into &#x27;cloudnative-cert-labs&#x27;...
@@ -320,8 +320,10 @@ ASTPipe {</pre></div><p class="stuck">막힐 때: AST 첫 노드가 ASTProjectio
 <tr><td>없는 키 동작 언급 없음(표준 JMESPath는 null)</td><td>식 전체가 경로면 <code>Unknown key</code> 오류, 객체·함수 안은 null</td><td>5</td></tr>
 <tr><td><code>parse -f</code>: Read input from a JSON or YAML file</td><td>식 파일을 읽음</td><td>8</td></tr>
 </table><label class="chk"><input type="checkbox" data-k="C-결과"> 이 단계 완료</label></section>
-<section class="page step" id="step-15" data-k="C-과제" data-title="실습 과제 KCA-D3-028"><p class="crumb">실습 C · function · parse</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D3-028 </h2><span class="sl">슬라이드 S33·S34</span></header><p class="eff">answer/kca28-query.jp에 JMESPath 식 하나를 써서 Pod 파일 세 개에 대해 키 세 개짜리 객체(nondocker·ports·short)를 낸다.</p><table class="req"><tr><th>파일</th><td><code>answer/kca28-query.jp (mkdir -p answer), 식 하나, {{ }} 없이</code></td></tr><tr><th>입력</th><td><code>a.yaml · b.yaml · c.yaml (검증 명령이 임시 폴더에 만듦)</code></td></tr><tr><th>nondocker</th><td><code>initContainers 다음 containers 순서, image_normalize 결과가 docker.io/로 시작하지 않는 이름</code></td></tr><tr><th>ports</th><td><code>containers의 containerPort 개수(initContainers 제외), 없으면 0</code></td></tr><tr><th>short</th><td><code>Pod 이름 앞 9글자</code></td></tr><tr><th>확인</th><td><code>kyverno jp query -c -i &lt;입력&gt; -q &lt;답안&gt; 마지막 줄</code></td></tr></table><div class="grp"><div class="cn">검증 1: a.yaml</div><div class="cmd"><pre><code>d=&quot;$(mktemp -d)&quot;; f=&quot;${KCA_Q028_FILE:-answer/kca28-query.jp}&quot;
-cat &gt; &quot;$d/a.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+<section class="page step" id="step-15" data-k="C-과제" data-title="실습 과제 KCA-D3-028"><p class="crumb">실습 C · function · parse</p><header><h2 tabindex="-1"><span class="no">과제</span> 실습 과제 KCA-D3-028 </h2><span class="sl">슬라이드 S33·S34</span></header><p class="eff">answer/kca28-query.jp에 JMESPath 식 하나를 써서 Pod 파일 세 개에 대해 키 세 개짜리 객체(nondocker·ports·short)를 낸다.</p><table class="req"><tr><th>파일</th><td><code>answer/kca28-query.jp (mkdir -p answer), 식 하나, {{ }} 없이</code></td></tr><tr><th>입력</th><td><code>a.yaml · b.yaml · c.yaml (검증 명령이 임시 폴더에 만듦)</code></td></tr><tr><th>nondocker</th><td><code>initContainers 다음 containers 순서, image_normalize 결과가 docker.io/로 시작하지 않는 이름</code></td></tr><tr><th>ports</th><td><code>containers의 containerPort 개수(initContainers 제외), 없으면 0</code></td></tr><tr><th>short</th><td><code>Pod 이름 앞 9글자</code></td></tr><tr><th>확인</th><td><code>kyverno jp query -c -i &lt;입력&gt; -q &lt;답안&gt; 마지막 줄</code></td></tr></table><div class="grp"><div class="cn">검증 1: a.yaml</div><div class="cmd"><pre><code>(
+d=&quot;$(mktemp -d)&quot; &amp;&amp; [ -n &quot;$d&quot; ] || exit 1
+f=&quot;${KCA_Q028_FILE:-answer/kca28-query.jp}&quot;
+cat &gt; &quot;$d/a.yaml&quot; &lt;&lt;&#x27;Y&#x27; || { rm -rf &quot;${d:?}&quot;; exit 1; }
 apiVersion: v1
 kind: Pod
 metadata:
@@ -336,9 +338,12 @@ spec:
     - name: side
       image: ghcr.io/kca/side:2.0
 Y
-out=&quot;$(kyverno jp query -c -i &quot;$d/a.yaml&quot; -q &quot;$f&quot;)&quot;; rc=$?; printf &#x27;a=%s\n&#x27; &quot;$(printf &#x27;%s\n&#x27; &quot;$out&quot; | tail -n 1)&quot;; echo &quot;rc=${rc}&quot;; rm -rf &quot;${d:?}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">a={&quot;nondocker&quot;:[&quot;side&quot;],&quot;ports&quot;:1,&quot;short&quot;:&quot;web-front&quot;}
-rc=0</pre></div><div class="grp"><div class="cn">검증 2: b.yaml · c.yaml</div><div class="cmd"><pre><code>d=&quot;$(mktemp -d)&quot;; f=&quot;${KCA_Q028_FILE:-answer/kca28-query.jp}&quot;
-cat &gt; &quot;$d/b.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+out=&quot;$(kyverno jp query -c -i &quot;$d/a.yaml&quot; -q &quot;$f&quot;)&quot;; rc=$?; printf &#x27;a=%s\n&#x27; &quot;$(printf &#x27;%s\n&#x27; &quot;$out&quot; | tail -n 1)&quot;; echo &quot;rc=${rc}&quot;; rm -rf &quot;${d:?}&quot;
+)</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">a={&quot;nondocker&quot;:[&quot;side&quot;],&quot;ports&quot;:1,&quot;short&quot;:&quot;web-front&quot;}
+rc=0</pre></div><div class="grp"><div class="cn">검증 2: b.yaml · c.yaml</div><div class="cmd"><pre><code>(
+d=&quot;$(mktemp -d)&quot; &amp;&amp; [ -n &quot;$d&quot; ] || exit 1
+f=&quot;${KCA_Q028_FILE:-answer/kca28-query.jp}&quot;
+cat &gt; &quot;$d/b.yaml&quot; &lt;&lt;&#x27;Y&#x27; || { rm -rf &quot;${d:?}&quot;; exit 1; }
 apiVersion: v1
 kind: Pod
 metadata:
@@ -361,7 +366,7 @@ spec:
         - containerPort: 6379
         - containerPort: 6380
 Y
-cat &gt; &quot;$d/c.yaml&quot; &lt;&lt;&#x27;Y&#x27;
+cat &gt; &quot;$d/c.yaml&quot; &lt;&lt;&#x27;Y&#x27; || { rm -rf &quot;${d:?}&quot;; exit 1; }
 apiVersion: v1
 kind: Pod
 metadata:
@@ -374,9 +379,10 @@ spec:
     - name: tool
       image: localhost:5000/kca/tool:1
 Y
-for x in b c; do out=&quot;$(kyverno jp query -c -i &quot;$d/$x.yaml&quot; -q &quot;$f&quot;)&quot;; rc=$?; printf &#x27;%s=%s\n&#x27; &quot;$x&quot; &quot;$(printf &#x27;%s\n&#x27; &quot;$out&quot; | tail -n 1)&quot;; echo &quot;rc=${rc}&quot;; done; rm -rf &quot;${d:?}&quot;</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">b={&quot;nondocker&quot;:[&quot;init&quot;,&quot;api&quot;],&quot;ports&quot;:3,&quot;short&quot;:&quot;db&quot;}
-c={&quot;nondocker&quot;:[&quot;tool&quot;],&quot;ports&quot;:0,&quot;short&quot;:&quot;batch-run&quot;}
+for x in b c; do out=&quot;$(kyverno jp query -c -i &quot;$d/$x.yaml&quot; -q &quot;$f&quot;)&quot;; rc=$?; printf &#x27;%s=%s\n&#x27; &quot;$x&quot; &quot;$(printf &#x27;%s\n&#x27; &quot;$out&quot; | tail -n 1)&quot;; echo &quot;rc=${rc}&quot;; done; rm -rf &quot;${d:?}&quot;
+)</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">b={&quot;nondocker&quot;:[&quot;init&quot;,&quot;api&quot;],&quot;ports&quot;:3,&quot;short&quot;:&quot;db&quot;}
 rc=0
+c={&quot;nondocker&quot;:[&quot;tool&quot;],&quot;ports&quot;:0,&quot;short&quot;:&quot;batch-run&quot;}
 rc=0</pre></div><div class="grp"><div class="cn">자동 판정</div><div class="cmd"><pre><code>./verify.sh</code></pre><button class="cp" type="button">복사</button></div><div class="ob">출력</div><pre class="out">...
 과제 답안: answer/kca28-query.jp (.../KCA_28/answer/kca28-query.jp)
 ...

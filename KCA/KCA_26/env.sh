@@ -10,7 +10,7 @@ _kca_env() {
   if [ -n "${KCA_KYVERNO:-}" ]; then _y="$KCA_KYVERNO"; elif [ -x "$_h/bin/kyverno" ]; then _y="$_h/bin/kyverno"; else _y=kyverno; fi
   case "$_y" in /*) ;; */*) _y="$PWD/$_y" ;; *) _y="$(command -v "$_y" 2>/dev/null)" ;; esac
   case "$_y" in /*) [ -x "$_y" ] ;; *) false ;; esac || { echo "kyverno 없음: README 'Kyverno CLI v1.19.2' 설치 후 재실행"; return 1; }
-  _yv="$("$_y" version 2>/dev/null | awk '/^Version:/{print $2; exit}')"
+  _yv="$("$_y" version 2>/dev/null | awk '/^Version:/{print $2}')"
   if [ "$_yv" != 1.19.2 ]; then echo "kyverno ${_yv:-버전 확인 실패} ($_y): 1.19.2 필요, README 'Kyverno CLI v1.19.2' 설치 후 재실행"; return 1; fi
   case "$_y" in "$HOME"/*) _yp="~/${_y#"$HOME"/}" ;; *) _yp="$_y" ;; esac
   # 클러스터: 전용 kubeconfig가 있을 때만 확인, 맞으면 _k(kubectl)·_f 지정

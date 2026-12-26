@@ -49,7 +49,7 @@ else
   id="$(date +%s)-$$-$RANDOM"
   k -n kube-system create configmap kca-lab-owner --from-literal=lab="$LAB" --from-literal=topic="$TOPIC" \
     --from-literal=cluster="$CLUSTER" --from-literal=id="$id" >/dev/null \
-    || die "소유 표식 기록 실패. 'kind delete cluster --name $CLUSTER' 후 재실행"
+    || die "소유 표식 기록 실패. 동명 클러스터의 소유와 Docker context를 먼저 확인하고 삭제 대상이 확실할 때만 실행: kind delete cluster --name $CLUSTER --kubeconfig $(printf '%q' "$KCFG") 후 재실행"
   printf '%s\n' "$id" > "$IDF"
 fi
 
@@ -85,19 +85,22 @@ done
   확인: source ./env.sh && kubectl -n kyverno get pods"
 
 STEP="cleanup webhook 대기"; info "$STEP"
-# 서버 dry-run 전용 CleanupPolicy(저장 안 함, Secret 삭제 권한 없음): cleanup controller webhook의 권한 거부 응답 또는 생성 응답이면 성공
+# 서버 dry-run 전용 CleanupPolicy(저장 안 함, Secret 삭제 권한 없음): cleanup controller webhook의 Secret 삭제 권한 거부만 인정
 probe_cleanup() { printf '%s\n' 'apiVersion: kyverno.io/v2' 'kind: CleanupPolicy' 'metadata:' '  name: kca24-probe' '  namespace: default' 'spec:' \
   '  schedule: "* * * * *"' '  match:' '    any:' '      - resources:' '          kinds: ["Secret"]'; }
 okc=0; last=""; end=$((SECONDS+120))
 while :; do
   rt=$((end-SECONDS)); [ "$rt" -ge 1 ] || break; [ "$rt" -le 10 ] || rt=10
-  # 권한 거부(종료값 1)가 정상 응답: set -e·ERR trap에 걸리지 않게 || true
-  last="$(probe_cleanup | k apply --dry-run=server --request-timeout=${rt}s -f - 2>&1)" || true
-  case "$last" in *"has no permission to delete kind Secret"*|*"kca24-probe created (server dry run)"*) okc=1; break ;; esac
+  # 권한 거부(종료값 1)가 정상 응답: set -e·ERR trap에 걸리지 않게 종료값 저장
+  probe_rc=0
+  last="$(probe_cleanup | k apply --dry-run=server --request-timeout=${rt}s -f - 2>&1)" || probe_rc=$?
+  case "$probe_rc:$last" in
+    1:*'admission webhook "kyverno-cleanup-controller.kyverno.svc" denied the request:'*'has no permission to delete kind Secret'*) okc=1; break ;;
+  esac
   [ $((end-SECONDS)) -gt 3 ] || break
   sleep 3
 done
-[ "$okc" = 1 ] || die "cleanup webhook 120초 내 응답 없음. 마지막 출력: $(printf '%s' "$last" | grep -v '^Warning:' | tail -1)
+[ "$okc" = 1 ] || die "cleanup webhook 120초 내 Secret 삭제 권한 거부 미확인. 마지막 출력: $(printf '%s' "$last" | grep -v '^Warning:' | tail -1)
   확인: source ./env.sh && kubectl -n kyverno get pods"
 
 STEP="실습 Namespace"; info "$STEP $LAB_NS"

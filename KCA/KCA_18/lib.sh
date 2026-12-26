@@ -77,7 +77,7 @@ owned() {
   got="$(k -n kube-system get configmap kca-lab-owner -o jsonpath='{.data.lab}/{.data.topic}/{.data.cluster}/{.data.id}' 2>/dev/null)" || return 1
   [ "$got" = "$LAB/$TOPIC/$CLUSTER/$(cat "$IDF")" ]
 }
-owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치(기대 $LAB/$TOPIC/$CLUSTER, 현재 ${got:-확인 못 함}). 다른 주제·이전 번호 실습의 클러스터일 수 있음. 필요 없는 클러스터가 확실하면 직접 'kind delete cluster --name $CLUSTER'"; }
+owner_hint() { echo "소유 확인 실패: $CLUSTER 의 kube-system/kca-lab-owner 와 $IDF 불일치(기대 $LAB/$TOPIC/$CLUSTER, 현재 ${got:-확인 못 함}). 다른 주제·이전 번호 실습의 클러스터일 수 있음. 동명 클러스터의 소유와 Docker context를 먼저 확인하고 삭제 대상이 확실할 때만 실행: kind delete cluster --name $CLUSTER --kubeconfig $(printf '%q' "$KCFG")"; }
 require_owned_cluster() {
   require_docker
   cluster_exists || die "클러스터 $CLUSTER 없음. 먼저: ./setup.sh"

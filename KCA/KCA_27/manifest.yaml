@@ -32,9 +32,9 @@ files:
   - {path: 38-test-lb.yaml, sha256: c977bc145122998d529f56c2e4063145b8df74ddfcfceb355128bbdf75c74042}
   - {path: 39-test-lb-noapi.yaml, sha256: db2798cae6e819aa1cc517863b66a68557596038e8ffdcb3be65ffb336049dba}
   - {path: README.md, sha256: 0826f1a2de8c917ee8ac82540033663a19790960f5ada97305be61995fdf0c97}
-  - {path: env.sh, sha256: 6d6fd696c92e268bfe196afb8b676cd10d8b4c8a2107fb11ec8e8ec83a62cd5b}
+  - {path: env.sh, sha256: 708c3ac4c0207cce4afd2396585729694b82dbb46665473eaa97e5d4d6bd1c2e}
   - {path: guide.html, sha256: ffb80c00135a87888c5314e7559a15e6b17e55e140ccc39884879c32f6b9e87d}
-  - {path: lib.sh, sha256: dd9ed51a4c9ebc6321b6d63e4e1092a3609702753df892b58c731e4b56e87fff}
+  - {path: lib.sh, sha256: 2097e80034099702ddb4e100fb1fc47bbed2cb44f048c093f0eab090e3b22407}
   - {path: reset.sh, sha256: 16b1999e258feb796cfc05bcf64adcb999ee646745c02b123c52727535c9066c}
   - {path: setup.sh, sha256: 28771062c2a1dbc2b3bb255530c235e78a04e313adb4137926b1b53158f37f60}
   - {path: teardown.sh, sha256: 4c27edd6ac6959a4d785e29480e006391ed7af71668d0ef385fdd4d351f30b48}

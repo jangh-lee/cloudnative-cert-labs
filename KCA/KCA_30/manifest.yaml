@@ -16,9 +16,9 @@ files:
   - {path: 21-pod-s1.yaml, sha256: 3dffb58148b286fe355a292270bbde0d0ddf5b844abcb1034ad7830f134e698a}
   - {path: 22-pod-s2.yaml, sha256: eb46b7ff1bf14694fc05f960daa576a9d1aa9c6692a1e025b46afb4e127ee906}
   - {path: 23-pod-c.yaml, sha256: 869b120bf92de342904e9e9a78912511e2ab32510abcf5b7285d9485e0884774}
-  - {path: README.md, sha256: d4679bdfdb6ff161cb85b58241b50197069e003727714d2a34e374eb440659bb}
+  - {path: README.md, sha256: 204cd32ae0741962b509427a71d857f88ef25aaadb9b9cde8e51dd1f3794b051}
   - {path: env.sh, sha256: 2cdb36992f7f27c3ec18fb22a7acde88a6da43acf6145212b1a9e832f8930a8c}
-  - {path: guide.html, sha256: 760916e3df4455df40cdae00a917ac389d28a93e13af11c096414c4a3e96bafc}
+  - {path: guide.html, sha256: d74dc9d0df8de1632eea22fc1e83ff023dde1e0311e23c989f60ed49a9a89557}
   - {path: lib.sh, sha256: 506cc7fd5f45d7b43106b46a7dbb006d2b0813f2ca51035baa0e0a4dadc819a3}
   - {path: pick.sh, sha256: be35b862d535e0d51254e81cb6bac6ed83a484e3fa870fe96e28519884f9ce37}
   - {path: reset.sh, sha256: bcf5009a647a03927ecab3fd3bc4042157489c24c2f3564e2903c8fdb7e400f9}

@@ -55,7 +55,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 7 | `jp function \| grep -c '^Name:'` / `truncate image_normalize` / `length` / `image_normalize(image)` | `51` / image_normalize 먼저 / 빈 출력 rc=0 / `docker.io/python:3.12`… | 없음 | - | S26 |
 | 8 | `jp parse 'to_title(…)'` / `query` 같은 식 / `parse -f 20-names.jp` / 괄호 빠진 식 | AST rc=0 / `unknown function: to_title` rc=1 / AST / `Expected tRbracket`·`^` rc=1 | 없음 | 비교 (parse ↔ query) | S28·S29 |
 | 9 | `name[0]` · `\| [0]` query / parse | `[]` · `"api"` / `ASTProjection` · `ASTPipe` | 없음 | 비교 (투영 안 ↔ 파이프 뒤) | S31 |
-| 과제 | `answer/kca28-query.jp` (풀이 `exams/items/KCA-D3-028.solution.yaml`, 공개 zip 제외) | 문항 정답 상태 `a=`·`b=`·`c=` 결과 줄, rc=1 없음 | 없음 | - | S33·S34 |
+| 과제 | `answer/kca28-query.jp` (풀이 `exams/items/KCA-D3-028.solution.yaml`, 학습자용 공개 저장소에는 포함하지 않음) | 문항 정답 상태 `a=`·`b=`·`c=` 결과 줄, rc=1 없음 | 없음 | - | S33·S34 |
 | 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_28 && ls` 파일 목록 | 없음 | - | S06 |
 | setup·env·reset | `./setup.sh` → `source ./env.sh` → `kyverno version` / `./reset.sh` | `준비 완료: 클러스터 없음`, `Version: 1.19.2` / `초기화 완료: 로컬 out/ 삭제` | 없음 | - | S07 |
 | 결과 비교 | 가이드 결과 표 | 단계별 결과·종료 코드 | 없음 | - | S32 |
@@ -102,9 +102,9 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 문항 | `exams/items/KCA-D3-028.md` |
 | 답안 순서 | `KCA_Q028_FILE`(호출 위치 → 실습 폴더 기준 또는 절대 경로) → `answer/kca28-query.jp` → `../../exams/items/KCA-D3-028.solution.yaml`(jp query로 `"answer/kca28-query.jp"` 값 추출, 임시 파일) → 없으면 SKIP |
 | 지정 파일 없음·빈 파일·`out/` 안 | `STOP`(실습 판정 전 중단) |
-| 판정 | 문항 검증 명령 2개(문항 원문 그대로), 정답 상태: `a=`·`b=`·`c=` 결과 줄은 한 줄 전체, `rc=0`은 rc 줄 하나·값 일치, `!rc=1` 없음. 추가로 결과 줄 개수(검증 1 `a=` 1개, 검증 2 `b=`·`c=` 1개씩)·rc 줄 2개 모두 `rc=0` |
+| 판정 | 검증 명령 2개, 정답 상태: `a=`·`b=`·`c=` 결과 줄은 한 줄 전체, `rc=0`은 rc 줄 하나·값 일치, `!rc=1` 없음. 추가로 결과 줄 개수(검증 1 `a=` 1개, 검증 2 `b=`·`c=` 1개씩)·rc 줄 2개 모두 `rc=0` |
 | 0~9단계 판정 | 명령 출력 전체(표준 출력·표준 오류 터미널 순서, 빈 줄 포함)가 기대와 문자 단위로 같음, rc 줄 하나·값 일치, `20-names.jp`·`out/names.jp` 끝 줄바꿈 유무 |
-| 문항과 다른 점 | 검증 명령·정답 상태는 문항 원문과 같음(문항 수정 안 함), 아래 「문항 개선 제안」 |
+| 문항과 다른 점 | verify는 문항 1·2번 명령을 각각 서브셸에서 실행하고 임시 폴더 생성·입력 파일 작성 실패 시 중단한다. 명령 종료 상태와 각 쿼리의 rc도 확인한다. 정답 출력은 같다. |
 
 ## 문항 개선 제안 (KCA-D3-028, 수정 안 함)
 
@@ -139,6 +139,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | verify | 2026-12-02 | 풀이 pass=104 fail=0(음성 4종 검출 포함), 답안 파일 pass=94 fail=0, 문항 오답 7종 FAIL, 지정 파일 없음·빈 파일·out/ 안 답안 STOP, 입력 변조(labels 값)·`20-names.jp` 끝 줄바꿈 제거 FAIL 검출, 패키지 형태 pass=81 fail=0(과제 SKIP) |
 | env.sh | 2026-12-02 | bash·zsh: 성공 시 PATH·폴더 변경, 실패 시 PATH·폴더·기존 `_d` 변수 그대로·함수 남지 않음 |
 | L3 | 2026-12-02 | 클러스터·잠금 없음, `KCA_LAB_HOME`=임시 폴더(`bin/kyverno` v1.19.2 릴리스 바이너리, tarball sha256 OK): setup rc=0 → `source ./env.sh` → guide_walk 11단계(CLI 수집본과 출력 동일) → verify 풀이 pass=104·답안 pass=94·zip 안 pass=81(과제 SKIP) 모두 fail 0 → reset·teardown rc=0. 로그 `qa/KCA_28_L3_{setup,walk,verify,verify_answer,verify_pkg,teardown}.log` |
+| L3 | 2026-12-26 | Kyverno CLI, 클러스터 없음, verify 풀이 pass=104·학습자 답안 pass=94 모두 fail=0, out/ 안을 가리키는 링크 답안 STOP, 패키지 SKIP 별도 실행 안 함. 로그 `qa/KCA_28_L3_verify_2026-12-26.log` |
 | UI | 2026-12-02 | `guide_ui_test.mjs` 17/17, 스크린샷 `qa/screens/KCA_28/` |
 | 패키지 | 2026-12-02 | `package.sh KCA_28` → publish_check fail=0 |
 | 슬라이드 장 | 2026-12-07 | 덱 `revised/KCA_28` 47장 data-id 대조, steps.json 11단계·README 슬라이드 열·가이드 고정 카드(S05·S06·S07·S32·S34·S45·덱 미사용 1)·문제 해결 S35·문항 `slide:` 8개, 가이드 재빌드(L3 수집본 출력 유지, 과제 pass=94·SKIP pass=81 = L3 로그), UI 17/17 |
@@ -166,6 +167,7 @@ mkdir -p ~/.kca-lab/bin && (D="$(mktemp -d)" && cd "$D" && { curl -fsSLO "$U/$F"
 | 단계 정의 | `../_tools/KCA_28_steps.json` (전 단계 `run: cli`) |
 | CLI 출력 | `../_tools/out/KCA_28-cli.json` (Kyverno CLI v1.19.2 실제 실행 2026-12-02) |
 | L3 출력 | `../_tools/guide_walk.py KCA_28 legacy` → `out/KCA_28-legacy.json`(있으면 우선) |
+| 2026-12-26 출력 | 과제 a·b·c는 `qa/KCA_28_L3_verify_2026-12-26.log` 기준으로 steps.json의 `cmd`·`exp`를 사용한다. |
 | HTML 생성 | `../_tools/KCA_28_guide_build.py` (L3 수집본 → CLI 수집본, 없으면 중단) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_28 WSTEP=3`) |
 

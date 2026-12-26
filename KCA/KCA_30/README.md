@@ -13,7 +13,7 @@
 | 이미지 | `registry.k8s.io/pause:3.10` (Pod a·b·s1·s2·c) |
 | 메트릭 조회 | `scrape.sh`: 전용 kubeconfig로 `kubectl port-forward`(빈 로컬 포트) → `curl /metrics` → 시작한 PID만 종료, 정규식 대기 60초(초과 WARN·종료값 1), IPv4 주소 `<IP>`로 치환 |
 | 라벨 보기 | `pick.sh <메트릭> [라벨 ...]`(고른 라벨, 없으면 `라벨=<없음>`), `-k`(라벨 이름), `-u <라벨>`(값 목록) |
-| 렌더링 단계 | 7·11·12·과제는 `helm template`만(클러스터 미변경) |
+| 렌더링 단계 | 7·11·12단계와 과제 검증 1·2는 `helm template`만(클러스터 미변경) |
 | 지원 | macOS(bash 3.2)·Linux, Docker 4GiB 이상, curl |
 | kubectl | 기준 v1.35.8, 허용 1.34~1.36(밖이면 setup 경고), 실습용 `~/.kca-lab/bin/kubectl`, 순서 `KCA_KUBECTL` → `~/.kca-lab/bin/kubectl` → PATH |
 | helm | v3.14 이상 또는 v4 |
@@ -49,12 +49,12 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 1 | `10-cpol-team.yaml`(Audit) → `20-pods-kca30.yaml` → PolicyReport | `a 0 1`, `b 1 0` | - | S12 |
 | 2 | `port-forward svc/kyverno-svc-metrics 18030:8000` → curl 이름만 → `kill "$PF"` | `kyverno_admission_requests_total`, `..._bucket`·`_count`·`_sum`, `kyverno_policy_results_total` | - | S14 |
 | 3 | `scrape.sh` + `pick.sh` 정책 결과·admission 요청 | `rule_result="fail"`·`"pass"`, `policy_type="cluster"`, `policy_namespace="-"`, `rule_execution_cause="admission_request"`, 요청 `create`·`ValidatingWebhookConfiguration` 2 | - | S16 |
-| 4 | ConfigMap metricsExposure 두 키, 두 메트릭 라벨 이름 | `kyverno_policy_results_total` 키가 빼라는 `policy_namespace`·`resource_namespace`가 남음, `kyverno_policy_execution_duration_seconds` 키는 두 라벨 제거 | - | S18 |
+| 4 | ConfigMap metricsExposure 두 키, 두 메트릭 라벨 이름 | `kyverno_policy_results_total` 키가 빼라는 `policy_namespace`·`resource_namespace`가 남음, `kyverno_policy_execution_duration_seconds` 키는 `resource_namespace`·`resource_request_operation` 제거, `policy_namespace` 유지 | - | S18 |
 | 5 | `11-pol-owner.yaml`(Policy, kca30-skip) → `21-pod-s1.yaml` → kca30-skip 결과 | `kca30-owner` `namespaced`·`kca30-skip` 1, `kca30-team` `cluster`·`-` 1 | 적용 전 | S20 |
-| 6 | `kyverno-reports-controller-metrics` background_scan(Pod a fail 대기), admission 원인 종류 | `rule_execution_cause="background_scan"` 줄(값은 스캔 횟수), admission은 `admission_request`만 | - | S22 |
+| 6 | `kyverno-reports-controller-metrics` background_scan(Pod a fail 대기), admission 원인 종류 | `rule_execution_cause="background_scan"` 줄(값은 라벨 조합별 규칙 평가 결과 누계), admission은 `admission_request`만 | - | S22 |
 | 7 | `helm template -f 01-values-metrics.yaml` ConfigMap | `exclude ["kca30-skip"]`, 새 키 `kyverno_policy_results` + 기본 키 유지, bucket `0.1, 1, 10`, `15 keys` | - | S25 |
 | 8 | `helm upgrade -f 01-values-metrics.yaml` → bucket → `22-pod-s2.yaml` → kca30-skip 결과·요청(`resource_kind` 포함) | ConfigMap 변경, Pod·재시작 횟수 유지, bucket 15개 그대로, ConfigMap 반영 뒤 s2: `kca30-owner` 그대로·`kca30-team` +1·요청 그대로(처음 실행 1·2·1) | 적용 후 (5 ↔ 8) | S27 |
-| 9 | admission 재시작 → `23-pod-c.yaml`(재시도) → bucket·결과 | `0.1 1 10 +Inf`, `resource_kind=<없음>`, 카운터 `c` 1 | 적용 후 (8 ↔ 9) | S29 |
+| 9 | admission 재시작 → `23-pod-c.yaml`(재시도) → bucket·결과 | `0.1 1 10 +Inf`, `resource_kind=<없음>`, c 생성 후 kca30-team fail 누계 1 | 적용 후 (8 ↔ 9) | S29 |
 | 10 | PolicyReport, 결과 카운터 | 리포트 `a`·`b`·`c` 유지, 메트릭 `fail` 1 | - | S31 |
 | 11 | `helm template --set reportsController.metricsService.port=9100` · `metering.port=9100` | `port: 9100`·`targetPort: 8000`·`--metricsPort=8000` ↔ `port: 8000`·`targetPort: 9100`·`--metricsPort=9100` | - | S33 |
 | 12 | `helm template --set backgroundController.metering.config=grpc ...` | `--otelConfig=grpc`, `--metricsPort=4317`, `--otelCollector=otel-collector.kca30.svc`, `targetPort: 4317` | - | S35 |
@@ -101,7 +101,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 항목 | 값 |
 |---|---|
 | 문항 | `exams/items/KCA-D6-027.md` |
-| 시작 상태 | 클러스터 불필요(helm template만), 실습 폴더 |
+| 시작 상태 | 검증 1·2는 클러스터 없이 helm template 실행, verify.sh는 전용 kca30 실습 리소스·설정 초기화 후 전체 실행 |
 | 판정 | `answer/kca30-values.yaml` 두고 `./verify.sh`, 또는 `KCA_Q027_FILE=<파일> ./verify.sh`(호출 위치 → 실습 폴더 순, 또는 절대 경로), 오프라인 `KCA_Q027_CHART=<chart 경로>` |
 | 답안 순서 | `KCA_Q027_FILE` → `answer/kca30-values.yaml` → `../../exams/items/KCA-D6-027.solution.yaml` → 없으면 SKIP |
 | verify 순서 | 실습 0~12 → 문항 검증 명령 2개(원문, 출력 전체 = 정답 상태) → 문항 명령 밖 확인 2개(렌더 종료값 0, `metricsExposure` JSON 전체 = 정답 렌더) → 음성 사본 2개(풀이 파일일 때만) |
@@ -113,10 +113,11 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 
 | 항목 | 처리 |
 |---|---|
+| 8단계 kca30-team이 1 | s2 생성과 결과 기록 확인 후 재조회 · owner나 Pod 요청 수도 늘면 필터 반영 시점 확인 |
 | 카운터 값 | 누적이라 같은 Pod를 다시 만들거나 background 스캔이 반복되면 커짐, verify는 5→8단계 증가분(owner 0·team +1·요청 줄 불변)·재시작 뒤 값만 정확히 판정 |
 | Audit 결과 기록 | admission 응답 뒤 비동기 처리라 수 초 늦을 수 있음, scrape.sh 정규식 대기(60초, 초과 WARN, verify는 FAIL) |
 | 2단계 로컬 포트 18030 | 다른 프로그램이 쓰면 실패, 가이드 「막힐 때」·문제 해결 표, 이후 단계는 scrape.sh가 빈 포트 사용 |
-| 재시작 직후 webhook | 9단계 Pod 생성이 `failed calling webhook`일 수 있음, verify는 실습 정책과 무관한 default Namespace 서버 dry-run으로 준비 확인(채점 카운터 미변경) 뒤 3초 간격 재시도(WARN 기록) |
+| 재시작 직후 webhook | 9단계 Pod 생성이 `failed calling webhook`일 수 있음, verify는 실습 정책과 무관한 default Namespace 서버 dry-run으로 준비 확인(채점 카운터 미변경) 뒤 Pod 생성을 2초 간격으로 최대 30회 시도 |
 | Pod IP | 가이드 출력은 메트릭 이름·고른 라벨만, scrape.sh가 본문 IPv4·오류 메시지 IPv4·IPv6 치환, Service 목록은 ClusterIP 열 제외 |
 | reset 비용 | 매번 admission·reports controller 재시작(약 1분), values가 바뀐 상태면 `helm upgrade --reset-values` 추가 |
 | `kyverno.io` deprecated 경고 | v1.19.2 정상 출력, 가이드 생략, verify 판정 제외(dropw) |
@@ -131,15 +132,15 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 2 | 카운터 `_total` 접미사 | `kyverno_policy_results_total`·`kyverno_admission_requests_total`, 히스토그램 `_bucket`·`_count`·`_sum` | 소스와 같음 | D6-021~024 |
 | 3 | `rule_result` 소문자 | `rule_result="fail"`·`"pass"`, `rule_execution_cause="admission_request"`, `policy_type="cluster"` | 소스와 같음(문서 `PASS`·`FAIL`과 다름) | D6-024 |
 | 3 | admission 요청 수 | Pod a·b `create` 2(Validating만, Pod용 Mutating 요청 없음) | 예상과 같음 | D6-022 |
-| 4 | 기본 metricsExposure `_total` 키 | ConfigMap `kyverno_policy_results_total`이 빼라는 `policy_namespace`·`resource_namespace`가 `/metrics`에 남음, 계측기 이름과 같은 `kyverno_policy_execution_duration_seconds` 키는 두 라벨 제거 | `_total` 키 미적용 확인 | D6-023·024(라벨 의존 없게 작성됨) |
+| 4 | 기본 metricsExposure `_total` 키 | ConfigMap `kyverno_policy_results_total`이 빼라는 `policy_namespace`·`resource_namespace`가 `/metrics`에 남음, 계측기 이름과 같은 `kyverno_policy_execution_duration_seconds` 키는 `resource_namespace`·`resource_request_operation` 제거, `policy_namespace` 유지 | `_total` 키 미적용 확인 | D6-023·024(라벨 의존 없게 작성됨) |
 | 4 | `otel_scope_*` 라벨 | `otel_scope_name`·`otel_scope_schema_url`·`otel_scope_version` 있음 | 예상과 같음 | - |
 | 5 | ClusterPolicy `-` | `kca30-team` `policy_type="cluster"`·`policy_namespace="-"`, Policy `kca30-owner` `namespaced`·`kca30-skip` | 소스와 같음 | D6-023 |
 | 8 | exclude 뒤 ClusterPolicy 통과 | s2 생성 뒤 `kca30-owner` 1 그대로, `kca30-team`(kca30-skip) 1 → 2, kca30-skip Pod 요청 1 그대로 | 소스와 같음 | D6-022·023 |
 | 8 | namespaces 재시작 없이 반영 | helm upgrade 뒤 admission Pod UID·재시작 횟수 그대로, `sleep 5` 뒤 생성한 s2부터 필터 적용 | 확인 | D6-026 |
 | 8 | bucket 재시작 전 | `0.005 … 30 +Inf` 그대로 | 확인 | D6-026 E |
 | 8 | Policy 객체 요청 | kca30-skip에서 Policy 생성 요청(Mutating·Validating 각 1)도 admission 요청으로 셈 | 예상에 없던 줄, 8단계 `resource_kind` 추가 | - |
-| 6 | background_scan | reports controller Service에만 기록(Pod a fail 3·b pass 2, 스캔 횟수라 값은 실행마다 다름), kca30-skip 줄은 대기 시점에 아직 없음 | 위치 확인, 값은 예시 | D6-021 |
-| 9 | 재시작 뒤 bucket·계측기 이름 키 | `0.1 1 10 +Inf`, `resource_kind` 없음, 카운터는 c 1부터 | 확인 | D6-026 |
+| 6 | background_scan | reports controller Service에만 기록(fail 3·pass 2, 라벨 조합별 규칙 평가 결과 누계라 값은 실행마다 다름), kca30-skip 줄은 대기 시점에 아직 없음 | 위치 확인, 값은 예시 | D6-021 |
+| 9 | 재시작 뒤 bucket·계측기 이름 키 | `0.1 1 10 +Inf`, `resource_kind` 없음, c 생성 후 kca30-team fail 누계 1 | 확인 | D6-026 |
 | 9 | 재시작 직후 webhook | 첫 실행에서 `connection refused`(오류에 Service IP 포함) → 2초 간격 재시도 명령(stderr 숨김)으로 수정 | 수정 후 통과 | - |
 | 10 | 리포트 vs 메트릭 | 리포트 a·b·c 유지, 메트릭 `fail` 1 | 확인 | - |
 | 과제 | 문항 원문 명령 2개 | 정답 상태 16줄·5줄과 같음 | 문항과 같음 | D6-027 |
@@ -176,7 +177,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 
 | 항목 | 경로 |
 |---|---|
-| 단계 정의 | `../_tools/KCA_30_steps.json` (`exp` = 예상 출력, 7·11·12·과제는 helm template 실행 결과, L3 뒤 실제 출력으로 갱신) |
+| 단계 정의 | `../_tools/KCA_30_steps.json` (`exp` = 예상 출력, 7·11·12단계와 과제 검증 1·2는 helm template 실행 결과, L3 뒤 실제 출력으로 갱신) |
 | verify 명령 | steps.json `cmd`를 그대로 복사(heredoc), steps.json을 바꾸면 verify 명령도 같이 갱신 |
 | 출력 수집 | `../_tools/guide_walk.py KCA_30 legacy` → `out/KCA_30-legacy.json`, setup 출력 `out/KCA_30-setup-legacy.log` |
 | HTML 생성 | `../_tools/KCA_30_guide_build.py` (수집 출력의 명령이 steps.json과 같을 때만 실제 출력, 아니면 「예상 출력」) |

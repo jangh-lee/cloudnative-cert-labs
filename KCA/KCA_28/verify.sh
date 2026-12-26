@@ -17,8 +17,6 @@ if [ -n "${KCA_Q028_FILE:-}" ]; then
     *) if [ -f "$KCA_Q028_FILE" ]; then KCA_Q028_FILE="$PWD/$KCA_Q028_FILE"; elif [ -f "$LAB_DIR/$KCA_Q028_FILE" ]; then KCA_Q028_FILE="$LAB_DIR/$KCA_Q028_FILE"; fi ;;
   esac
   [ -f "$KCA_Q028_FILE" ] || { echo "STOP: KCA_Q028_FILE 없음: $KCA_Q028_FILE (실습 판정 전 중단)"; exit 1; }
-  # 초기화가 out/ 를 지우므로 out/ 안 답안은 받지 않음
-  case "$(cd "$(dirname "$KCA_Q028_FILE")" && pwd)/" in "$OUT_DIR"/*) echo "STOP: 답안이 out/ 안에 있음(초기화로 삭제됨): answer/ 등 다른 위치로 옮긴 뒤 재실행"; exit 1 ;; esac
   QSRC="지정 파일"
 elif [ -f "$LAB_DIR/answer/kca28-query.jp" ]; then
   KCA_Q028_FILE="$LAB_DIR/answer/kca28-query.jp"; QSRC="answer/kca28-query.jp"
@@ -32,7 +30,23 @@ elif [ -f "$SOLF" ]; then
   KCA_Q028_FILE="$QTMP/sol.jp"; QSRC="풀이"
 fi
 # 답안 구조(초기화 전): 공백 아닌 내용이 있어야 함(식 오류 판정은 검증 명령의 종료 코드로)
+# 링크 자체와 각 대상의 물리 경로를 검사한다. macOS readlink에는 -f가 없다.
+outside_out() {
+  local file="$1" dir target parent
+  while :; do
+    dir="$(cd -P "$(dirname "$file")" && pwd -P)" || return 1
+    parent="$dir"
+    while [ -n "$parent" ]; do
+      [ "$parent" -ef "$OUT_DIR" ] && return 1
+      parent="${parent%/*}"
+    done
+    [ -L "$file" ] || return 0
+    target="$(readlink "$file")" || return 1
+    case "$target" in /*) file="$target" ;; *) file="$dir/$target" ;; esac
+  done
+}
 if [ -n "$QSRC" ]; then
+  outside_out "$KCA_Q028_FILE" || { echo "STOP: 답안이 out/ 안에 있거나 경로 확인 실패"; exit 1; }
   grep -q '[^[:space:]]' "$KCA_Q028_FILE" || { echo "STOP: 답안 파일이 비어 있음: $(tilde "$KCA_Q028_FILE")"; exit 1; }
   export KCA_Q028_FILE
 fi
@@ -438,10 +452,12 @@ step 9.1 "$C"; rc_is -eq; same "$X"
 if [ ! -f out/names.jp ]; then ng "out/names.jp 없음"; elif [ -n "$(tail -c 1 out/names.jp)" ]; then ok "out/names.jp 끝 줄바꿈 없음"; else ng "out/names.jp 끝 줄바꿈 있음"; fi
 [ -z "$(tail -c 1 20-names.jp)" ] && ok "20-names.jp 끝 줄바꿈 있음" || ng "20-names.jp 끝 줄바꿈 없음"
 
-# 실습형 문항 KCA-D3-028: 문항 검증 명령 2개(문항 원문 그대로), 정답 상태 줄(!는 없어야 함)
+# 실습형 문항 KCA-D3-028: 문항 검증 명령 2개(임시 입력·정리 실패 검사), 정답 상태 줄(!는 없어야 함)
 IFS= read -r -d '' Q1 <<'QCMD' || true
-d="$(mktemp -d)"; f="${KCA_Q028_FILE:-answer/kca28-query.jp}"
-cat > "$d/a.yaml" <<'Y'
+(
+d="$(mktemp -d)" && [ -n "$d" ] || exit 1
+f="${KCA_Q028_FILE:-answer/kca28-query.jp}"
+cat > "$d/a.yaml" <<'Y' || { rm -rf "${d:?}"; exit 1; }
 apiVersion: v1
 kind: Pod
 metadata:
@@ -457,6 +473,7 @@ spec:
       image: ghcr.io/kca/side:2.0
 Y
 out="$(kyverno jp query -c -i "$d/a.yaml" -q "$f")"; rc=$?; printf 'a=%s\n' "$(printf '%s\n' "$out" | tail -n 1)"; echo "rc=${rc}"; rm -rf "${d:?}"
+)
 QCMD
 Q1="${Q1%$'\n'}"
 IFS= read -r -d '' X1 <<'QEXP' || true
@@ -466,8 +483,10 @@ rc=0
 QEXP
 X1="${X1%$'\n'}"
 IFS= read -r -d '' Q2 <<'QCMD' || true
-d="$(mktemp -d)"; f="${KCA_Q028_FILE:-answer/kca28-query.jp}"
-cat > "$d/b.yaml" <<'Y'
+(
+d="$(mktemp -d)" && [ -n "$d" ] || exit 1
+f="${KCA_Q028_FILE:-answer/kca28-query.jp}"
+cat > "$d/b.yaml" <<'Y' || { rm -rf "${d:?}"; exit 1; }
 apiVersion: v1
 kind: Pod
 metadata:
@@ -490,7 +509,7 @@ spec:
         - containerPort: 6379
         - containerPort: 6380
 Y
-cat > "$d/c.yaml" <<'Y'
+cat > "$d/c.yaml" <<'Y' || { rm -rf "${d:?}"; exit 1; }
 apiVersion: v1
 kind: Pod
 metadata:
@@ -504,6 +523,7 @@ spec:
       image: localhost:5000/kca/tool:1
 Y
 for x in b c; do out="$(kyverno jp query -c -i "$d/$x.yaml" -q "$f")"; rc=$?; printf '%s=%s\n' "$x" "$(printf '%s\n' "$out" | tail -n 1)"; echo "rc=${rc}"; done; rm -rf "${d:?}"
+)
 QCMD
 Q2="${Q2%$'\n'}"
 IFS= read -r -d '' X2 <<'QEXP' || true
@@ -531,8 +551,8 @@ shape1() { cnt '^a=' 1; cnt '^[bc]=' 0; }
 shape2() { cnt '^b=' 1; cnt '^c=' 1; cnt '^a=' 0; cnt '^rc=' 2; cnt '^rc=0$' 2; }
 if [ -n "$QSRC" ]; then
   echo; echo "과제 답안: $QSRC ($(tilde "$KCA_Q028_FILE"))"
-  step Q028a "$Q1"; qcheck "$X1"; shape1
-  step Q028b "$Q2"; qcheck "$X2"; shape2
+  step Q028a "$Q1"; [ "$rc" -eq 0 ] || ng "Q028a 입력 생성·정리 실패"; qcheck "$X1"; shape1
+  step Q028b "$Q2"; [ "$rc" -eq 0 ] || ng "Q028b 입력 생성·정리 실패"; qcheck "$X2"; shape2
 else
   echo; echo "SKIP: 과제 답안 없음(answer/kca28-query.jp 또는 KCA_Q028_FILE), KCA-D3-028 판정 생략"
 fi

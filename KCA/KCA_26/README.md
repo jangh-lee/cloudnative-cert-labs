@@ -14,6 +14,7 @@
 | 지원 | macOS(bash 3.2·zsh에서 `source`)·Linux, CLI arm64·x86_64 |
 | kubectl | v1.35.x 실습용 `~/.kca-lab/bin/kubectl`(10단계만), 순서 `KCA_KUBECTL` → `~/.kca-lab/bin/kubectl` → PATH |
 | 검증 | L3 2026-12-08(colima·kind `kca26`: setup → env.sh → guide_walk 12단계 → verify(풀이) pass=104 fail=0 → 학습자 답안 verify pass=98 fail=0 → 패키지 zip 안 verify pass=84 fail=0(과제 SKIP) → reset·teardown, 로그 `qa/KCA_26_L3_*.log`), 가이드 출력 = L3 실제 출력. CLI 실측 2026-12-02(0~9단계·과제, `_tools/out/KCA_26-cli.json`, 과제 3번 문항 개정 후 재실행), L1 2026-12-02(`bash -n`(bash 3.2) 6개·YAML 파싱 13개+풀이·steps.json 명령 = verify 명령·과제 명령 4개 = 문항 원문·클러스터 없는 verify pass=94 fail=0·음성 2종(집계·종료 코드까지) 검출·틀린 답안 FAIL 2·패키지 형태 verify pass=74 fail=0(10단계·과제 SKIP)·env.sh bash/zsh), UI 17/17 |
+| L3 2026-12-26 | colima·kind, KCA_SKIP_INOTIFY=1, CLI 버전 확인 줄 수정 뒤 verify 풀이 pass=104 fail=0. 로그 `qa/KCA_26_L3_verify_2026-12-26.log` |
 | 슬라이드 장 | 2026-12-08 덱 `revised/KCA_26` 50장 data-id 대조: steps.json 12단계·README 슬라이드 열·가이드 고정 카드(S06·S08·S09·S33·S35·과제 S36·S37·S48·덱 미사용 2)·개요 S05·문제 해결 S38, 가이드 재빌드(L3 수집본 출력 유지, 과제 pass=98·SKIP pass=84 = L3 로그) |
 | 25강과 연결 | 25강까지 클러스터 안 admission·background 평가 → 오늘 같은 정책을 클러스터 밖 파일로 평가 |
 | 27강으로 | 기대 결과를 `kyverno-test.yaml`로 고정(`kyverno test`) |
@@ -74,7 +75,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 8 | `-f 15` / `-f 15 --set` | `pass: 2` rc=0 / `Error: pass the values either using set flag or values_file flag` rc=1 | 없음 | 적용 후 (7 ↔ 8) | S27·S28 |
 | 9 | 16 + 03 / `-u 18` / `-u 17` / `+ --warn-no-pass --warn-exit-code 2` | `fail: 1` rc=1 / 같음 / 모두 0 rc=0 / rc=2 | 없음 | 적용 후 (view ↔ cluster-admin) | S30·S31 |
 | 10 | `kubectl … get namespace kyverno` → `kubectl … apply -f 01` → 10 `--cluster --kubeconfig … --context kind-kca26 -n kca26` | NotFound → Pod 3개 created → `pass: 2, fail: 1` rc=1(L3 일치) | kca26 | 파일 ↔ 클러스터 (0 ↔ 10) | S34 |
-| 과제 | `answer/kca26-cli.yaml` (풀이 `exams/items/KCA-D3-008.solution.yaml`, 공개 zip 제외) | 문항 정답 상태 4개 | 없음 | - | S36·S37 |
+| 과제 | `answer/kca26-cli.yaml` (풀이 `exams/items/KCA-D3-008.solution.yaml`, 학습자용 공개 저장소에는 포함하지 않음) | 문항 정답 상태 4개 | 없음 | - | S36·S37 |
 | 준비 | 실습 전제(0~9단계·과제 클러스터 없음, 10단계만 kind) | - | - | - | S05 |
 | 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_26 && ls` 파일 목록 | 없음 | - | S06 |
 | 자료 받기 대안 | `git clone` | 같은 파일 목록 | 없음 | - | 덱 미사용 |

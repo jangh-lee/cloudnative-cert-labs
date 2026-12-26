@@ -7,7 +7,9 @@
 | 커리큘럼 | KCA_Curriculum.pdf fff366a0 (2024-11-28), D5 Writing Policies · Cleanup Policies |
 | 클러스터 | kind `kca24` |
 | kubeconfig | `~/.kca-lab/kca24.kubeconfig` (`KCA_LAB_HOME`로 변경) |
-| 격리 | `~/.kube/config`·현재 context·helm repo 설정 미변경(`helm --repo` 직접 지정), 소유 표식 `kube-system/kca-lab-owner`(lab `kca24`·topic `cleanup`·cluster·id, topic이 다르면 setup·reset·teardown 중단) + 로컬 id |
+| 격리 | `~/.kube/config`·helm repo 설정 유지. `source ./env.sh`를 실행한 셸은 실습 클러스터 사용. 종료 후 터미널을 닫거나 이전 `KUBECONFIG` 값으로 되돌리기 |
+| 수동 삭제 | 동명 클러스터의 소유와 Docker context를 확인하고 삭제 대상이 확실할 때만 `kind delete cluster --name kca24 --kubeconfig "${KCA_LAB_HOME:-$HOME/.kca-lab}/kca24.kubeconfig"` 실행 |
+| 소유 확인 | 소유 표식 `kube-system/kca-lab-owner`(lab `kca24`·topic `cleanup`·cluster·id, topic이 다르면 setup·reset·teardown 중단) + 로컬 id |
 | Namespace | `kca24`(실습·과제), `kca24-other`(정책 범위 비교), 둘 다 라벨 `lecture.kca/lab: kca24` |
 | 처음 상태 | setup·reset: Namespace 2개, 집계 ClusterRole `kca24:cleanup-deployments`(Deployment get·list·watch·delete), 과제 Deployment 5개(`d-run`만 replicas 1), 정리 정책 없음 |
 | 대기 | 매분 실행·TTL 대기는 명령마다 최대 150초, verify는 시간 초과 FAIL, 반영 대기(settle) 초과는 WARN |
@@ -16,6 +18,7 @@
 | kubectl | 기준 v1.35.8, 허용 1.34~1.36(밖이면 setup 경고), 실습용 `~/.kca-lab/bin/kubectl`, 순서 `KCA_KUBECTL` → `~/.kca-lab/bin/kubectl` → PATH |
 | helm | v3.14 이상 또는 v4 |
 | 검증 | L3 2026-12-02~08(colima·kind `kca24`): setup rc 0 → guide_walk 13단계(과제는 문항 개정본 명령) → verify 풀이 pass=143 fail=0 WARN 0(음성 2개 같은 채점 FAIL 3·5건) → teardown, 2026-12-08 setup 재실행 → 패키지 압축 해제본 verify pass=112 fail=0(과제 SKIP) → 학습자 답안 `KCA_Q118_FILE=my-q118.yaml`(실습 폴더 기준 상대 경로) pass=135 fail=0 → teardown. 로그 `qa/KCA_24_L3_{setup,setup2,walk,verify,verify_my,verify_pkg,teardown}.log`. L1: `bash -n`(bash 3.2) 6개·YAML 13개+풀이·steps.json 명령 = verify 명령·과제 명령 3개 = 문항 개정본 원문·CLI v1.19.2 apply·가이드 UI 17/17·publish_check |
+| L3 2026-12-26 | colima·kind, KCA_SKIP_INOTIFY=1, verify 풀이 pass=145·학습자 답안 pass=137 모두 fail=0, YAML 문서 2개 답안 STOP, 4단계 cm-plain 조회 종료 코드·출력 2건 추가, 즉시 실행 여부 미확인, 풀이 없는 폴더에서 SKIP pass=114 fail=0. 로그 `qa/KCA_24_L3_verify{,_my}_2026-12-26.log` |
 | 슬라이드 장 | 2026-12-08 덱 `revised/KCA_24` 51장 data-id 대조: steps.json 13단계·README 슬라이드 열·가이드 고정 카드(S05·S06·S07×2·S35·S36·과제 S37·S38·S49·덱 미사용 2)·문제 해결 S39, 가이드 재빌드(L3 수집본 출력 유지, 과제 pass=135·SKIP pass=112 = L3 로그) |
 | 04·07강과 연결 | 04강 cleanup controller 매분 삭제 → 오늘 schedule·match·exclude·conditions(`target`)·ClusterCleanupPolicy, 07강 cleanup 권한 집계 → 오늘 1·2단계 거부·허용과 TTL 감시 권한(11단계) |
 | 범위 제외 | DeletingPolicy·NamespacedDeletingPolicy(CEL, v1.20), `ttlReconciliationInterval` 값 변경(07강 flag), cleanup 메트릭(30강) |
@@ -46,7 +49,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 1 | `10-cleanpol-batch-reqobj.yaml` | 거부 `has no permission to delete kind ConfigMap`, CleanupPolicy 없음 | 적용 전 | S11·S12 |
 | 2 | `11-clusterrole-cleanup-cm.yaml` → 10 | `yes`, `kca24-batch created`, `last=` 빈 값 | 적용 후 (1 ↔ 2) | S14 |
 | 3 | cleanup controller 로그에서 조건 오류 대기(최대 150초), 실행 기록, batch ConfigMap 목록 | 생성 다음 분 경계 실행에서 `failed to resolve request.object.data.phase ... Unknown key "object" in path`, `last=` 빈 값, `cm-done` 남음 | 적용 전 | S17 |
-| 4 | `12-cleanpol-batch.yaml` → 5초 뒤 목록·실행 기록 | 고친 직후 실행: `cm-done` 삭제, `cm-pinned`(exclude)·`cm-run`(조건)·`cm-other`(Namespace) 남음, `last` = apply 시각(분 경계 아님) | 적용 후 (3 ↔ 4) | S19 |
+| 4 | `12-cleanpol-batch.yaml` → 5초 뒤 목록·실행 기록 | `cm-done` 삭제, `cm-pinned`(exclude)·`cm-run`(조건)·`cm-other`(Namespace) 남음, `cm-plain` 별도 조회, `last` 갱신 | 적용 후 (3 ↔ 4) | S19 |
 | 5 | `13-ccpol-6field.yaml` | 거부 `schedule spec in the cleanupPolicy is not in proper cron format` | 적용 전 | S22·S23 |
 | 6 | `14-ccpol-batch-other.yaml` → `wait --for=delete cm-other` | `cm-other` 삭제, kca24 batch 2개 남음, 첫 실행 = 생성 다음 분 경계 | 적용 후 (5 ↔ 6) | S24 |
 | 7 | `20-cm-ttl.yaml`(ttl 40s) | 생성 후 약 40초에 삭제(`elapsed` 35~60초) | - | S27 |
@@ -54,12 +57,12 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 9 | `21-deploy-ttl.yaml`(ttl 40s, replicas 0) | 둘 다 삭제, ReplicaSet은 `ttl-orphan`만 주인 `<none>`으로 남음 | 주석 없음 ↔ Orphan | S31 |
 | 10 | `22-cm-ttl-bad.yaml`(ttl soon) | 경고 `cleanup.kyverno.io/ttl label value cannot be parsed as any recognizable format`, 생성 | - | S33 |
 | 11 | `23-secret-ttl.yaml`(ttl 10s), `auth can-i watch secrets` | `no`, 30초 뒤 `ttl-bad`·`ttl-secret` 모두 남음 | - | S34 |
-| 과제 | `exams/items/KCA-D5-118.solution.yaml` (공개 zip 제외) | reset → Deployment 5개 → 정책 구조 1줄 → `d-zero`만 삭제 → `last=<t>` | - | S37·S38 |
+| 과제 | `my-q118.yaml` (풀이 `exams/items/KCA-D5-118.solution.yaml`, 학습자용 공개 저장소에는 포함하지 않음) | reset → Deployment 5개 → 정책 구조 1줄 → `d-zero`만 삭제 → `last=<t>` | - | S37·S38 |
 | 자료 받기 | `git clone` | `cd cloudnative-cert-labs/KCA/KCA_24 && ls` 파일 목록 | - | S06 |
 | 도구 확인 | Docker·kind·helm·`~/.kca-lab/bin/kubectl` v1.35.8 | 버전 4줄 | - | S05 (실습 전제 표, 출력 없음) |
 | setup·env·reset | `./setup.sh` → `source ./env.sh` / `./reset.sh` | `준비 완료: kca24 (Kyverno v1.19.2)` / `초기화 완료: kca24, …` | - | S07 |
 | 결과 비교 | 가이드 결과 표 | 대상 9행·문서·v1.19.2 소스 대조 4행 | - | S35 (CleanupPolicy·TTL 비교) · S36 (시뮬레이션, 3·4·6단계 실측) |
-| 전 단계 판정 | `./verify.sh`(풀이 없음) | `SKIP`·`RESULT pass=112 fail=0` | - | 덱 미사용 |
+| 전 단계 판정 | `./verify.sh`(풀이 없음) | `SKIP`·`RESULT pass=114 fail=0` | - | 덱 미사용 |
 | 진단 | 「알려진 문제」·가이드 문제 해결 | - | - | S39 |
 | 정리 | `./reset.sh`·`./teardown.sh` | `초기화 완료`·`정리 완료` | - | S49 |
 
@@ -112,18 +115,18 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | 문항 | `exams/items/KCA-D5-118.md` |
 | 시작 상태 | `./reset.sh`: Namespace 2개, Deployment 5개, 집계 ClusterRole `kca24:cleanup-deployments`, 정리 정책 없음 |
 | 판정 | `KCA_Q118_FILE=my-q118.yaml ./verify.sh`, 경로는 호출 위치 → 실습 폴더 순, 또는 절대 경로, 기본값 `../../exams/items/KCA-D5-118.solution.yaml` |
-| verify 순서 | 답안 파일 확인(reset 전: 최상위 `apiVersion: kyverno.io/v2`·`kind: CleanupPolicy` 각 1줄, `name: kca24-idle`·`namespace: kca24`) → 실습 0~11 → reset → 시작 Deployment 5개 확인 → 답안 apply(실패면 판정 생략) → 공통 채점: 문항 검증 명령 3개(정답 상태와 전체 일치) + 정책 라벨 + 적용된 spec 구조 → `delete -f` → reset |
-| pass 수 | L3 실측: 학습자 답안 135(실습 112 + 과제 23), 패키지 SKIP 112, 풀이 파일 143(음성 8 포함) |
+| verify 순서 | 답안 파일 확인(reset 전: 최상위 `apiVersion: kyverno.io/v2`·`kind: CleanupPolicy` 각 1줄, `name: kca24-idle`·`namespace: kca24`) → 실습 0~11 → reset → 시작 Deployment 5개 확인 → 답안 apply(실패면 판정 생략) → 공통 채점: 검증 명령 3개 + 정책 라벨 + 적용된 spec 구조 → `delete -f`. 학습자 답안은 정책만 삭제해 `d-zero`가 없는 상태로 종료. 처음 상태는 `./reset.sh`로 되돌림 |
+| pass 수 | 학습자 답안 137(실습 114 + 과제 23), 풀이 145(음성 8 포함). 과제 SKIP 114(`qa/KCA_24_L3_verify_skip_2026-12-26.log`) |
 | 학습자 패키지 | 풀이 없음 → `SKIP: 문항 풀이 파일 없음`, 과제 외 단계만 판정 |
 | 지정 파일 없음 | `STOP: KCA_Q118_FILE 없음`(실습 판정 전 중단) |
-| 문항과 다른 점 | 없음. 문항 개정본(2번 `wait ... >/dev/null && echo "d-zero=deleted"`, 3번 `wait --for=jsonpath='{.status.lastExecutionTime}' --timeout=30s`)의 정답 상태 3개가 L3 실제 출력(풀이·학습자 답안)과 일치. 터미널에는 kyverno.io/v2 deprecated Warning 줄이 함께 보임(판정은 제외) |
+| 문항과 다른 점 | 문항 1번은 첫 kind까지 출력한다. verify는 `kca24 schedule=* * * * *`만 출력하고 Deployment 여부는 match 구조 검사에서 확인한다. 2·3번은 문항과 같다. |
 
 ## 알려진 문제
 
 | 항목 | 처리 |
 |---|---|
 | 매분 실행 대기 | 3·6단계·과제 2번째 명령은 다음 분 경계까지 기다림, 가이드·verify 모두 최대 150초 |
-| 3단계 로그 조회 | `--since=2m`, 정책 생성 뒤 2분 안에 실행해야 함(가이드는 2단계 바로 다음) |
+| 3단계 로그 조회 | `--since-time`으로 현재 정책 생성 이후의 `kca24-batch` 오류만 조회 |
 | 4단계 즉시 실행 | 실행 오류로 큐에서 빠진 정책은 spec 수정 시 지난 예정 시각 기준으로 바로 실행, `kubectl wait` 시작 전에 지워질 수 있어 목록으로 확인 |
 | 7단계 elapsed | ConfigMap 권한 추가(2단계) 뒤 TTL 관리자가 다음 발견 주기(최대 1분)에 감시를 시작, 2단계와 7단계 사이가 1분보다 짧으면 지연 가능(verify는 3·4·6단계 대기로 충분) |
 | 8단계 전제 | `aged`가 만든 지 1분 이상이어야 함(3·6단계 분 경계 대기·7단계 40초로 최소 약 100초), verify는 65초 미만이면 FAIL |
@@ -134,7 +137,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 | wait 종료값 | 7·8단계는 `echo`가 종료값을 덮어 `timed out`·`error` 문구와 elapsed 범위로 판정, 과제 Q2는 마지막 get 종료값이라 wait 시간 초과·오류는 `d-zero=deleted` 줄 없음과 `d-zero`가 남은 목록으로 판정, Q3은 `wait --for=jsonpath` 30초 초과 시 출력 없음으로 판정 |
 | v1.20 이상 | setup이 v1.19.2 고정·이미지 태그 확인 |
 
-## L3 확인 결과
+## L3 확인 결과 (2026-12-02~08)
 
 | 단계 | 확인 | 실측 (2026-12-02, kind `kca24`) | 예상과 |
 |---|---|---|---|
@@ -177,6 +180,7 @@ mkdir -p ~/.kca-lab/bin && (cd ~/.kca-lab/bin && T="$(mktemp kubectl.XXXXXX)" &&
 |---|---|
 | 단계 정의 | `../_tools/KCA_24_steps.json` (`exp` = 예상 출력, L3 뒤 실제 출력으로 갱신) |
 | 출력 수집 | `../_tools/guide_walk.py KCA_24 legacy` → `out/KCA_24-legacy.json`, setup 출력 `out/KCA_24-setup-legacy.log` |
+| 2026-12-26 출력 | 2~4단계와 과제는 `qa/KCA_24_L3_verify_2026-12-26.log` 기준으로 steps.json의 `cmd`·`exp`를 사용한다. |
 | HTML 생성 | `../_tools/KCA_24_guide_build.py` (수집 출력의 명령이 steps.json과 같을 때만 실제 출력, 아니면 「예상 출력」) |
 | UI 테스트 | `../_tools/guide_ui_test.mjs` (`LESSON=KCA_24`) |
 

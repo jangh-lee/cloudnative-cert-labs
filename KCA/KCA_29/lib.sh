@@ -84,7 +84,7 @@ kyverno_hint() { echo "README 'Kyverno CLI v1.19.2' 절차(릴리스 tarball →
 kyverno_ver() {
   kyv=""
   [ -n "$KYVERNO" ] && [ -x "$KYVERNO" ] || return 1
-  kyv="$("$KYVERNO" version 2>/dev/null | awk '/^Version:/{print $2; exit}')"
+  kyv="$("$KYVERNO" version 2>/dev/null | awk '/^Version:/{print $2}')"
   [ "$kyv" = "$KYVERNO_WANT" ]
 }
 # 10단계·과제 전제: 정확히 v1.19.2만 허용(출력·종료 코드가 버전마다 다름)
